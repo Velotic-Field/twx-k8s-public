@@ -1,0 +1,132 @@
+# stable-prometheus-operator-values.yaml (Istio path)
+#
+# For Istio: Grafana is not exposed via Helm ingress. Expose Grafana via an Istio
+# VirtualService bound to your Gateway (see src/08-ingress-dns-zone-and-public-ip-istio.md
+# for the VirtualService snippet for grafana.${CLUSTER_NAME}.${DNS_ZONE_NAME}).
+#
+# To see default values pick your versions tag in:
+# https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/values.yaml
+nameOverride: prometheus-operator
+global:
+  rbac:
+    pspEnabled: false
+alertmanager:
+  alertmanagerSpec:
+    alertmanagerConfigSelector:
+      matchExpressions:
+      - key: select-all-configs-workaround
+        operator: DoesNotExist
+    alertmanagerConfigNamespaceSelector:
+      matchExpressions:
+      - key: select-all-configs-workaround
+        operator: DoesNotExist
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: default
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+    priorityClassName: system-cluster-critical
+grafana:
+  enabled: true
+  adminPassword: thingworx
+  rbac:
+    pspEnabled: false  
+    extraRoleRules:
+    - apiGroups: [""]
+      resources: ["pods"]
+      verbs: ["get"]
+    - apiGroups: [""]
+      resources: ["pods/exec"]
+      verbs: ["create"]
+  ## Istio path: do not enable Helm ingress. Expose Grafana via Istio VirtualService (see 08-ingress-dns-zone-and-public-ip-istio.md).
+  # ingress:
+  #   enabled: false
+
+  # This is a workaround for an upstream bug,
+  # this will force grafana dashboards to be reloaded every 15 minutes.
+  extraContainers: |
+    - name: force-grafana-dashboard-reload
+      image: bitnami/kubectl:1.19
+      env:
+      - name: POD_NAME
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.name
+      - name: POD_NAMESPACE
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.namespace
+      command: ["bash", "-c"]
+      args:
+      - while sleep 900; do
+          echo Forcing grafana sidecar to restart ...;
+          kubectl exec -n $$POD_NAMESPACE $$POD_NAME -c grafana-sc-dashboard -- kill 1;
+        done
+  sidecar:
+    dashboards:
+      searchNamespace: ALL
+    datasources:
+      searchNamespace: ALL
+  plugins:
+    - natel-discrete-panel
+    - grafana-piechart-panel
+  deploymentStrategy:
+    type: Recreate
+  persistence:
+    enabled: true
+    accessModes[0]: ReadWriteOnce
+    size: 10Gi
+    storageClassName: default
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    retention: 15d
+    retentionSize: 90GiB
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: default
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 100Gi
+    priorityClassName: system-cluster-critical
+    externalLabels:
+      cluster: pcronin-aks-cluster
+kubeEtcd:
+  enabled: false
+kube-state-metrics:
+  podSecurityPolicy:
+    enabled: false  
+kubelet:
+  enabled: true
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+prometheusOperator:
+  priorityClassName: system-cluster-critical
+  resources:
+    limits:
+      cpu: 400m
+      memory: 7000Mi
+    requests:
+      cpu: 200m
+      memory: 2000Mi
+  configReloaderMemory: 50Mi
+prometheus-node-exporter:
+  rbac:
+    pspEnabled: false  
+  priorityClassName: system-cluster-critical
+  resources:
+    limits:
+      cpu: 200m
+      memory: 150Mi
+    requests:
+      cpu: 100m
+      memory: 50Mi

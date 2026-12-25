@@ -1,0 +1,4 @@
+secrets:
+  - name: ${DEPLOYMENT_NAME}-mssql-secrets
+    stringData:
+      DATABASE_ADMIN_PASSWORD: ${MSSQL_ADMIN_PASSWORD}

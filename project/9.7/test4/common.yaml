@@ -1,0 +1,431 @@
+# Specification
+# https://github.com/Praqma/helmsman/blob/master/docs/desired_state_specification.md#apps
+
+settings:
+  # apps to be deleted in the reverse order as they where created
+  reverseDelete: true
+
+namespaces:
+  $DEPLOYMENT_NAMESPACE:
+    protected: false
+
+context: $DEPLOYMENT_CONTEXT
+
+helmRepos:
+  thingworx-charts: "${THINGWORX_CHART_REPOSITORY}"
+
+# Priority is an optional flag and has a default value of 0 (zero). If set, it can only use a negative value.
+# The lower the value, the higher the priority.
+
+apps:
+  ${DEPLOYMENT_NAME}-ignite-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $CERTIFICATE_MANAGER_CHART
+    version: "$CERTIFICATE_MANAGER_CHART_VERSION"
+    description: "Ignite Certificates"
+    group: ignite
+    timeout: 1200
+    priority: -900
+    wait: true
+    valuesFiles:
+      - "deployment/ignite-certificate-manager.yaml"
+
+  ${DEPLOYMENT_NAME}-ignite:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $IGNITE_CHART
+    version: "$IGNITE_CHART_VERSION"
+    group: ignite
+    description: "Apache Ignite"
+    priority: -700
+    wait: true
+    timeout: 1200
+    valuesFiles:
+      - "deployment/ignite.yaml"
+
+  ${DEPLOYMENT_NAME}-zookeeper-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $CERTIFICATE_MANAGER_CHART
+    version: "$CERTIFICATE_MANAGER_CHART_VERSION"
+    description: "Zookeeper Certificates"
+    group: zk
+    priority: -950
+    wait: true
+    timeout: 600
+    valuesFiles:
+      - "deployment/zookeeper-certificate-manager.yaml"
+
+  # This is currently needed to create fake certs secrets to bypass a bug with the init-container in zookeeper 7+
+  # Once this bug (https://github.com/bitnami/charts/issues/7028) is resolved this can be removed
+  ${DEPLOYMENT_NAME}-zookeeper-tls-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+    description: "Provision Zookeeper Secrets"
+    group: zk
+    priority: -1050
+    wait: true
+    valuesFiles:
+      - "deployment/zookeeper-secrets.yaml"
+
+  ${DEPLOYMENT_NAME}-zookeeper:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: "$ZOOKEEPER_CHART"
+    version: "$ZOOKEEPER_CHART_VERSION"
+    group: zk
+    description: "Zookeeper"
+    priority: -900
+    wait: true
+    timeout: 600
+    valuesFiles:
+      - "deployment/zookeeper.yaml"
+
+  ${DEPLOYMENT_NAME}-twx-database-secrets-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+    description: "Provision Thingworx secrets"
+    group: twx-setup
+    priority: -850
+    wait: true
+    valuesFiles:
+      - "deployment/database-secrets.yaml"
+
+  ${DEPLOYMENT_NAME}-twx-ingress-tls-secrets-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: false
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+    description: "Provision Thingworx Ingress secrets"
+    group: twx
+    priority: -850
+    wait: true
+    valuesFiles:
+      - "deployment/secret-provider-class.yaml"
+
+  ${DEPLOYMENT_NAME}-configmaps-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+    description: "Provision configmaps"
+    group: twx
+    priority: -850
+    wait: true
+    valuesFiles:
+      - "deployment/logback_map.yaml"
+
+  ${DEPLOYMENT_NAME}-twx-pvc-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+    description: "Provision Thingworx PVC"
+    group: twx-setup
+    priority: -850
+    wait: true
+    valuesFiles:
+      - "deployment/thingworx-pvc.yaml"
+
+  ${DEPLOYMENT_NAME}-postgres:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: false
+    chart: thingworx-charts/postgresql
+    version: "15.5.15"
+    group: db
+    description: "Postgresql"
+    priority: -800
+    wait: true
+    timeout: 600
+    valuesFiles:
+      - "deployment/postgres.yaml"
+
+  ${DEPLOYMENT_NAME}-influxdb:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/influxdb
+    version: "5.4.16"
+    group: influx
+    description: "Influx V1 Database installation"
+    wait: true
+    timeout: 600
+    priority: -800
+    valuesFiles:
+      - "deployment/influx.yaml"
+
+  ${DEPLOYMENT_NAME}-influxdbv2:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: false
+    chart: thingworx-charts/influxdb
+    version: "5.4.16"
+    group: influxv2
+    description: "Influx V2 Database installation"
+    wait: true
+    timeout: 600
+    priority: -800
+    valuesFiles:
+      - "deployment/influxv2.yaml"
+
+  ${DEPLOYMENT_NAME}-twx-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $CERTIFICATE_MANAGER_CHART
+    version: "$CERTIFICATE_MANAGER_CHART_VERSION"
+    description: "Thingworx Certificates"
+    group: twx-tls
+    priority: -900
+    wait: true
+    valuesFiles:
+      - "deployment/thingworx-certificate-manager.yaml"
+
+  ${DEPLOYMENT_NAME}-akka-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $CERTIFICATE_MANAGER_CHART
+    version: "$CERTIFICATE_MANAGER_CHART_VERSION"
+    description: 'Akka TLS Certificates'
+    group: twx-tls
+    priority: -900
+    wait: true
+    helmFlags:
+      - '--wait-for-jobs'
+    timeout: 600
+    valuesFiles:
+      - 'deployment/meta-data.yaml'
+      - 'deployment/certificate-manager/main.yaml'
+      - 'deployment/akka-tls/certificate-manager.yaml'
+
+  ${DEPLOYMENT_NAME}-twx-keystore-setup:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $SECURITY_CHART
+    version: "$SECURITY_CHART_VERSION"
+    description: "Thingworx Keystore Setup"
+    group: twx
+    priority: -825
+    wait: true
+    valuesFiles:
+      - "deployment/keystore.yaml"
+
+  ${DEPLOYMENT_NAME}-twx:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $THINGWORX_CHART
+    version: "$THINGWORX_CHART_VERSION"
+    group: twx
+    description: "Default Thingworx installation"
+    wait: true
+    timeout: 2000
+    priority: -500
+    valuesFiles:
+      - "deployment/thingworx.yaml"
+
+  ${DEPLOYMENT_NAME}-cx-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $CERTIFICATE_MANAGER_CHART
+    version: "$CERTIFICATE_MANAGER_CHART_VERSION"
+    description: "Connection Server Certificates"
+    group: cx
+    priority: -900
+    wait: true
+    valuesFiles:
+      # - "deployment/alwayson-certificate-manager.yaml"
+      - "deployment/alwayson/certificate-manager.yaml"
+
+  ${DEPLOYMENT_NAME}-cx-secrets-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+    description: "Provision CXServer secrets"
+    group: cx
+    priority: -850
+    wait: true
+    valuesFiles:
+      - "deployment/meta-data.yaml"
+      - "deployment/alwayson/provisioning.yaml"
+
+  ${DEPLOYMENT_NAME}-cx-metrics:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $GRAPHITE_EXPORTER_CHART
+    version: "$GRAPHITE_EXPORTER_CHART_VERSION"
+    group: cx
+    description: "Graphite Exporter for Always-On Connection Server"
+    wait: true
+    timeout: 300
+    priority: -450
+    valuesFiles:
+      # - "deployment/alwayson-graphite-exporter.yaml"
+      - "deployment/alwayson/graphite-exporter.yaml"
+
+  ${DEPLOYMENT_NAME}-cx-entity-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+    group: cx
+    description: "Provision ThingWorx Entities for CXServer"
+    wait: true
+    timeout: 100
+    priority: -425
+    valuesFiles:
+      - "deployment/meta-data.yaml"
+      - "deployment/alwayson/entity-provisioning.yaml"
+      # for testing
+      # - "deployment/alwayson/appkey-extend.yaml"
+
+  ${DEPLOYMENT_NAME}-cx:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $CXSERVER_CHART
+    version: $CXSERVER_CHART_VERSION
+    group: cx
+    description: "Connection Server installation"
+    wait: true
+    timeout: 1800
+    priority: -400
+    valuesFiles:
+      # - "deployment/alwayson.yaml"
+      - "deployment/meta-data.yaml"
+      - "deployment/alwayson/main.yaml"
+
+  ${DEPLOYMENT_NAME}-emsg-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $CERTIFICATE_MANAGER_CHART
+    version: "$CERTIFICATE_MANAGER_CHART_VERSION"
+    description: "eMessage Connection Server Certificates"
+    group: emessage-setup
+    priority: -900
+    wait: true
+    # helmFlags:
+    #   - "--wait-for-jobs"
+    timeout: 600
+    valuesFiles:
+      - "deployment/meta-data.yaml"
+      - "deployment/certificate-manager/main.yaml"
+      - "deployment/emessage/certificate-manager.yaml"
+
+  ${DEPLOYMENT_NAME}-emsg-secrets-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+    description: "Provision eMessage Connector secrets"
+    group: emessage
+    priority: -850
+    wait: true
+    valuesFiles:
+      - "deployment/meta-data.yaml"
+      - "deployment/emessage/provisioning.yaml"
+
+  ${DEPLOYMENT_NAME}-emsg-metrics:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $GRAPHITE_EXPORTER_CHART
+    version: "$GRAPHITE_EXPORTER_CHART_VERSION"
+    group: emessage-setup
+    description: "Graphite Exporter for eMessage Connection Server"
+    wait: true
+    timeout: 300
+    priority: -450
+    valuesFiles:
+      - "deployment/meta-data.yaml"
+      - "deployment/emessage/graphite-exporter.yaml"
+
+  ${DEPLOYMENT_NAME}-emsg-entity-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+    group: emessage
+    description: "Provision ThingWorx Entities for eMessage Connector"
+    wait: true
+    timeout: 100
+    priority: -425
+    valuesFiles:
+      - "deployment/meta-data.yaml"
+      - "deployment/emessage/entity-provisioning.yaml"
+
+  ${DEPLOYMENT_NAME}-emsg:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $EMESSAGE_CHART
+    version: "$EMESSAGE_CHART_VERSION"
+    description: "eMessage CXServer installation"
+    group: emessage
+    priority: -400
+    wait: true
+    timeout: 1800
+    valuesFiles:
+      - "deployment/meta-data.yaml"
+      - "deployment/emessage/main.yaml"
+
+  # # SSO related code
+  # ${DEPLOYMENT_NAME}-sso-setting-provisioning:
+  #   namespace: $DEPLOYMENT_NAMESPACE
+  #   enabled: $THINGWORX_SSO_ENABLED
+  #   chart: $PROVISION_CHART
+  #   version: "$PROVISION_CHART_VERSION"
+  #   description: "Provision configmaps"
+  #   group: twx
+  #   priority: -850
+  #   wait: true
+  #   valuesFiles:
+  #     - "deployment/thingworx-sso-settings.yaml"
+
+  # ${DEPLOYMENT_NAME}-sso-keystore-provisioning:
+  #   namespace: $DEPLOYMENT_NAMESPACE
+  #   enabled: $THINGWORX_SSO_ENABLED
+  #   chart: $PROVISION_CHART
+  #   version: "$PROVISION_CHART_VERSION"
+  #   description: "Provision configmaps"
+  #   group: twx
+  #   priority: -850
+  #   wait: true
+  #   valuesFiles:
+  #     - "deployment/thingworx-sso-keystore.yaml"
+
+  # ${DEPLOYMENT_NAME}-resource-server-setting-provisioning:
+  #   namespace: $DEPLOYMENT_NAMESPACE
+  #   enabled: $THINGWORX_SSO_ENABLED
+  #   chart: $PROVISION_CHART
+  #   version: "$PROVISION_CHART_VERSION"
+  #   description: "Provision configmaps"
+  #   group: twx
+  #   priority: -850
+  #   wait: true
+  #   valuesFiles:
+  #     - "deployment/thingworx-resource-server-settings.yaml"
+
+  # ${DEPLOYMENT_NAME}-sso-idp-provisioning:
+  #   namespace: $DEPLOYMENT_NAMESPACE
+  #   enabled: $THINGWORX_SSO_ENABLED
+  #   chart: $PROVISION_CHART
+  #   version: "$PROVISION_CHART_VERSION"
+  #   description: "Provision configmaps"
+  #   group: twx
+  #   priority: -850
+  #   wait: true
+  #   valuesFiles:
+  #     - "deployment/thingworx-sso-idp-metadata.yaml"
+
+  # ${DEPLOYMENT_NAME}-sso-post-config-jobs:
+  #   namespace: $DEPLOYMENT_NAMESPACE
+  #   enabled: $THINGWORX_SSO_ENABLED
+  #   chart: $PROVISION_CHART
+  #   version: "$PROVISION_CHART_VERSION"
+  #   group: sso-post
+  #   description: "Config ThingworxSSOAuthenticator for group mapping."
+  #   wait: true
+  #   timeout: 100
+  #   priority: -425
+  #   valuesFiles:
+  #     - "deployment/thingworx-sso-post-config.yaml"

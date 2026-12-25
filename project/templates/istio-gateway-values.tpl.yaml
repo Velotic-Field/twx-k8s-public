@@ -1,0 +1,50 @@
+# Istio Gateway and sample VirtualService (for validation).
+# Substitute: CLUSTER_NAME, DNS_ZONE_NAME, CERTIFICATE_SECRET_NAME, GATEWAY_NAMESPACE.
+# GATEWAY_NAMESPACE: namespace where the Gateway lives (e.g. istio-system or your app namespace).
+# CERTIFICATE_SECRET_NAME: TLS secret name in GATEWAY_NAMESPACE (e.g. from cert-manager).
+# Generate: envsubst < istio-gateway-values.tpl.yaml > cluster/istio-gateway.yaml
+---
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: twx-gateway
+  namespace: ${GATEWAY_NAMESPACE}
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      tls:
+        mode: SIMPLE
+        credentialName: ${CERTIFICATE_SECRET_NAME}
+      hosts:
+        - "*.${CLUSTER_NAME}.${DNS_ZONE_NAME}"
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      tls:
+        httpsRedirect: true
+      hosts:
+        - "*.${CLUSTER_NAME}.${DNS_ZONE_NAME}"
+---
+# Sample VirtualService for ingress-test (validation). Apply after sample app is deployed.
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: ingress-test
+  namespace: ingress-nginx-test
+spec:
+  hosts:
+    - ingress-test.${CLUSTER_NAME}.${DNS_ZONE_NAME}
+  gateways:
+    - ${GATEWAY_NAMESPACE}/twx-gateway
+  http:
+    - route:
+        - destination:
+            host: ingress-test
+            port:
+              number: 8080

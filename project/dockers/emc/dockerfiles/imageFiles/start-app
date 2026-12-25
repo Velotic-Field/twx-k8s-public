@@ -1,0 +1,22 @@
+#!/bin/bash
+
+mkdir -p "/app/opt/" "/app/tmp/" "/app/opt/emessage/logs"
+chown -R "${APP_USER}:${APP_USER}" "/app/opt/emessage/"
+
+/opt/template-processor/bin/template-processor
+
+#https://github.com/docker/docker/issues/9547
+sync
+
+# Kernel settings - to use this, the container must be run with docker run --privileged switch.
+case "$WRITE_SYSCTL" in
+    true|True)
+	sysctl -w net.ipv4.ip_local_port_range='10000 63000'
+	sysctl -w net.netfilter.nf_conntrack_max=1500000
+	sysctl -w fs.file-max=1600000
+    ;;
+esac
+
+export EMESSAGE_OPTS="${EMESSAGE_OPTS} -Dlogback.configurationFile=/app/opt/logback.xml -Dconfig.file=/app/opt/${APP_NAME}.conf -Dvertx.disableFileCaching=true -Dvertx.disableFileCPResolving=true"
+export APP_HOME=$(find /opt -type d -name "emessage*")
+exec gosu ${APP_USER} ${APP_HOME}/bin/emessage

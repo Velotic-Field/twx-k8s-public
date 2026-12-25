@@ -1,0 +1,164 @@
+# stable-prometheus-operator-values.yaml
+#
+# To see default values pick your versions tag in:
+# https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/values.yaml
+nameOverride: prometheus-operator
+global:
+  rbac:
+    pspEnabled: false
+alertmanager:
+  alertmanagerSpec:
+    # workaround for making it match all "kind: AlertmanagerConfig" instances in the cluster,
+    # this will allow cluster users to define their own AlertmanagerConfig as part of their
+    # own charts.
+    alertmanagerConfigSelector:
+      matchExpressions:
+      - key: select-all-configs-workaround
+        operator: DoesNotExist
+    alertmanagerConfigNamespaceSelector:
+      matchExpressions:
+      - key: select-all-configs-workaround
+        operator: DoesNotExist
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: default
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+    priorityClassName: system-cluster-critical
+grafana:
+  enabled: true
+  adminPassword: thingworx
+  rbac:
+    pspEnabled: false  
+    # The extra rules below are required to run the `kubectl exec ...`
+    # command in the force-grafana-dashboard-reload container below.
+    extraRoleRules:
+    - apiGroups: [""]
+      resources: ["pods"]
+      verbs: ["get"]
+    - apiGroups: [""]
+      resources: ["pods/exec"]
+      verbs: ["create"]
+  ## ingress for grafana, uncomment from the next line to enable
+  # ingress:
+  #   enabled: true
+  #   ingressClassName: nginx
+  #   annotations:
+  #     kubernetes.io/tls-acme: "true"
+  #   labels: {}
+  #   hosts: [grafana.${CLUSTER_NAME}.${DNS_ZONE_NAME}]
+  #   path: /
+  #   tls:
+  #   - hosts:
+  #     - grafana.${CLUSTER_NAME}.${DNS_ZONE_NAME}
+  
+  ## uncomment above
+
+  # This is a workaround for an upstream bug,
+  # this will force grafana dashboards to be reloaded every 15 minutes.
+  # Its 15 minutes because the grafana-sc-dashboard pod will regularly be in
+  # CrashLoopBackOff if we dont allow it to run at least 10 minutes,
+  # CrashLoopBackOff timer is reset after 10 minutes without any problems.
+  # See these issues for details:
+  # https://github.com/kiwigrid/k8s-sidecar/issues/85
+  # https://github.com/grafana/helm-charts/issues/18
+  extraContainers: |
+    - name: force-grafana-dashboard-reload
+      image: bitnami/kubectl:1.19
+      env:
+      - name: POD_NAME
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.name
+      - name: POD_NAMESPACE
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.namespace
+      command: ["bash", "-c"]
+      args:
+      - while sleep 900; do
+          echo Forcing grafana sidecar to restart ...;
+          kubectl exec -n $$POD_NAMESPACE $$POD_NAME -c grafana-sc-dashboard -- kill 1;
+        done
+  sidecar:
+    dashboards:
+      searchNamespace: ALL
+    datasources:
+      searchNamespace: ALL
+  plugins:
+    - natel-discrete-panel
+    - grafana-piechart-panel
+  # When the persistence disk with ReadWriteOnce access mode enabled, there
+  # can be at most one pod at a given time, the old pod has to be killed
+  # before starting the new pod or new pod creation will be blocked
+  # forever hence the Deployment rollout as well will be blocked
+  deploymentStrategy:
+    type: Recreate
+  # This will allow ad-hoc dashbords to survive gradana pod restarts
+  persistence:
+    enabled: true
+    accessModes[0]: ReadWriteOnce
+    size: 10Gi
+    storageClassName: default
+prometheus:
+  prometheusSpec:
+    # if these are enabled selector will only match monitors deployed by this chart
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    retention: 15d
+    # from: https://www.robustperception.io/configuring-prometheus-storage-retention
+    # > This is still a bit best effort though as it does not (yet) include the
+    # > space taken by the WAL or blocks being populated by compaction. To be
+    # > safe allow for space for the WAL and one maximum size block (which is the
+    # > smaller of 10% of the retention time and a month).
+    retentionSize: 90GiB
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: default
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 100Gi
+    priorityClassName: system-cluster-critical
+    # Add external label for adding labels in case of prometheus federation scenario
+    externalLabels:
+      cluster: pcronin-aks-cluster
+kubeEtcd:
+  enabled: false
+kube-state-metrics:
+  podSecurityPolicy:
+    enabled: false  
+kubelet:
+  enabled: true
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+prometheusOperator:
+  priorityClassName: system-cluster-critical
+  resources:
+    limits:
+      cpu: 400m
+      memory: 7000Mi
+    requests:
+      cpu: 200m
+      memory: 2000Mi
+  configReloaderMemory: 50Mi
+prometheus-node-exporter:
+  # To see default values pick your versions tag in:
+  # https://github.com/prometheus-community/helm-charts/tree/main/charts/prometheus-node-exporter
+  rbac:
+    pspEnabled: false  
+  priorityClassName: system-cluster-critical
+  resources:
+    limits:
+      cpu: 200m
+      memory: 150Mi
+    requests:
+      cpu: 100m
+      memory: 50Mi

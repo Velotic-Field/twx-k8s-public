@@ -1,0 +1,61 @@
+jobs:
+  - name: ${DEPLOYMENT_NAME}-cx-entity-provisioning-job
+    randomName: true
+    initContainers:
+      - name: wait-for-platform
+        image: ${IMAGE_REGISTRY}/${SCRIPTS_IMAGE_REPOSITORY}:${SCRIPTS_IMAGE_TAG}
+        imagePullPolicy: ${IMAGE_PULL_POLICY}
+        command: [ 'sh', '-c', 'until wget --no-check-certificate --header "Accept: application/json" $${TWX_PLATFORM_SCHEME}://$${TWX_PLATFORM_HOST}:$${TWX_PLATFORM_PORT}/Thingworx/ready -O /dev/null; do echo waiting for ThingWorx; sleep 5; done; echo "Successfully connected to ThingWorx";' ]
+        envFrom:
+          - configMapRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-connection"
+        resources:
+          limits:
+            cpu: 500m
+            memory: 1024Mi
+          requests:
+            cpu: 100m
+            memory: 1024Mi
+    containers:
+      - name: provision-entities
+        image: ${IMAGE_REGISTRY}/${CXSERVER_IMAGE_REPOSITORY}:${CXSERVER_IMAGE_TAG}
+        imagePullPolicy: ${IMAGE_PULL_POLICY}
+        command: ['/opt/initEntities.sh']
+        resources:
+          limits:
+            cpu: 2000m
+            memory: 2048Mi
+            ephemeral-storage: "1Gi"
+          requests:
+            cpu: 1000m
+            memory: 2048Mi
+            ephemeral-storage: "500Mi"
+        env:
+          # Whether TWX is clustered
+          - name: ENABLE_CLUSTERED_MODE
+            valueFrom:
+              configMapKeyRef:
+                name: "${DEPLOYMENT_NAME}-twx-thingworx"
+                key: ENABLE_CLUSTERED_MODE
+
+          - name: CXSERVER_USER_NAME
+            value: "CXUser"
+          - name: CXSERVER_APP_KEY_NAME
+            value: "CXServerConnectionKey"
+          - name: CXSERVER_GROUP_NAME
+            value: "CXServerConnectorGroup"
+          - name: CXSERVER_ORGANIZATION_NAME
+            value: "CXServerConnectorOrg"
+
+        envFrom:
+          # provisioning app key
+          - secretRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-appkeys"
+          # TWX host, port, TLS enabled
+          - configMapRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-connection"
+          # Always-On App Key ID
+          - secretRef:
+              name: "${DEPLOYMENT_NAME}-cx-appkeys"
+
+    restartPolicy: Never

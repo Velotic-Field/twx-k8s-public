@@ -1,0 +1,16 @@
+kind: StorageClass
+apiVersion: storage.k8s.io/v1
+metadata:
+  name: $STORAGE_CLASS_NAME
+provisioner: file.csi.azure.com
+reclaimPolicy: Delete
+volumeBindingMode: Immediate
+allowVolumeExpansion: true
+mountOptions:
+  - nconnect=4
+parameters:
+  skuName: Premium_LRS
+  storageAccount: $STORAGE_ACCOUNT_NAME
+  protocol: nfs
+  networkEndpointType: "privateEndpoint"
+  resourceGroup: "$MC_RESOURCE_GROUP"

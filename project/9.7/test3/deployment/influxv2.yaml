@@ -1,0 +1,56 @@
+# Chart Definition
+# https://github.com/bitnami/charts/tree/master/bitnami/influxdb/
+
+image:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: bitnami/influxdb
+  tag: '2.4.0-debian-11-r4'
+  pullPolicy: ${IMAGE_PULL_POLICY}
+  pullSecrets: []
+  debug: false
+
+## @param architecture InfluxDB&trade; architecture (`standalone` or `high-availability`)
+##
+architecture: standalone
+
+## Prometheus metrics
+## ref: https://docs.influxdata.com/influxdb/v1.7/administration/server_monitoring/#influxdb-metrics-http-endpoint
+##
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+
+## Persistence parameters
+##
+persistence:
+  enabled: true
+  size: 4Gi
+#  existingClaim: ""
+#  storageClass: ""
+#  accessModes:
+#    - ReadWriteOnce
+
+## Authentication parameters
+##
+auth:
+  enabled: true
+  admin:
+    username: thingworx
+    password: ${INFLUXDB_PASSWORD}
+    token: ${INFLUXDB_TOKEN}
+    org: twx
+    bucket: thingworx
+  # user:
+  #   bucket: thingworx
+# https://thingworx.jira.com/browse/PSPT-73580
+
+## @param influxdb.extraEnvVars Array containing extra env vars to configure InfluxDB&trade;
+## For example:
+## extraEnvVars:
+##  - name: INFLUXDB_DATA_QUERY_LOG_ENABLED
+##    value: "true"
+##
+# extraEnvVars: 
+#   - name: INFLUXDB_DATA_CACHE_MAX_MEMORY_SIZE
+#     value: "6g"

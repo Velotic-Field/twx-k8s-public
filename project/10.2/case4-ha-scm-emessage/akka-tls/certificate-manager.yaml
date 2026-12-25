@@ -1,0 +1,11 @@
+commonName: ${DEPLOYMENT_NAME}-twx-thingworx
+
+image:
+  tag: "${KEYSTORE_CREATOR_IMAGE_TAG}"
+
+truststore:
+  create: false
+
+keystore:
+  count: 2
+  create: true

@@ -1,0 +1,214 @@
+# https://bitbucket.org/thingworx-ondemand/emessage-helm/src/master/emessage-cxserver/values.yaml
+# imagePullSecrets:
+#   - name: acr-secret
+
+cluster:
+  enabled: false
+  serviceDiscovery:
+    serviceName: thingworx-https
+    port: 8443
+    #zookeeperConnection: "${DEPLOYMENT_NAME}-zookeeper-0.${DEPLOYMENT_NAME}-zookeeper-headless:3181,${DEPLOYMENT_NAME}-zookeeper-1.${DEPLOYMENT_NAME}-zookeeper-headless:3181,${DEPLOYMENT_NAME}-zookeeper-2.${DEPLOYMENT_NAME}-zookeeper-headless:3181"
+    zookeeperConnection: ${DEPLOYMENT_NAME}-zookeeper:3181
+
+# require standalone and for init containers in HA
+platform:
+  host: ${DEPLOYMENT_NAME}-twx-thingworx
+  port: 8443
+
+replicaCount: ${EMESSAGE_REPLICA_COUNT}
+
+# BUG: container does not work when set to true depending on your version of emessage (after 2.1.x should work)
+# These fields are not allowed at pod level, where the chart puts them. Helm 4 rejects them.
+securityContext:
+  readOnlyRootFilesystem: null
+  allowPrivilegeEscalation: null
+
+image:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${EMESSAGE_IMAGE}
+  tag: "${EMESSAGE_IMAGE_TAG}"
+  pullPolicy: Always
+
+waitForPlatform:
+  image:
+    registry: ${THINGWORX_IMAGE_REGISTRY}
+    repository: ${ALPINE_IMAGE}
+    tag: "${ALPINE_IMAGE_TAG}"
+    pullPolicy: Always
+
+init:
+  enabled: false
+
+envFrom:
+  - secretRef:
+      name: "${DEPLOYMENT_NAME}-emsg-appkeys"
+
+#fileTransferHost:
+fileTransferTLSenabled: true
+
+uploadRepository:
+aeskey: "${EMESSAGE_AES_KEY}"
+thingTemplateName:
+
+gas:
+  requestTimeout: 30000
+
+graphiteMetrics:
+  enabled: true
+  frequency: 30
+  serviceName: ${DEPLOYMENT_NAME}-emsg-metrics-graphite-exporter
+
+ingress:
+  enabled: true
+  exposeHealthEndpoint: true
+  # ingressClassName: nginx
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/proxy-body-size: 3072m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/session-cookie-change-on-failure: "true"
+    nginx.ingress.kubernetes.io/affinity-mode: "balanced"
+    nginx.ingress.kubernetes.io/session-cookie-name: "emsg-ptc"
+    
+    # nginx.ingress.kubernetes.io/session-cookie-expires: "3600"
+    # nginx.ingress.kubernetes.io/session-cookie-max-age: "3600"
+
+    nginx.ingress.kubernetes.io/session-cookie-expires: "86400"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "86400"
+
+
+    # avoid warning "a client request body is buffered to a temporary file"
+    nginx.ingress.kubernetes.io/client-body-buffer-size: "2m"
+    nginx.ingress.kubernetes.io/client-header-buffer-size: "2m"
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "2m"
+    nginx.ingress.kubernetes.io/proxy-buffers: "8 2m"
+
+  hosts:
+    - "${DEPLOYMENT_NAME}-emessage-${DEPLOYMENT_NAMESPACE}.${DOMAIN}"
+  tls:
+    - hosts:
+        - "${DEPLOYMENT_NAME}-emessage-${DEPLOYMENT_NAMESPACE}.${DOMAIN}"
+      # secretName: ${INGRESS_TLS_SECRET_NAME}
+
+# resources:
+#   limits:
+#     cpu: 2
+#     memory: 8Gi
+#     ephemeral-storage: "2Gi"
+#   requests:
+#     cpu: 1
+#     memory: 3Gi
+#     ephemeral-storage: "1Gi"
+
+tls:
+  enabled: true
+  emessage:
+    keystore:
+      passwordRef: ${DEPLOYMENT_NAME}-emsg-tls-cm-ikeystore-password
+      secretRef: ${DEPLOYMENT_NAME}-emsg-tls-cm-ikeystore
+    truststore:
+      passwordRef: ${DEPLOYMENT_NAME}-emsg-tls-cm-truststore-password
+      secretRef: ${DEPLOYMENT_NAME}-emsg-tls-cm-truststore
+  thingworx:
+    keystore:
+      passwordRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ikeystore-password
+      secretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ikeystore
+      subPathExpr: ${DEPLOYMENT_NAME}-twx-thingworx-0
+    truststore:
+      passwordRef: ${DEPLOYMENT_NAME}-twx-tls-cm-truststore-password
+      secretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-truststore
+  # zookeeper:
+  #   keystore:
+  #     passwordRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-ikeystore-password
+  #     secretRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-ikeystore
+  #     #subPathExpr: keystore
+  #     subPathExpr: ${DEPLOYMENT_NAME}-zookeeper-0
+  #   truststore:
+  #     passwordRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-truststore-password
+  #     secretRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-truststore
+# EMC tolerations and affinity Example
+# tolerations:
+#   - key: "kubernetes.azure.com/scalesetpriority"
+#     operator: "Equal"
+#     value: "spot"
+#     effect: "NoSchedule"
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: "kubernetes.azure.com/agentpool"
+              operator: In
+              values:
+                - ${EMSG_POOL_NAME}
+
+podAntiAffinity:
+  requiredDuringSchedulingIgnoredDuringExecution:
+    - labelSelector:
+        matchExpressions:
+          - key: "app"
+            operator: In
+            values:
+              - emessage-cxserver
+      topologyKey: "kubernetes.io/hostname"
+
+connector:
+  resources:
+    limits:
+      cpu: ${EMSG_CPU_LIMIT}
+      memory: ${EMSG_MEMORY_LIMIT}
+      ephemeral-storage: "2Gi"
+    requests:
+      cpu: ${EMSG_CPU_REQUEST}
+      memory: ${EMSG_MEMORY_REQUEST}
+      ephemeral-storage: "1Gi"
+
+extraVolumeMounts:
+  - name: ${DEPLOYMENT_NAME}-thingworx-storage
+    mountPath: /ThingworxStorage
+    subPath: ThingworxStorage
+
+extraVolumes:
+  - name: ${DEPLOYMENT_NAME}-thingworx-storage
+    persistentVolumeClaim:
+      claimName: ${DEPLOYMENT_NAME}-thingworx-storage
+
+envVars:
+  - name: LOGS_DIR
+    #value: /ThingworxStorage/logs
+    value: /tmp
+  - name: EMSG_WEBSOCKET_PIPE_COUNT
+    value: "40"
+  - name: EMSG_WEBSOCKETS_IOTHREAD_COUNT
+    value: "16"
+  - name: EMSG_WORKER_POOL_THREAD_SIZE
+    value: "50"
+  - name: EMSG_VERTX_INTERNAL_BLOCKING_POOL_SIZE
+    value: "50"
+  - name: EMSG_MAX_MESSAGE_PER_THING
+    value: "1000"
+  - name: EMSG_MESSAGE_FULFILLMENT_TIMEOUT
+    value: "10000"
+  - name: EMSG_BINDLESS_EGRESS_ENABLED
+    value: "${EMSG_BINDLESS_EGRESS_ENABLED}"
+  - name: EMSG_VERTX_METRICS_ENABLED
+    value: "true"
+  # - name: ENFORCED_ENDPOINT
+  #   value: "http://net-breaker-service:3001"
+  # - name: ENFORCED_ENDPOINT
+  #   value: "http://127.0.0.1:3100"
+  - name: EMSG_UPLOAD_REQUIREOVERALLMD5
+    value: "${EMSG_UPLOAD_REQUIREOVERALLMD5}"
+  # - name: JAVA_OPTS
+  #   value: "${EMESSAGE_JAVA_OPTS}"
+  - name: DISABLE_TOKEN_AUTH
+    value: "true"
+
+environment:
+  JAVA_OPTS: ${EMESSAGE_JAVA_OPTS}
+  
+logLevel: WARN
+
+#logLevel: DEBUG

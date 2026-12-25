@@ -1,0 +1,90 @@
+# Note: The code within this file was created in total or in part with the use of AI tools.
+
+# Values of the chart emessage-cxserver
+
+environment:
+  JAVA_OPTS: -XX:MaxRAMPercentage=75.0 -XX:InitialRAMPercentage=75.0
+
+cluster:
+  enabled: true
+  serviceDiscovery:
+    serviceName: thingworx-http
+    port: 8080
+    zookeeperConnection: "${DEPLOYMENT_NAME}-zookeeper-0.${DEPLOYMENT_NAME}-zookeeper-headless:2181,${DEPLOYMENT_NAME}-zookeeper-1.${DEPLOYMENT_NAME}-zookeeper-headless:2181,${DEPLOYMENT_NAME}-zookeeper-2.${DEPLOYMENT_NAME}-zookeeper-headless:2181"
+
+# require standalone and for init containers in HA
+platform:
+  host: ${DEPLOYMENT_NAME}-twx-thingworx
+  port: 8080
+
+replicaCount: ${EMESSAGE_REPLICA_COUNT}
+
+# BUG: container does not work when set to true depending on your version of emessage (after 2.1.x should work)
+securityContext:
+  readOnlyRootFilesystem: false
+
+image:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${EMESSAGE_CXSERVER_IMAGE}
+  tag: "${EMESSAGE_CXSERVER_IMAGE_TAG}"
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+waitForPlatform:
+  image:
+    registry: ${IMAGE_REGISTRY}
+    repository: ${SCRIPTS_IMAGE_REPOSITORY}
+    tag: "${SCRIPTS_IMAGE_TAG}"
+    pullPolicy: ${IMAGE_PULL_POLICY}
+
+envFrom:
+  - secretRef:
+      name: "${DEPLOYMENT_NAME}-emsg-appkeys"
+
+fileTransferHost: ${DEPLOYMENT_NAME}-emessage-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+fileTransferTLSenabled: true
+
+uploadRepository:
+uploadCompressionHighThreshold:
+aeskey: ${EMESSAGE_AES_KEY}
+disableTokenAuth: ${EMESSAGE_DISABLE_TOKEN_AUTH}
+thingTemplateName:
+
+gas:
+  requestTimeout: 30000
+
+graphiteMetrics:
+  enabled: true
+  frequency: 30
+  serviceName: ${DEPLOYMENT_NAME}-emsg-metrics-graphite-exporter
+
+gateway:
+  enabled: false
+ingress:
+  enabled: true
+  annotations:
+    kubernetes.io/ingress.class: "${TWX_URL_INGRESS_ID}"
+    nginx.ingress.kubernetes.io/proxy-body-size: ${EMESSAGE_PROXY_BODY_SIZE}
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "${EMESSAGE_PROXY_READ_TIMEOUT}"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "${EMESSAGE_PROXY_SEND_TIMEOUT}"
+    cert-manager.io/cluster-issuer: ${CLUSTER_ISSUER_NAME}
+  hosts:
+    - ${DEPLOYMENT_NAME}-emessage-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+  tls:
+    - secretName: ${DEPLOYMENT_NAME}-emessage-ingress-tls
+      hosts:
+        - ${DEPLOYMENT_NAME}-emessage-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+
+connector:
+  resources:
+    limits:
+      cpu: ${EMESSAGE_LIMIT_CPU}
+      memory: ${EMESSAGE_LIMIT_MEMORY}
+      ephemeral-storage: ${EMESSAGE_LIMIT_EMPHEMERAL_STORAGE}
+    requests:
+      cpu: ${EMESSAGE_REQUEST_CPU}
+      memory: ${EMESSAGE_REQUEST_MEMORY}
+      ephemeral-storage: ${EMESSAGE_REQUEST_EMPHEMERAL_STORAGE}
+
+terminationGracePeriodSeconds: ${EMESSAGE_TERMINATION_GRACE_PERIOD_SECONDS}
+
+isEmcDataOrderingEnabled: ${EMC_DATA_ORDERING}

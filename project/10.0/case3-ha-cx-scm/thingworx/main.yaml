@@ -1,0 +1,424 @@
+cluster:
+  enabled: true
+  zookeeperConnection: "${DEPLOYMENT_NAME}-zookeeper-0.${DEPLOYMENT_NAME}-zookeeper-headless:2181,${DEPLOYMENT_NAME}-zookeeper-1.${DEPLOYMENT_NAME}-zookeeper-headless:2181,${DEPLOYMENT_NAME}-zookeeper-2.${DEPLOYMENT_NAME}-zookeeper-headless:2181"
+
+# only used for java 8 containers
+
+scripts:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${SCRIPTS_IMAGE_REPOSITORY}
+  tag: "${SCRIPTS_IMAGE_TAG}"
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+livenessProbe:
+  failureThreshold: ${THINGWORX_LIVENESSPROBE_FAILURE_THRESHOLD}
+  initialDelaySeconds: ${THINGWORX_LIVENESSPROBE_INITIAL_DELAY_SECONDS}
+  periodSeconds: ${THINGWORX_LIVENESSPROBE_PERIOD_SECONDS}
+
+readinessProbe:
+  failureThreshold: ${THINGWORX_REDINESSPROBE_FAILURE_THRESHOLD}
+  initialDelaySeconds: ${THINGWORX_REDINESSPROBE_INITIAL_DELAY_SECONDS}
+  periodSeconds: ${THINGWORX_REDINESSPROBE_PERIOD_SECONDS}
+
+# how long to wait for platform to start before kicking in liveliness probe
+startupProbe:
+  failureThreshold: ${THINGWORX_STARTUPPROBE_FAILURE_THRESHOLD}
+  periodSeconds: ${THINGWORX_STARTUPPROBE_PERIOD_SECONDS}
+
+# enable service monitor to collect metrics in prometheus
+serviceMonitor:
+  enabled: ${THINGWORX_SERVICE_MONITOR_ENABLED}
+  interval: ${THINGWORX_SERVICE_MONITOR_INTERVAL}
+  scrapeTimeout: ${THINGWORX_SERVICE_MONITOR_TIMEOUT}
+  metricsHCEnabled: ${THINGWORX_METRICS_HC_ENABLED}
+  highcardinalityinterval: ${THINGWORX_METRICS_HC_SERVICE_MONITOR_INTERVAL}
+  highcardinalityscrapeTimeout: ${THINGWORX_METRICS_HC_SERVICE_MONITOR_TIMEOUT}
+
+# https://kubernetes.io/docs/concepts/security/pod-security-standards/
+podSecurityContext:
+  fsGroup: 1337
+  supplementalGroups:
+    - 1337
+  runAsNonRoot: true
+  runAsUser: 1337
+  runAsGroup: 1337
+  seccompProfile:
+    type: RuntimeDefault
+
+# all init containers
+# allowPrivilegeEscalation not allowed at pod level
+initSecurityContext:
+  allowPrivilegeEscalation: false
+
+# 9.1 can not run with read only file system, onyl 9.2+
+# twx security context
+securityContext:
+  readOnlyRootFilesystem: ${THINGWORX_READONLY_FILE_SYSTEM}
+  allowPrivilegeEscalation: false
+
+# if jmx metrics is enabled, must also enable serviceMonitor for them to be
+# scraped by prometheus
+jmx:
+  enabled: ${JMX_EXPORTER_ENABLED}
+  image:
+    registry: ${IMAGE_REGISTRY}
+    repository: ${JMX_EXPORTER_REPOSITORY}
+    tag: "${JMX_EXPORTER_TAG}"
+    pullPolicy: ${IMAGE_PULL_POLICY}
+  resources:
+    requests:
+      cpu: ${JMX_EXPORTER_RESOURCE_REQUEST_CPU}
+      memory: ${JMX_EXPORTER_RESOURCE_REQUEST_MEMORY}
+    limits:
+      cpu: ${JMX_EXPORTER_RESOURCE_LIMIT_CPU}
+      memory: ${JMX_EXPORTER_RESOURCE_LIMIT_MEMORY}
+  javaOpts: ${JMX_EXPORTER_JAVA_OPTS}
+  interval: ${JMX_EXPORTER_INTERVAL}
+  scrapeTimeout: ${JMX_EXPORTER_SCRAPE_TIMEOUT}
+  startDelaySeconds: ${JMX_EXPORTER_START_DELAY_SECONDS}
+
+otelCollector:
+  enabled: False
+  enableOpenTelemetryInternalMetrics: true
+  enableOpenTelemetryLogging: false
+  enableOpenTelemetryMetricExporter: false
+  tlsSecretName: ${DEPLOYMENT_NAME}-twx-otel-tls-cm-0
+  resources:
+    requests:
+      cpu: ${THINGWORX_OTEL_COL_RESOURCE_REQUEST_CPU}
+      memory: ${THINGWORX_OTEL_COL_RESOURCE_REQUEST_MEMORY}
+    limits:
+      cpu: ${THINGWORX_OTEL_COL_RESOURCE_LIMIT_CPU}
+      memory: ${THINGWORX_OTEL_COL_RESOURCE_LIMIT_MEMORY}
+  image:
+    registry: ${IMAGE_REGISTRY}
+    repository: ${THINGWORX_OTEL_COL_IMAGE_REPOSITORY}
+    tag: ${THINGWORX_OTEL_COL_IMAGE_TAG}
+    pullPolicy: IfNotPresent
+  config:
+    fileName: otel-config.yaml
+    receivers:
+      otlp:
+        grpc:
+          endpoint: ${THINGWORX_OTEL_COL_OTLP_RECEIVER_GRPC_ENDPOINT}
+    processors:
+      batch:
+        sendBatchSize: ${THINGWORX_OTEL_COL_BATCH_PROCESSOR_SEND_BATCH_SIZE}
+        timeout: ${THINGWORX_OTEL_COL_BATCH_PROCESSOR_TIMEOUT}
+      memoryLimiter:
+        checkInterval: ${THINGWORX_OTEL_COL_MEMORY_LIMITER_PROCESSOR_CHECK_INTERVAL}
+        limitPercentage: ${THINGWORX_OTEL_COL_MEMORY_LIMITER_PROCESSOR_LIMIT_PERCENTAGE}
+        spikeLimitPercentage: ${THINGWORX_OTEL_COL_MEMORY_LIMITER_PROCESSOR_SPIKE_LIMIT_PERCENTAGE}
+    exporters:
+      otlphttp:
+        endpoint:
+        retryOnFailure:
+          initialInterval: ${THINGWORX_OTEL_COL_OTLPHTTP_EXPORTER_RETRY_ON_FAILURE_INIT_INTERVAL}
+          maxInterval: ${THINGWORX_OTEL_COL_OTLPHTTP_EXPORTER_RETRY_ON_FAILURE_MAX_INTERVAL}
+          maxElapsedTime: ${THINGWORX_OTEL_COL_OTLPHTTP_EXPORTER_RETRY_ON_FAILURE_MAX_ELAPSED_TIME}
+        sendingQueue:
+          numConsumers: ${THINGWORX_OTEL_COL_OTLPHTTP_EXPORTER_SENDING_QUEUE_NUM_CONSUMERS}
+          queueSize: ${THINGWORX_OTEL_COL_OTLPHTTP_EXPORTER_SENDING_QUEUE_SIZE}
+        timeout: ${THINGWORX_OTEL_COL_OTLPHTTP_EXPORTER_TIMEOUT}
+    service:
+      telemetry:
+        logs:
+          level: info
+
+debugging:
+  enabled: false
+
+commonConf:
+  DOCKER_DEBUG: true
+  ENABLE_CONSOLE_OUTPUT: "${THINGWORX_ENABLE_CONSOLE_OUTPUT}"
+  JSON_LOGS_ENABLE: ${THINGWORX_JSON_LOGS_ENABLED}
+  IGNITE_CLIENT_MODE: ${THINGWORX_IGNITE_CLIENT_MODE}
+  EXTPKG_IMPORT_POLICY_ENABLED: true
+  EXTPKG_IMPORT_POLICY_ALLOW_JARRES: true
+  EXTPKG_IMPORT_POLICY_ALLOW_JSRES: true
+  EXTPKG_IMPORT_POLICY_ALLOW_CSSRES: true
+  EXTPKG_IMPORT_POLICY_ALLOW_JSONRES: true
+  EXTPKG_IMPORT_POLICY_ALLOW_WEBAPPRES: true
+  EXTPKG_IMPORT_POLICY_ALLOW_ENTITIES: true
+  EXTPKG_IMPORT_POLICY_ALLOW_EXTENTITIES: true
+  ENCRYPT_CREDENTIALS: ${ENCRYPT_CREDENTIALS}
+  MASHUP_WEBSOCKET_CONNECTION_ALIVE_AFTER_TIMEOUT: ${THINGWORX_MASHUP_WEBSOCKET_CONNECTION_ALIVE_AFTER_TIMEOUT}
+  THING_START_MAX_WAIT_TIME: ${THINGWORX_THING_START_MAX_WAIT_TIME}
+  CACHE_INIT_TIMEOUT: ${THINGWORX_CACHE_INIT_TIMEOUT}
+  SCRIPT_TIMEOUT: ${SCRIPT_TIMEOUT}
+  ENABLE_BETA_FEATURES: ${THINGWORX_ENABLE_BETA_FEATURES}
+  ENABLE_ORCHESTRATION: false
+  CATALINA_OPTS: ${THINGWORX_OPTS_MEMORY}  -Xlog:disable -Djavax.net.ssl.trustStore=/ThingworxPlatform/java-truststore/cacerts -Djavax.net.ssl.trustStorePassword=$$JAVA_TRUST_STORE_PASSWORD -XX:+CrashOnOutOfMemoryError
+  ENABLE_PROPERTY_TRANSFORM: false
+  HTTP_REQUEST_HEADER_MAX_LENGTH: ${HTTP_REQUEST_HEADER_MAX_LENGTH}
+  HTTP_REQUEST_PARAMETER_MAX_LENGTH: ${HTTP_REQUEST_PARAMETER_MAX_LENGTH}
+  # oauth2 configuration
+  # protocol is http
+  # twx domain is ${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+  # domain is ${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+  AUTHORIZATION_SERVER_ID: ${AUTHORIZATION_SERVER_ID}
+  OAUTH2_TWX_BASE_URL:
+  # End SSO_ENABLED
+  # End oauth2 configuration
+  TOMCAT_KEEPALIVE_TIMEOUT: ${THINGWORX_TOMCAT_KEEPALIVE_TIMEOUT}
+  TOMCAT_COMPRESSION: "on"
+  TOMCAT_COMPRESSION_MIN_SIZE: ${THINGWORX_TOMCAT_COMPRESSION_MIN_SIZE}
+  TOMCAT_COMPRESSABLE_MIME_TYPE: "${THINGWORX_TOMCAT_COMPRESSABLE_MIME_TYPE}"
+  TOMCAT_MAX_THREADS: ${THINGWORX_TOMCAT_MAX_THREADS}
+  THINGWORX_TERMINATION_GRACE_PERIOD_SECONDS: ${THINGWORX_TERMINATION_GRACE_PERIOD_SECONDS}
+  USER_LOCK_STRIPE_COUNT:
+  AKKA_SHARDS_NUMBER: ${AKKA_SHARDS_NUMBER}
+  IGNITE_BACKUPS: "${THINGWORX_IGNITE_BACKUPS}"
+  IGNITE_READ_FROM_BACKUP: "${THINGWORX_IGNITE_READ_FROM_BACKUP}"
+  IGNITE_METRICS_ENABLED: "${THINGWORX_IGNITE_METRICS_ENABLED}"
+  CHANGE_WATCHER_QUERY_TIMEOUT: "${THINGWORX_CHANGE_WATCHER_QUERY_TIMEOUT}"
+  MODEL_SYNC_POLL_INTERVAL: "${THINGWORX_MODEL_SYNC_POLL_INTERVAL}"
+  MODEL_SYNC_WAIT_PERIOD: "${THINGWORX_MODEL_SYNC_WAIT_PERIOD}"
+  MODEL_SYNC_TIMEOUT: "${THINGWORX_MODEL_SYNC_TIMEOUT}"
+  MODEL_SYNC_MAX_DB_UNAVAILABLE_ERRORS: "${THINGWORX_MODEL_SYNC_MAX_DB_UNAVAILABLE_ERRORS}"
+  MODEL_SYNC_MAX_CACHE_UNAVAILABLE_ERRORS: "${THINGWORX_MODEL_SYNC_MAX_CACHE_UNAVAILABLE_ERRORS}"
+  AKKA_DCP_PORT: ${AKKA_DCP_PORT}
+  AKKA_SHARDING_HANDOFF_TIMEOUT: ${AKKA_SHARDING_HANDOFF_TIMEOUT}
+  AKKA_SHARDING_BUFFER_SIZE: ${AKKA_SHARDING_BUFFER_SIZE}
+  AKKA_NUMBER_OF_SUBSCRIPTION_THREADS: ${AKKA_NUMBER_OF_SUBSCRIPTION_THREADS}
+  AKKA_IDLE_ENTITY_TIMEOUT: ${AKKA_IDLE_ENTITY_TIMEOUT}
+  AKKA_LOG_LEVEL: ${AKKA_LOG_LEVEL}
+  RHINO_FEATURE_INTEGER_WITHOUT_DECIMAL_PLACE: ${RHINO_FEATURE_INTEGER_WITHOUT_DECIMAL_PLACE}
+  # Subscription state
+  # Async logging configuration
+  NEVER_BLOCK: "${THINGWORX_LOGGING_NEVER_BLOCK}"
+  DISCARDING_THRESHOLD: "${THINGWORX_LOGGING_DISCARDING_THRESHOLD}"
+  # Tomcat logging configuration parameters
+  TOMCAT_LOGS_LOCATION: ${TOMCAT_LOGS_LOCATION}
+  CATALINA_LOGS_LEVEL: ${CATALINA_LOGS_LEVEL}
+  LOCALHOST_LOGS_LEVEL: ${LOCALHOST_LOGS_LEVEL}
+  MANAGER_LOGS_LEVEL: ${MANAGER_LOGS_LEVEL}
+  HOST_MANAGER_LOGS_LEVEL: ${HOST_MANAGER_LOGS_LEVEL}
+  CONSOLE_LOGS_LEVEL: ${CONSOLE_LOGS_LEVEL}
+  CONSOLE_STACKTRACES_ENABLE: "${THINGWORX_CONSOLE_STACKTRACES_ENABLE}"
+  DISABLE_FILE_LOGGING: "${THINGWORX_DISABLE_FILE_LOGGING}"
+  DISABLE_METRICS_WRITING_TO_APPLICATIONLOG: "${THINGWORX_DISABLE_METRICS_WRITING_TO_APPLICATIONLOG}"
+  ENABLE_OPENTELEMETRY_FOR_LOGGING: "false"
+  DISABLED_METRICS_LIST: "${THINGWORX_DISABLED_METRICS_LIST}"
+  ENABLE_PROP_WRITE_INFO_LEVEL_LOGS: "${THINGWORX_ENABLE_PROP_WRITE_INFO_LEVEL_LOGS}"
+  ENABLE_OPENTELEMETRY_OTLP_GRPC_METRIC_EXPORTER: "false"
+  DOT_STRING_NAME_ALLOWED: ${THINGWORX_DOT_STRING_NAME_ALLOWED}
+  INVISIBLE_DEPENDENCY_IMPORT_ALLOWED: ${THINGWORX_INVISIBLE_DEPENDENCY_IMPORT_ALLOWED}
+  NON_ADMINS_CAN_EXPORT_USER_ENTITIES_ENABLED: ${THINGWORX_NON_ADMINS_CAN_EXPORT_USER_ENTITIES_ENABLED}
+  CONSOLIDATED_FILE_TRANSFER_AUDIT_ENABLED: '${THINGWORX_CONSOLIDATED_FILE_TRANSFER_AUDIT_ENABLED}'
+  ENABLE_DATA_ORDERING: "${THINGWORX_ENABLE_DATA_ORDERING}"
+  # web.xml filters
+  WEBXML_CORS_FILTER_ENABLED: "${THINGWORX_WEBXML_CORS_FILTER_ENABLED}"
+  WEBXML_CORS_FILTER_PARAMS_JSON_BASE64: ""
+  WEBXML_RESPONSE_HEADERS_FILTER_PARAMS_JSON_BASE64: ""
+  WEBXML_CLICKJACKING_MODE: "${THINGWORX_WEBXML_CLICKJACKING_MODE}"
+  WEBXML_CLICKJACKING_ALLOWED_SOURCES: ""
+  WEBXML_HEADER_SECURITY_FILTER_ENABLED: "${THINGWORX_WEBXML_HEADER_SECURITY_FILTER_ENABLED}"
+  WEBXML_HEADER_SECURITY_FILTER_PARAMS_JSON_BASE64: ""
+  LRU_CHECKSUM_CACHE_MAX_SIZE: "${THINGWORX_LRU_CHECKSUM_CACHE_MAX_SIZE}"
+  FILE_SIZE_THRESHOLD: "${THINGWORX_FILE_SIZE_THRESHOLD}"
+  MAX_CONCURRENT_FILE_TRANSFERS_EDGE_CTRL: ""
+  THINGWORX_IS_EXCLUDE_OWNER: ${THINGWORX_IS_EXCLUDE_OWNER}
+  ENABLE_DURABLE_PERSISTENT_PROPERTIES: "${THINGWORX_ENABLE_DURABLE_PERSISTENT_PROPERTIES}"
+  ENABLE_DURABLE_EVENTS: "${THINGWORX_ENABLE_DURABLE_EVENTS}"
+  ENABLE_DURABLE_LOGGED_PROPERTIES: "${THINGWORX_ENABLE_DURABLE_LOGGED_PROPERTIES}"
+  UNORDERED_EVENTS_TOPIC_PARTITIONS: ""
+  PERSISTENT_PROPERTY_TOPIC_PARTITIONS: ""
+  LOGGED_PROPERTIES_TOPIC_PARTITIONS: ""
+  MAXIMUM_CACHED_DATA_FOR_DURABLE_PERSISTENT_PROPERTIES: ""
+  MAXIMUM_CACHED_DATA_FOR_DURABLE_LOGGED_PROPERTIES: ""
+  DEPLOY_AZURE_EVENT_HUB: "false"
+  IN_MEMORY_METRICS_CACHE_FREQUENCY: ${THINGWORX_IN_MEMORY_METRICS_CACHE_FREQUENCY}
+  # license information
+license: "${THINGWORX_LICENSE_VALUE}"
+licenseFileName: "${THINGWORX_LICENSE_FILENAME}"
+
+secrets:
+  create: false
+
+envFrom:
+  - secretRef:
+      name: ${DEPLOYMENT_NAME}-twx-thingworx
+  - secretRef:
+      name: ${DEPLOYMENT_NAME}-twx-thingworx-appkeys
+
+twxstorage:
+  existingClaim: ${DEPLOYMENT_NAME}-thingworx-storage
+  size: ${THINGWORX_STORAGE_PVC_SIZE}
+
+twxbackupstorage:
+  enabled: false
+  size: ${THINGWORX_BACKUP_STORAGE_PVC_SIZE}
+
+# This resource limit must also be included in any extraInitContainers
+# Init containers can have the same size of TWX because of how "effective request/limit" work:
+# https://kubernetes.io/docs/concepts/workloads/pods/init-containers/#resource-sharing-within-containers
+# Using tshirt size custom for type ha
+replicaCount: 2
+resources:
+    requests:
+        cpu: "${THINGWORX_RESOURCE_REQUEST_CPU}"
+        memory: "${THINGWORX_RESOURCE_REQUEST_MEMORY}"
+    limits:
+        cpu: "${THINGWORX_RESOURCE_LIMIT_CPU}"
+        memory: "${THINGWORX_RESOURCE_LIMIT_MEMORY}"
+
+# database configuration
+# db type postgres
+database:
+  name:
+  schema: ${TWX_DATABASE_SCHEMA}
+  host: ${POSTGRES_HOST}
+  port: 5432
+  secretRef: ${DEPLOYMENT_NAME}-twx-thingworx-database
+
+image:
+  repository: twxdevops/tw-platform-postgres
+  registry: ${IMAGE_REGISTRY}
+  tag: "${THINGWORX_IMAGE_TAG}"
+  pullPolicy: ${THINGWORX_IMAGE_PULL_POLICY}
+
+dbinit:
+  enabled: ${THINGWORX_DB_INIT_ENABLED}
+  repository: twxdevops/postgresql-init-twx
+  registry: ${IMAGE_REGISTRY}
+  tag: "${THINGWORX_IMAGE_TAG}"
+  pullPolicy: ${THINGWORX_IMAGE_PULL_POLICY}
+  schema: postgres
+  envVars:
+    - name: FROM_TIMEZONE
+      value: ${THINGWORX_FROM_TIMEZONE}
+    - name: TO_TIMEZONE
+      value: ${THINGWORX_TO_TIMEZONE}
+postgres:
+  rds:
+    enabled: true
+  ssl:
+    mode: ${POSTGRES_RDS_SSL_MODE}
+    rootCert:
+
+# Currently OrderedReady or Parallel
+
+# ingress configuration
+
+ingress:
+  enabled: true
+  ingressClassName: "${TWX_URL_INGRESS_ID}"
+  directPodAccess:
+    enabled: ${THINGWORX_HA_DIRECT_POD_ACCESS}
+  enableAgentWebSockets: ${THINGWORX_INGRESS_ENABLE_AGENT_WEBSOCKETS}
+  cxserver:
+    enabled: true
+    serviceName: ${DEPLOYMENT_NAME}-cx-always-on-cxserver
+  annotations:
+    nginx.ingress.kubernetes.io/app-root: /Thingworx
+    cert-manager.io/cluster-issuer: ${CLUSTER_ISSUER_NAME}
+    external-dns: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: ${THINGWORX_INGRESS_PROXY_BODY_SIZE}
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '${THINGWORX_INGRESS_PROXY_READ_TIMEOUT}'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '${THINGWORX_INGRESS_PROXY_SEND_TIMEOUT}'
+  hosts:
+  - ${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+  tls:
+  - hosts:
+    - ${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+    secretName: ${DEPLOYMENT_NAME}-thingworx-ingress-tls
+
+# Gateway configuration
+gateway:
+  enabled: false
+
+# ambassador configuration
+ambassador:
+  enabled: false
+
+affinity:
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+    - topologyKey: "kubernetes.io/hostname"
+      labelSelector:
+        matchExpressions:
+        - key: "app.kubernetes.io/instance"
+          operator: In
+          values:
+            - ${DEPLOYMENT_NAME}-twx
+
+veleroBackups:
+  enabled: true
+
+solutionCentral:
+  enabled: false
+
+extraVolumes:
+- name: akka-tls
+  secret:
+    secretName: "${DEPLOYMENT_NAME}-akka-tls-cm"
+
+extraVolumeMounts:
+- name: akka-tls
+  mountPath: ${AKKA_CERT_MOUNT_PATH}
+
+externalcerts:
+
+ssoManuallyConfigured: false
+
+# hostAlias to set entries in /etc/hosts file
+hostAliases:
+
+# Override logback.xml with a custom logback for navigate
+
+#Reloader to auto-rollout secret changes
+#Change in secret/configmap referred by deployment should rollout
+#annotations:
+#  reloader.stakater.com/auto: "true"
+
+#Change in explicit secret data should rollout
+annotations:
+  secret.reloader.stakater.com/reload: "${DEPLOYMENT_NAME}-twx-thingworx-appkeys,${DEPLOYMENT_NAME}-twx-thingworx,${DEPLOYMENT_NAME}-twx-thingworx-database"
+
+# prometheus monitor parameters enabling
+
+monitoringApp:
+  enabled: false
+  serviceName: ${DEPLOYMENT_NAME}-twx-monitoring-app-service
+  image:
+    pullPolicy: ${IMAGE_PULL_POLICY}
+    registry: ${IMAGE_REGISTRY}
+    repository: ${THINGWORX_MONITORING_APP_IMAGE_REPOSITORY}
+    tag: ${THINGWORX_MONITORING_APP_IMAGE_TAG}
+  interval: ${THINGWORX_MONITORING_APP_SCRAPE_INTERVAL}
+  scrapeTimeout: ${THINGWORX_MONITORING_APP_SCRAPE_TIMEOUT}
+  resources:
+    requests:
+      cpu: ${THINGWORX_MONITORING_APP_RESOURCE_REQUEST_CPU}
+      memory: ${THINGWORX_MONITORING_APP_RESOURCE_REQUEST_MEMORY}
+    limits:
+      cpu: ${THINGWORX_MONITORING_APP_RESOURCE_LIMIT_CPU}
+      memory: ${THINGWORX_MONITORING_APP_RESOURCE_LIMIT_MEMORY}
+
+# Dump thread and heap dump on shutdown
+dumpFilesOnShutdown:
+  enabled: false
+  enableThreadDump: ${THINGWORX_THREAD_DUMP_ENABLED}
+  enableHeapDump: ${THINGWORX_HEAP_DUMP_ENABLED}
+  path: dumps/foundation
+
+akkaTls:
+  enabled: true
+  mountPath: ${AKKA_CERT_MOUNT_PATH}
+
+terminationGracePeriodSeconds: ${THINGWORX_TERMINATION_GRACE_PERIOD_SECONDS}
+extensions:
+  debug: true
+  useUpgradeQueue: ${THINGWORX_EXTENSION_USEUPGRADEQUEUE}
+  pullPolicy: ${THINGWORX_EXTENSION_PULL_POLICY}
+  images:
+    - "${IMAGE_REGISTRY}/${TWX_MAIL_EXTENSION_REPOSITORY}:${TWX_MAIL_EXTENSION_IMAGE_TAG}"
+    - "${IMAGE_REGISTRY}/${SCM_UTL_CORE_EXTENSION_REPOSITORY}:${SCM_UTL_CORE_EXTENSION_IMAGE_TAG}"
+    - "${IMAGE_REGISTRY}/${SCM_UTL_SCM_EXTENSION_REPOSITORY}:${SCM_UTL_SCM_EXTENSION_IMAGE_TAG}"
+  envVars:
+    # due to an init container ordering issue, disable property transform in the tw server instance used to install extensions
+    - name: ENABLE_PROPERTY_TRANSFORM
+      value: "false"
+    - name: ENABLE_ORCHESTRATION
+      value: "false"

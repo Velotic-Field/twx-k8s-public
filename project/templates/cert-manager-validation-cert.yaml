@@ -1,0 +1,23 @@
+# cert-manager-validation-cert.yaml
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: cert-manager-validation-cert
+  namespace: cert-manager-validation
+spec:
+  secretName: cert-manager-validation
+  commonName: cert-manager-validation-cert
+  dnsNames:
+    - cert-manager-validation-cert
+    - cert-manager-validation-cert.cert-manager-validation.svc.cluster.local
+  usages:
+    - any
+    - digital signature
+    - key encipherment
+    - server auth
+    - client auth
+  duration: 1h
+  issuerRef:
+    name: cert-manager-validation-ca-issuer
+    kind: Issuer
+    group: cert-manager.io

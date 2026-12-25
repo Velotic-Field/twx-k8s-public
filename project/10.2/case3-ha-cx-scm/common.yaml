@@ -1,0 +1,317 @@
+settings:
+  reverseDelete: true
+namespaces:
+  $DEPLOYMENT_NAMESPACE:
+    protected: false
+context: $DEPLOYMENT_CONTEXT
+helmRepos:
+  thingworx-charts: $THINGWORX_CHART_REPOSITORY
+apps:
+  ${DEPLOYMENT_NAME}-twx-monitoring:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/thingworx-monitoring
+    version: 0.2.1
+    group: twx-setup
+    description: Thingworx Monitoring Dashboards
+    priority: -850
+    valuesFiles:
+    - meta-data.yaml
+  ${DEPLOYMENT_NAME}-twx-secrets-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/provisioning
+    version: 1.0.14
+    description: Provision Thingworx secrets
+    group: twx
+    priority: -850
+    wait: true
+    valuesFiles:
+    - meta-data.yaml
+    - thingworx/provisioning.yaml
+  ${DEPLOYMENT_NAME}-twx-storage-pvc-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/provisioning
+    version: 1.0.14
+    description: Provison TWX Storage PVC
+    group: twx-storage-pvc
+    priority: -1450
+    wait: true
+    timeout: 1200
+    valuesFiles:
+    - meta-data.yaml
+    - thingworx/pvc.yaml
+  ${DEPLOYMENT_NAME}-akka-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/certificate-manager
+    version: 1.1.2
+    description: Akka TLS Certificates
+    group: twx-tls
+    priority: -600
+    wait: true
+    helmFlags:
+    - --wait-for-jobs
+    timeout: 600
+    valuesFiles:
+    - meta-data.yaml
+    - certificate-manager/main.yaml
+    - akka-tls/certificate-manager.yaml
+  ${DEPLOYMENT_NAME}-ignite-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/certificate-manager
+    version: 1.1.2
+    description: Ignite Certificates
+    group: ignite
+    priority: -750
+    wait: true
+    helmFlags:
+    - --wait-for-jobs
+    timeout: 600
+    valuesFiles:
+    - meta-data.yaml
+    - certificate-manager/main.yaml
+    - ignite/certificate-manager.yaml
+  ${DEPLOYMENT_NAME}-ignite:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/ignite
+    version: 2.0.25
+    group: ignite
+    description: Apache Ignite
+    priority: -700
+    wait: true
+    timeout: 600
+    valuesFiles:
+    - meta-data.yaml
+    - ignite/main.yaml
+  ${DEPLOYMENT_NAME}-twx-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/certificate-manager
+    version: 1.1.2
+    description: Thingworx Certificates
+    group: twx-tls
+    priority: -600
+    wait: true
+    helmFlags:
+    - --wait-for-jobs
+    timeout: 600
+    valuesFiles:
+    - meta-data.yaml
+    - certificate-manager/main.yaml
+    - thingworx/certificate-manager.yaml
+  ${DEPLOYMENT_NAME}-twx-keystore-setup:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/security-common
+    version: 1.0.6
+    description: Thingworx Keystore Setup
+    group: twx
+    priority: -550
+    wait: true
+    helmFlags:
+    - --wait-for-jobs
+    timeout: 600
+    valuesFiles:
+    - meta-data.yaml
+    - security/main.yaml
+  ${DEPLOYMENT_NAME}-twx:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/thingworx-server
+    version: 1.3.4
+    group: twx
+    description: Default Thingworx installation
+    wait: ${THINGWORX_WAIT_UNTIL_COMPLETE}
+    timeout: ${THINGWORX_DEPLOY_TIMEOUT}
+    priority: -500
+    valuesFiles:
+    - meta-data.yaml
+    - thingworx/main.yaml
+  ${DEPLOYMENT_NAME}-twxdb-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/provisioning
+    version: 1.0.14
+    group: twxdb-secrets
+    description: Create thingworx database configmap
+    priority: -450
+    wait: true
+    valuesFiles:
+    - meta-data.yaml
+    - thingworx-database/provisioning.yaml
+  ${DEPLOYMENT_NAME}-twxdb:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/thingworx-database
+    version: 1.0.5
+    group: twxdb-upgrade
+    description: Thingworx database create and upgrade
+    priority: -400
+    wait: true
+    valuesFiles:
+    - meta-data.yaml
+    - thingworx-database/main.yaml
+  ${DEPLOYMENT_NAME}-cx-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/certificate-manager
+    version: 1.1.2
+    description: Connection Server Certificates
+    group: cx-setup
+    priority: -475
+    wait: true
+    helmFlags:
+    - --wait-for-jobs
+    timeout: 600
+    valuesFiles:
+    - meta-data.yaml
+    - certificate-manager/main.yaml
+    - alwayson/certificate-manager.yaml
+  ${DEPLOYMENT_NAME}-cx-metrics:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/graphite-exporter
+    version: 1.2.3
+    group: cx-setup
+    description: Graphite Exporter for Always-On Connection Server
+    wait: true
+    timeout: 300
+    priority: -450
+    valuesFiles:
+    - meta-data.yaml
+    - alwayson/graphite-exporter.yaml
+  ${DEPLOYMENT_NAME}-cx-secrets-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/provisioning
+    version: 1.0.14
+    description: Provision cx secrets
+    group: cx
+    priority: -850
+    wait: true
+    valuesFiles:
+    - meta-data.yaml
+    - alwayson/provisioning.yaml
+  ${DEPLOYMENT_NAME}-cx-appkey-extension:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/provisioning
+    version: 1.0.14
+    group: cx
+    description: Extends the Always-On application key
+    wait: true
+    timeout: 100
+    priority: -415
+    valuesFiles:
+    - meta-data.yaml
+    - alwayson/appkey-extend.yaml
+  ${DEPLOYMENT_NAME}-cx-entity-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/provisioning
+    version: 1.0.14
+    group: cx
+    description: Provision ThingWorx Entities for Always-On Connection Server
+    wait: true
+    timeout: 100
+    priority: -425
+    valuesFiles:
+    - meta-data.yaml
+    - alwayson/entity-provisioning.yaml
+  ${DEPLOYMENT_NAME}-cx:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/always-on-cxserver
+    version: 2.1.0
+    group: cx
+    description: Connection Server installation
+    wait: true
+    timeout: 600
+    priority: -400
+    valuesFiles:
+    - meta-data.yaml
+    - alwayson/main.yaml
+  ${DEPLOYMENT_NAME}-scm-setup-services:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/provisioning
+    version: 1.0.14
+    description: Excecute SCM setup services
+    group: scm-setup
+    priority: -350
+    wait: true
+    valuesFiles:
+    - scm/provisioning.yaml
+  ${DEPLOYMENT_NAME}-zookeeper-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/certificate-manager
+    version: 1.1.2
+    description: Zookeeper Certificates
+    group: zk
+    priority: -950
+    wait: true
+    timeout: 600
+    helmFlags:
+    - --wait-for-jobs
+    valuesFiles:
+    - meta-data.yaml
+    - certificate-manager/main.yaml
+    - zookeeper/certificate-manager.yaml
+  ${DEPLOYMENT_NAME}-zookeeper:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/zookeeper
+    version: 11.4.11
+    group: zk
+    description: Zookeeper
+    priority: -900
+    wait: true
+    timeout: 600
+    valuesFiles:
+    - meta-data.yaml
+    - zookeeper/main.yaml
+  ${DEPLOYMENT_NAME}-twxai-secrets-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/provisioning
+    version: 1.0.14
+    description: Provision AI Assistant secrets
+    group: ai-assistant
+    priority: -450
+    wait: true
+    valuesFiles:
+    - meta-data.yaml
+    - ai_assistant/provisioning.yaml
+  ${DEPLOYMENT_NAME}-twxai-entity-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/provisioning
+    version: 1.0.14
+    group: ai-assistant
+    description: Provision ThingWorx Entities for AI Assistant
+    wait: true
+    helmFlags:
+    - --wait-for-jobs
+    timeout: 600
+    priority: -425
+    valuesFiles:
+    - meta-data.yaml
+    - ai_assistant/entity-provisioning.yaml
+  ${DEPLOYMENT_NAME}-twxai:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/twx-ai-assistant
+    version: 0.1.28
+    group: ai-assistant
+    description: Thingworx AI assistant installation
+    priority: -400
+    wait: ${AI_ASSISTANT_WAIT_UNTIL_COMPLETE}
+    timeout: ${AI_ASSISTANT_DEPLOY_TIMEOUT}
+    valuesFiles:
+    - meta-data.yaml
+    - ai_assistant/main.yaml

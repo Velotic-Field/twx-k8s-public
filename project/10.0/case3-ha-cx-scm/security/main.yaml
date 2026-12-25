@@ -1,0 +1,45 @@
+image:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${SECURITY_IMAGE_REPOSITORY}
+  tag: "${SECURITY_IMAGE_TAG}"
+  pullPolicy: ${SECURITY_IMAGE_PULL_POLICY}
+
+keystore:
+  existingClaim: ${DEPLOYMENT_NAME}-thingworx-storage
+  path: /ThingworxStorage
+  subPath: ThingworxStorage
+
+podSecurityContext:
+  runAsNonRoot: true
+  fsGroup: 1337
+
+securityContext:
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  runAsUser: 1337
+  runAsGroup: 1337
+
+envVars:
+  - name: KEYSTORE
+    value: "true"
+  - name: KEYSTORE_PASSWORD_FILE_PATH
+    value: "/opt"
+  - name: KEYSTORE_FILE_PATH
+    value: "/ThingworxStorage"
+  - name: CUSTOM_SECRET_LIST
+    value: "cloud_auth_ptcadmin_password:PTCADMIN_PASSWORD,cloud_auth_ptcadmin_appkey:DEVELOPER_APPKEY,encrypt.sc.keystore.password:SOLUTION_CENTRAL_KEYSTORE_PASS,encrypt.db.password:TWX_DATABASE_PASSWORD,encrypt.event.hub.root.connection.string:EVENT_HUBS_QUEUE_PROVIDER_ROOT_CONNECTION_STRING,encrypt.event.hub.listen.only.connection.string:EVENT_HUBS_QUEUE_PROVIDER_LISTEN_ONLY_CONNECTION_STRING,cx_app_key:CXSERVER_APP_KEY,encrypt.ignite.keystore.password:IGNITE_KEYSTORE_PASSWORD,encrypt.ignite.truststore.password:IGNITE_TRUSTSTORE_PASSWORD,encrypt.zk.truststore.password:ZK_SSL_TRUSTSTORE_PASSWORD,encrypt.zk.keystore.password:ZK_SSL_KEYSTORE_PASSWORD,encrypt.propertytransform.password:PROPERTY_TRANSFORM_RABBITMQ_PASSWORD,encrypt.broker.ssl.clientstore.password:PROPERTY_TRANSFORM_RABBITMQ_SSL_CLIENT_STORE_PASSWORD,encrypt.broker.ssl.truststore.password:PROPERTY_TRANSFORM_RABBITMQ_SSL_SERVER_TRUST_STORE_PASSWORD,licenseGuid:THINGWORX_LICENSE_INSTANCE_ID,.encrypt.SP.clientId:OAUTH2_CLIENT_ID_1,.encrypt.SP.clientSecret:OAUTH2_CLIENT_SECRET_1"
+  - name: CXSERVER_APP_KEY
+    value: ${CXSERVER_APP_KEY}
+  - name: SECRET_PROVISIONING_APP_KEY
+    valueFrom:
+      secretKeyRef:
+        name: ${DEPLOYMENT_NAME}-twx-thingworx-appkeys
+        key: SECRET_PROVISIONING_APP_KEY
+
+envFrom:
+  - secretRef:
+      name: ${DEPLOYMENT_NAME}-twx-thingworx
+  - secretRef:
+      name: ${DEPLOYMENT_NAME}-twx-thingworx-appkeys
+  - secretRef:
+      name: ${DEPLOYMENT_NAME}-twx-thingworx-database

@@ -1,0 +1,11 @@
+image:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${KEYSTORE_CREATOR_IMAGE_REPOSITORY}
+  tag: "${KEYSTORE_CREATOR_IMAGE_TAG}"
+
+# image used for post delete cleanup
+kubectlImage:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${KUBECTL_IMAGE_REPOSITORY}
+  tag: ${KUBECTL_IMAGE_TAG}
+  pullPolicy: IfNotPresent

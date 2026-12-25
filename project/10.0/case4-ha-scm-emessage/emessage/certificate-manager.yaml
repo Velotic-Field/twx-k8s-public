@@ -1,0 +1,11 @@
+commonName: ${DEPLOYMENT_NAME}-emsg-emessage-cxserver
+
+image:
+  tag: "${KEYSTORE_CREATOR_IMAGE_TAG}"
+
+truststore:
+  create: true
+
+instance:
+  create: true
+  count: ${EMESSAGE_REPLICA_COUNT}

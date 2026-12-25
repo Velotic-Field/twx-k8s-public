@@ -1,0 +1,11 @@
+commonName: ${DEPLOYMENT_NAME}-ignite
+
+image:
+  tag: "${KEYSTORE_CREATOR_IMAGE_TAG}"
+
+truststore:
+  create: true
+
+keystore:
+  count: 3
+  create: true

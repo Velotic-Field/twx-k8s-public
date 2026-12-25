@@ -1,0 +1,6 @@
+secrets:
+  - name: ${DEPLOYMENT_NAME}-cx-appkeys
+    stringData:
+      # CXSERVER_APP_KEY: 617c9f57-9b97-4f02-a0e7-76fdfe52bbc1
+      CXSERVER_APP_KEY: ${CXSERVER_APP_KEY}
+

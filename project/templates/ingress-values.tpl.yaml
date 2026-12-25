@@ -1,0 +1,18 @@
+# ingress-values.tpl.yaml
+controller:
+  ingressClass: nginx
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+  service:
+    externalTrafficPolicy: Local
+    loadBalancerIP: $IP_ADDRESS
+  extraArgs:
+    default-ssl-certificate: kube-system/$CERTIFICATE_NAME
+    enable-ssl-passthrough: ''
+  config:
+    use-proxy-protocol: 'true'
+    use-forwarded-headers: 'true'
+    compute-full-forwarder-for: 'true'
+    enable-underscores-in-headers: 'true'

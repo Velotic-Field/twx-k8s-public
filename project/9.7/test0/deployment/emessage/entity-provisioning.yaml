@@ -1,0 +1,41 @@
+jobs:
+  - name: ${DEPLOYMENT_NAME}-emsg-entity-provisioning-job
+    randomName: true
+    containers:
+      - name: provision-entities
+        image: ${THINGWORX_IMAGE_REGISTRY}/${EMESSAGE_IMAGE}:${EMESSAGE_IMAGE_TAG}
+        imagePullPolicy: IfNotPresent
+        command: ['/opt/initEntities.sh']
+        env:
+          # Whether TWX is clustered
+          - name: ENABLE_CLUSTERED_MODE
+            valueFrom:
+              configMapKeyRef:
+                name: "${DEPLOYMENT_NAME}-twx-thingworx"
+                key: ENABLE_CLUSTERED_MODE
+
+          - name: EMESSAGE_USER_NAME
+            value: "eMessageConnectorUser"
+          - name: EMESSAGE_APP_KEY_NAME
+            value: "eMessageConnectorKey"
+          - name: EMESSAGE_GROUP_NAME
+            value: "eMessageConnectorGroup"
+          - name: EMESSAGE_ORGANIZATION_NAME
+            value: "eMessageConnectorOrg"
+          - name: EMSG_UPLOAD_REPOSITORY
+            value: 
+          - name: EMESSAGE_ALLOW_OU_FAILURES
+            value: "false"
+
+        envFrom:
+          # provisioning app key
+          - secretRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-appkeys"
+          # TWX host, port, TLS enabled
+          - configMapRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-connection"
+          # eMessage App Key ID
+          - secretRef:
+              name: "${DEPLOYMENT_NAME}-emsg-appkeys"
+
+    restartPolicy: Never

@@ -1,0 +1,21 @@
+image:
+  tag: "${KEYSTORE_CREATOR_IMAGE_TAG}"
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${KEYSTORE_CREATOR_IMAGE}
+
+commonName: ${DEPLOYMENT_NAME}-twx-thingworx
+
+truststore:
+  create: true
+
+instance:
+  create: true
+  count: 1
+
+# imagePullSecrets:
+#   - name: acr-secret
+
+kubectlImage:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${KUBECTL_IMAGE}
+  tag: "${KUBECTL_IMAGE_TAG}"

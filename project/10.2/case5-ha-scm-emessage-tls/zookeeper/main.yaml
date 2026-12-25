@@ -1,0 +1,141 @@
+# Chart Definition
+# https://github.com/bitnami/charts/tree/master/bitnami/zookeeper/
+
+global:
+  storageClass: ${ZOOKEEPER_PVC_STORAGECLASS}
+
+image:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${ZOOKEEPER_IMAGE_REPOSITORY}
+  tag: "${ZOOKEEPER_IMAGE_TAG}"
+  pullPolicy: ${ZOOKEEPER_IMAGE_PULL_POLICY}
+
+# security policy required this be set at pod
+podSecurityContext:
+  runAsNonRoot: true
+
+persistence:
+  enabled: true
+  storageClass: ${ZOOKEEPER_PVC_STORAGECLASS}
+
+# TW-119346 Slow down rolling restarts to allow platform to reconnect reliably
+# NOTE: minReadySeconds is probably a better solution, but not available in current chart
+readinessProbe:
+  successThreshold: 3
+
+# enable metric collection
+metrics:
+  enabled: ${ZOOKEEPER_METRICS_ENABLED}
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+  prometheusRule:
+    enabled: ${ZOOKEEPER_ALERTS_ENABLED}
+    rules:
+
+# replica count is not controlled by tshirt sizes
+replicaCount: 3
+
+# Using tshirt size custom
+resources:
+  requests:
+    cpu: "${ZOOKEEPER_RESOURCE_REQUEST_CPU}"
+    memory: "${ZOOKEEPER_RESOURCE_REQUEST_MEMORY}"
+  limits:
+    cpu: "${ZOOKEEPER_RESOURCE_LIMIT_CPU}"
+    memory: "${ZOOKEEPER_RESOURCE_LIMIT_MEMORY}"
+
+# contains azure specific settings
+affinity:
+ podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - topologyKey: "kubernetes.io/hostname"
+        labelSelector:
+          matchExpressions:
+          - key: "app.kubernetes.io/instance"
+            operator: In
+            values:
+              - ${DEPLOYMENT_NAME}-zookeeper
+
+# node selector
+
+logLevel: DEBUG
+
+# configure heap size
+heapSize: ${ZOOKEEPER_HEAP_SIZE}
+
+# enable pod disruption budget
+pdb:
+  create: true
+  maxUnavailable: 1
+
+## Below JVM Option and custom Zookeeper image enables quorum SSL
+jvmFlags: -Dzookeeper.ssl.quorum.hostnameVerification=false -Dzookeeper.admin.enableServer=false
+
+# The init-certs container handles creating password-protected key and trust stores and putting
+# them into a secret. We pass in our cert which is then used by zookeeper.   It will create a
+# local keystore and truststore in the init-certs container using the passwords we provide.
+tls:
+  client:
+    enabled: true
+    existingSecret: ${DEPLOYMENT_NAME}-zookeeper-tls-cm
+    passwordsSecretName: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-keystore-password
+    passwordsSecretKeystoreKey: SSL_KEYSTORE_PASSWORD
+    passwordsSecretTruststoreKey: SSL_KEYSTORE_PASSWORD
+
+  quorum:
+    enabled: true
+    existingSecret: ${DEPLOYMENT_NAME}-zookeeper-tls-cm
+    passwordsSecretName: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-keystore-password
+    passwordsSecretKeystoreKey: SSL_KEYSTORE_PASSWORD
+    passwordsSecretTruststoreKey: SSL_KEYSTORE_PASSWORD
+
+  # All init and sidecar containers should have resources defined to pass Gatekeeper policies
+  # Init containers can have the same size of TWX because of how "effective request/limit" work:
+  # https://kubernetes.io/docs/concepts/workloads/pods/init-containers/#resource-sharing-within-containers
+    # Using tshirt size custom
+  resources:
+    requests:
+      cpu: "${ZOOKEEPER_RESOURCE_REQUEST_CPU}"
+      memory: "${ZOOKEEPER_RESOURCE_REQUEST_MEMORY}"
+    limits:
+      cpu: "${ZOOKEEPER_RESOURCE_LIMIT_CPU}"
+      memory: "${ZOOKEEPER_RESOURCE_LIMIT_MEMORY}"
+
+service:
+  type: ClusterIP
+  port: 2181
+  followerPort: 2888
+  electionPort: 3888
+  publishNotReadyAddresses: true
+  tlsClientPort: 3181
+  # port 2181 (no TLS) is not in the Services; only the probes below use it, inside the pod
+  disableBaseClientPort: true
+
+customLivenessProbe:
+  exec:
+    command: ['/bin/bash', '-c', 'echo "ruok" | timeout 2 nc -w 2 localhost 2181 | grep imok']
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+customReadinessProbe:
+  exec:
+    command: ['/bin/bash', '-c', 'echo "ruok" | timeout 2 nc -w 2 localhost 2181 | grep imok']
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+  successThreshold: 3
+ # if ZOOKEEPER_TLS_ENABLED
+
+extraVolumeMounts:
+
+extraVolumes:
+
+extraEnvVars:
+  - name: NODE_NAME
+    valueFrom:
+      fieldRef:
+        fieldPath: spec.nodeName

@@ -1,0 +1,40 @@
+# Chart Definition
+# https://github.com/helm/charts/tree/master/stable/mssql-linux
+acceptEula:
+  value: "Y"
+
+edition:
+  value: Developer
+
+existingSecret: ${DEPLOYMENT_NAME}-mssql-secrets
+existingSecretKey: DATABASE_ADMIN_PASSWORD
+
+image:
+  repository: "${IMAGE_REGISTRY}/${MSSQL_IMAGE_REPOSITORY}"
+  tag: "${MSSQL_IMAGE_TAG}"
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+securityContext:
+  fsGroup: 10001
+
+resources:
+  limits:
+    cpu: ${MSSQL_CPU_LIMIT}
+    memory: ${MSSQL_MEMORY_LIMIT}
+  requests:
+    cpu: ${MSSQL_CPU_REQUEST}
+    memory: ${MSSQL_MEMORY_REQUEST}
+
+persistence:
+  enabled: true
+  storageClass: ${MSSQL_STORAGE_CLASS}
+  dataSize: ${MSSQL_DATA_STORAGE_SIZE}
+  transactionLogSize: ${MSSQL_TRANSACTION_LOG_STORAGE_SIZE}
+  backupSize: ${MSSQL_BACKUP_STORAGE_SIZE}
+  masterSize: ${MSSQL_MASTER_STORAGE_SIZE}
+
+tolerations:
+  - key: highIO
+    operator: Equal
+    value: 'true'
+    effect: NoSchedule

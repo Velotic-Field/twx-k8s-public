@@ -1,0 +1,25 @@
+commonName: ${DEPLOYMENT_NAME}-emsg-emessage-cxserver
+
+# image:
+#   repository: msa-images/msa-tools-keystore-creator
+#   tag: "e113339"
+# imagePullSecrets:
+#   - name: acr-secret
+  
+image:
+  tag: "${KEYSTORE_CREATOR_IMAGE_TAG}"
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${KEYSTORE_CREATOR_IMAGE}
+  pullPolicy: IfNotPresent
+
+truststore:
+  create: true
+
+instance:
+  create: true
+  count: ${EMESSAGE_REPLICA_COUNT}
+
+kubectlImage:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${KUBECTL_IMAGE}
+  tag: "${KUBECTL_IMAGE_TAG}"

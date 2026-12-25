@@ -1,0 +1,20 @@
+configMaps:
+  - name: ${DEPLOYMENT_NAME}-thingworx-resource-server-settings
+    data:
+      resourceServerSettings.json: |
+        {
+          "ResourceServerSettings": {
+            "accessTokenServicesSettings": {
+              "clientId": "${THINGWORX_SSO_RS_CLIENTID}",
+              "clientSecret": "${THINGWORX_SSO_RS_SECRET}",
+              "chainedGrantType": "password",
+              "tokenUsernameAttribute": "unique_name",
+              "tokenPublicKeyUrl": "https://login.microsoftonline.com/<your-tenant-id>/discovery/keys?appid=${THINGWORX_SSO_RS_CLIENTID}",
+              "administratorAlias": "<ADMINUSER_AZURE>",
+              "administratorInternalName": "Administrator",
+              "tokenValidationType": "local"
+            },
+            "globalScopes": "Thingworx",
+            "uriScopes": []
+          }
+        }

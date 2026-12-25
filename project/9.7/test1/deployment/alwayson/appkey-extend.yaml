@@ -1,0 +1,103 @@
+configMaps:
+  - name: ${DEPLOYMENT_NAME}-appkey-extension-script
+    data:
+      setup.sh: |-
+        #!/usr/bin/env bash
+        function check() {
+            exit_code=$$?
+            if [ $${exit_code} -eq 2 ]; then
+              # something failed updating the key so release the edit
+              unedit
+            fi
+        }
+
+        function unedit() {
+            # something failed updating the key, so release the edit
+            echo "Cancel edit for cxserver appkey"
+            curl_output=$(curl -k --request POST $$THINGWORX_URL/Thingworx/ApplicationKeys/CXServerConnectionKey/Services/CancelEdit -w "%{http_code}" --header 'Content-Type: application/json' --header "appKey: $$PROVISIONER_APPKEY")
+            echo "Cancel edit response: $$curl_output"        
+            echo "Exit code: $$?"
+        }
+
+        # make sure we release the forced edit in specific situations
+        trap check EXIT
+
+        echo "Checking Thingworx is available at $$THINGWORX_URL/Thingworx"
+        curl_output=$(curl -ksf -w "%{http_code}" -o /dev/null "$$THINGWORX_URL/Thingworx/ready")
+        echo "Curl response is $$curl_output"
+        echo "Exit code: $$?"
+
+        if [ "$$curl_output" -ne 200 ]; then
+          echo "Thingworx server is unavailable"
+          exit 1
+        fi
+
+        appkey_expire_date_string=$(date -d "$$CXSERVER_APPKEY_DAYS day" "+%Y-%m-%dT%H:%M:%SZ")
+
+        # force edit of appkey in case someone is on edit screen
+        echo "Force edit for cxserver appkey"
+        curl_output=$(curl -k --request POST $$THINGWORX_URL/Thingworx/ApplicationKeys/CXServerConnectionKey/Services/ForceEdit -w "%{http_code}" --header 'Content-Type: application/json' --header "appKey: $$PROVISIONER_APPKEY")
+        echo "Force edit response: $$curl_output"
+        echo "Exit code: $$?"
+
+        if [ "$$curl_output" -eq 401 ]; then
+          echo "Provisioner app key "$$PROVISIONER_APPKEY" is missing or not valid"
+          exit 1
+        fi
+
+        # update application key
+        echo "Extend cxserver appkey expiration"
+        curl_output=$(curl -k --request PUT $$THINGWORX_URL/Thingworx/ApplicationKeys/CXServerConnectionKey -w "%{http_code}" --header 'Content-Type: application/json' --header "appKey: $$PROVISIONER_APPKEY" --data-raw "{\"name\": \"CXServerConnectionKey\",\"keyId\": \"$$CXSERVER_APP_KEY\",\"userNameReference\": \"CXUser\",\"projectName\": \"PTCDefaultProject\",\"expirationDate\": \"$$appkey_expire_date_string\",\"description\": \"Programmatically updated\",\"ipWhitelist\": \"\",\"clientName\": \"\"}")
+        echo "Curl response is $$curl_output"
+        echo "Exit code: $$?"
+        if [ "$$curl_output" -eq 200 ]; then
+          echo "Successful, new expiration date is $$appkey_expire_date_string"
+          echo "Done"
+        else
+          # exit with a different code here so we can clean up the edit
+          exit 2
+        fi
+
+        unedit
+
+jobs:
+  - name: ${DEPLOYMENT_NAME}-cxserver-extend-appkey
+    randomName: true
+    annotations:
+       app.kubernetes.io/provisioning: job
+    containers:
+      - name: script
+        image: docker.io/xudesheng/util:0.0.4
+        imagePullPolicy: IfNotPresent
+        command: [ "sh" ]
+        args: [ "-c", "/app/setup.sh" ]
+        env:
+          - name: CXSERVER_APPKEY_DAYS
+            value: "500"
+          - name: CXSERVER_APP_KEY
+            valueFrom:
+              secretKeyRef:
+                name: ${DEPLOYMENT_NAME}-cx-appkeys
+                key: CXSERVER_APP_KEY
+          - name: PROVISIONER_APPKEY
+            valueFrom:
+              secretKeyRef:
+                name: ${DEPLOYMENT_NAME}-twx-thingworx-appkeys
+                key: SECRET_PROVISIONING_APP_KEY
+          - name: THINGWORX_URL
+            # value: "http://${DEPLOYMENT_NAME}-twx-thingworx:8080"
+            value: "https://${DEPLOYMENT_NAME}-twx-thingworx:8443"
+            
+        volumeMounts:
+          - name: config-setup
+            mountPath: /app/setup.sh
+            subPath: setup.sh
+    volumes:
+      - name: config-setup
+        configMap:
+          name: ${DEPLOYMENT_NAME}-appkey-extension-script
+          defaultMode: 511
+    restartPolicy: Never
+    backoffLimit: 0
+    activeDeadlineSeconds: 3600
+    ttlSecondsAfterFinished: 86400

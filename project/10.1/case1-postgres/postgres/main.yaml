@@ -1,0 +1,92 @@
+# Chart Definition
+# https://github.com/bitnami/charts/tree/master/bitnami/postgresql/
+image:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${POSTGRES_IMAGE_REPOSITORY}
+  tag: "${POSTGRES_IMAGE_TAG}"
+  pullPolicy: ${POSTGRES_IMAGE_PULL_POLICY}
+
+auth:
+  enablePostgresUser: true
+  postgresPassword: '${POSTGRES_ADMIN_PASSWORD}'
+
+global:
+  imagePullSecrets:
+    - ${DOCKER_REGISTRY_PULL_SECRET}
+  storageClass: ${POSTGRES_STORAGE_CLASS}
+
+# enabled the init container to fix directory permissions for volme volumeMounts
+# I think it runs as root, so will be a problem later
+# volumePermissions:
+#   enabled: true
+
+metrics:
+  enabled: ${POSTGRES_METRICS_ENABLED}
+  serviceMonitor:
+    enabled: ${POSTGRES_SERVICE_MONITOR_ENABLED}
+
+primary:
+  persistence:
+    enabled: true
+    size: ${POSTGRES_DB_SIZE}
+    storageClass: ${POSTGRES_STORAGE_CLASS}
+
+  resources:
+    limits:
+      cpu: ${POSTGRES_CPU_LIMIT}
+      memory: ${POSTGRES_MEMORY_LIMIT}
+    requests:
+      cpu: ${POSTGRES_CPU_REQUEST}
+      memory: ${POSTGRES_MEMORY_REQUEST}
+
+  # extraEnvVars:
+  #   - name: POSTGRESQL_MAX_CONNECTIONS
+  #     value: "${POSTGRES_MAX_CONNECTIONS}"
+
+  podSecurityContext:
+    enabled: true
+    fsGroup: 1001
+    supplementalGroups:
+      - 1001
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+    seccompProfile:
+      type: RuntimeDefault
+
+  containerSecurityContext:
+    enabled: true
+    runAsNonRoot: true
+    runAsUser: 1001
+    runAsGroup: 1001
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    seccompProfile:
+      type: RuntimeDefault
+
+  extraVolumes:
+    - name: run-postgresql
+      emptyDir: {}
+  extraVolumeMounts:
+    - name: run-postgresql
+      mountPath: /var/run/postgresql
+
+  # ref: https://www.postgresql.org/docs/current/static/runtime-config.html
+  configuration: |
+    listen_addresses = '*'
+    port = '5432'
+    max_connections = '${POSTGRES_MAX_CONNECTIONS}'
+    wal_level = 'replica'
+    fsync = 'on'
+    max_wal_size = '400MB'
+    max_wal_senders = '16'
+    wal_keep_size = '128MB'
+    hot_standby = 'on'
+    log_connections = 'false'
+    log_disconnections = 'false'
+    log_hostname = 'false'
+    client_min_messages = 'error'
+    shared_preload_libraries = 'pgaudit'
+    include_dir = 'conf.d'
+    pgaudit.log_catalog = 'off'
+    # end

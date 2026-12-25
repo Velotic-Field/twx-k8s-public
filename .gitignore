@@ -1,0 +1,7 @@
+# Your own values hold passwords and the license. Never commit them.
+customer.env
+secrets.env
+.env
+# Backups from the upgrade chapter hold the same values.
+backup-*/
+__pycache__/

@@ -1,0 +1,15 @@
+# Certificate of AI Assistant, signed by the CA of ThingWorx. Helmsman applies this file before the release.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ${DEPLOYMENT_NAME}-twxai-tls-cm-0
+spec:
+  secretName: ${DEPLOYMENT_NAME}-twxai-tls-cm-0
+  commonName: ${DEPLOYMENT_NAME}-twxai-twx-ai-assistant
+  dnsNames:
+    - ${DEPLOYMENT_NAME}-twxai-twx-ai-assistant
+  usages: [digital signature, key encipherment, server auth]
+  duration: 87660h
+  issuerRef:
+    kind: Issuer
+    name: ${DEPLOYMENT_NAME}-twx-tls-cm-ca-issuer

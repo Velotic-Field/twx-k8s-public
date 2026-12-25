@@ -1,0 +1,21 @@
+commonName: ${DEPLOYMENT_NAME}-cx-always-on-cxserver
+
+truststore:
+  create: true
+
+instance:
+  create: true
+  count: ${CXSERVER_REPLICA_COUNT}
+
+image:
+  tag: "${KEYSTORE_CREATOR_IMAGE_TAG}"
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${KEYSTORE_CREATOR_IMAGE}
+
+# imagePullSecrets:
+#   - name: acr-secret
+
+kubectlImage:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${KUBECTL_IMAGE}
+  tag: "${KUBECTL_IMAGE_TAG}"

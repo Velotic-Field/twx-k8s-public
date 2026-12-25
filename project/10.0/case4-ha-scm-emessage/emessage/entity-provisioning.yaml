@@ -1,0 +1,76 @@
+jobs:
+  - name: ${DEPLOYMENT_NAME}-emsg-entity-provisioning-job
+    randomName: true
+    initContainers:
+      - name: wait-for-platform
+        image: ${IMAGE_REGISTRY}/${SCRIPTS_IMAGE_REPOSITORY}:${SCRIPTS_IMAGE_TAG}
+        imagePullPolicy: ${IMAGE_PULL_POLICY}
+        command: [ 'sh', '-c', 'until wget --no-check-certificate --header "Accept: application/json" $${TWX_PLATFORM_SCHEME}://$${TWX_PLATFORM_HOST}:$${TWX_PLATFORM_PORT}/Thingworx/ready -O /dev/null; do echo waiting for ThingWorx; sleep 5; done; echo "Successfully connected to ThingWorx";' ]
+        envFrom:
+          - configMapRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-connection"
+        resources:
+          limits:
+            cpu: 500m
+            memory: 1024Mi
+          requests:
+            cpu: 100m
+            memory: 1024Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+    containers:
+      - name: provision-entities
+        image: ${IMAGE_REGISTRY}/${EMESSAGE_CXSERVER_IMAGE}:${EMESSAGE_CXSERVER_IMAGE_TAG}
+        imagePullPolicy: IfNotPresent
+        command: ['/opt/initEntities.sh']
+        resources:
+          limits:
+            cpu: 2000m
+            memory: 2048Mi
+            ephemeral-storage: "1Gi"
+          requests:
+            cpu: 1000m
+            memory: 2048Mi
+            ephemeral-storage: "500Mi"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+        env:
+          # Whether TWX is clustered
+          - name: ENABLE_CLUSTERED_MODE
+            valueFrom:
+              configMapKeyRef:
+                name: "${DEPLOYMENT_NAME}-twx-thingworx"
+                key: ENABLE_CLUSTERED_MODE
+
+          - name: EMESSAGE_USER_NAME
+            value: "${EMESSAGE_USER_NAME}"
+          - name: EMESSAGE_APP_KEY_NAME
+            value: "${EMESSAGE_APP_KEY_NAME}"
+          - name: EMESSAGE_GROUP_NAME
+            value: "${EMESSAGE_GROUP_NAME}"
+          - name: EMESSAGE_ORGANIZATION_NAME
+            value: "${EMESSAGE_ORGANIZATION_NAME}"
+          - name: EMSG_UPLOAD_REPOSITORY
+            value:
+          - name: EMESSAGE_ALLOW_OU_FAILURES
+            value: "${EMESSAGE_ALLOW_OU_FAILURES}"
+
+        envFrom:
+          # provisioning app key
+          - secretRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-appkeys"
+          # TWX host, port, TLS enabled
+          - configMapRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-connection"
+          # eMessage App Key ID
+          - secretRef:
+              name: "${DEPLOYMENT_NAME}-emsg-appkeys"
+
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1337
+      runAsGroup: 1337
+      fsGroup: 1337
+    restartPolicy: Never

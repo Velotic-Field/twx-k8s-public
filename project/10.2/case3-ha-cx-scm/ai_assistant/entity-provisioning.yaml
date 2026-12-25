@@ -1,0 +1,67 @@
+jobs:
+  - name: ${DEPLOYMENT_NAME}-ai-assistant-entity-provisioning-job
+    randomName: true
+    initContainers:
+      - name: wait-for-platform
+        image: ${IMAGE_REGISTRY}/${SCRIPTS_IMAGE_REPOSITORY}:${SCRIPTS_IMAGE_TAG}
+        imagePullPolicy: ${IMAGE_PULL_POLICY}
+        command: [ 'sh', '-c', 'until wget --no-check-certificate --header "Accept: application/json" $${TWX_PLATFORM_SCHEME}://$${TWX_PLATFORM_HOST}:$${TWX_PLATFORM_PORT}/Thingworx/ready -O /dev/null; do echo waiting for ThingWorx; sleep 5; done; echo "Successfully connected to ThingWorx";' ]
+        envFrom:
+          - configMapRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-connection"
+        resources:
+          limits:
+            cpu: 500m
+            memory: 1024Mi
+          requests:
+            cpu: 100m
+            memory: 1024Mi
+    containers:
+      - name: provision-entities
+        image: ${IMAGE_REGISTRY}/${AI_ASSISTANT_SECURITY_UTILS_IMAGE}:${AI_ASSISTANT_SECURITY_UTILS_IMAGE_TAG}
+        imagePullPolicy: ${IMAGE_PULL_POLICY}
+        command: ['/opt/provision-ai-assistant.sh']
+        resources:
+          limits:
+            cpu: 2000m
+            memory: 2048Mi
+            ephemeral-storage: "1Gi"
+          requests:
+            cpu: 1000m
+            memory: 2048Mi
+            ephemeral-storage: "500Mi"
+        env:
+          # Whether TWX is clustered
+          - name: ENABLE_CLUSTERED_MODE
+            valueFrom:
+              configMapKeyRef:
+                name: "${DEPLOYMENT_NAME}-twx-thingworx"
+                key: ENABLE_CLUSTERED_MODE
+
+          - name: TWX_AI_USER_NAME
+            value: "AIBootstrapUser"
+          - name: TWX_AI_APP_KEY_NAME
+            value: "AIAssistantKey"
+          - name: TWX_AI_GROUP_NAME
+            value: "AIBootstrapUsers"
+          - name: TWX_AI_OAUTH2_CLIENT_ENABLED
+            value: "true"
+          - name: TWX_AI_OAUTH2_CLIENT_ID
+            value: "${TWX_AI_OAUTH2_CLIENT_ID}"
+          - name: TWX_AI_OAUTH2_CLIENT_SCOPES
+            value: '["openid", "profile", "THINGWORX"]'
+          - name: THINGWORX_INGRESS_DOMAIN
+            value: "${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}"
+
+        envFrom:
+          # provisioning app key
+          - secretRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-appkeys"
+          # TWX host, port, TLS enabled
+          - configMapRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-connection"
+          # AI Assistant providers secrets
+          - secretRef:
+              name: "${DEPLOYMENT_NAME}-twxai-providers-secrets"
+
+    restartPolicy: Never

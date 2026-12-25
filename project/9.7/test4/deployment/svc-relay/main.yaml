@@ -1,0 +1,40 @@
+image:
+  registry: docker.io
+  repository: xudesheng/svc-relay
+  tag: latest
+  pullPolicy: Always
+
+init:
+  # Whether the entity creation init container is enabled. It can be disabled if the required entities (user, group, appplication key, etc.)
+  # created and the permissions services executed by another mechanism (e.g., using the provisioning chart to create a job that runs the
+  # entity creation script).
+  enabled: true
+
+  ###############################################################################################
+  # The following "init." values are only used if the entity creation init container is enabled.
+  ###############################################################################################
+  keyUserName: ThingworxServiceRelayUser
+  keyName: ThingworxServiceRelayKey
+  groupName: ThingworxServiceRelayGroup
+  organizationName: ThingworxServiceRelayOrg
+  provisioningAppKey: ${THINGWORX_SECRET_PROVISIONING_APP_KEY}
+
+logLevel: info
+
+healthcheck:
+  port: 19090
+
+cluster:
+  enabled: true
+
+protocol: "wss"
+#host: ${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${DOMAIN}
+#port: 443
+host: ${DEPLOYMENT_NAME}-${DEPLOYMENT_CONTEXT}-thingworx
+port: 8443
+appKey: ${THINGWORX_SERVICE_RELAY_APP_KEY}
+thingName: "service_relay"
+
+rootca:
+  enabled: true
+  certificateSecretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ca-certificate

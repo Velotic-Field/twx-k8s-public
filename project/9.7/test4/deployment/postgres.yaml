@@ -1,0 +1,23 @@
+# Chart Definition
+# https://github.com/bitnami/charts/tree/master/bitnami/postgresql/
+image:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${POSTGRES_IMAGE}
+  tag: "${POSTGRES_IMAGE_TAG}"
+
+auth:
+  postgresPassword: ${DB_ADMIN_PASSWORD}
+
+metrics:
+  enabled: true
+  image:
+    registry: ${THINGWORX_IMAGE_REGISTRY}
+    repository: ${POSTGRES_EXPORTER_IMAGE}
+    tag: "${POSTGRES_EXPORTER_IMAGE_TAG}"
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+
+primary:
+  persistence:
+    enabled: true

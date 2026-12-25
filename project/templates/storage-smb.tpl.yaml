@@ -1,0 +1,18 @@
+kind: StorageClass
+apiVersion: storage.k8s.io/v1
+metadata:
+  name: $STORAGE_CLASS_NAME_SMB
+provisioner: file.csi.azure.com
+reclaimPolicy: Delete
+volumeBindingMode: Immediate
+allowVolumeExpansion: true
+mountOptions:
+  - mfsymlinks
+  - cache=strict # https://linux.die.net/man/8/mount.cifs
+  - nosharesock
+parameters:
+  skuName: Premium_LRS
+  storageAccount: $STORAGE_ACCOUNT_NAME
+  protocol: smb
+  networkEndpointType: "privateEndpoint"
+  resourceGroup: "$MC_RESOURCE_GROUP"

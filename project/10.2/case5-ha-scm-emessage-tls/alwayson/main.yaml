@@ -1,0 +1,142 @@
+cluster:
+  enabled: true
+  serviceDiscovery:
+    serviceName: thingworx-https
+    port: 8443
+    zookeeperConnection: "${DEPLOYMENT_NAME}-zookeeper-0.${DEPLOYMENT_NAME}-zookeeper-headless:3181,${DEPLOYMENT_NAME}-zookeeper-1.${DEPLOYMENT_NAME}-zookeeper-headless:3181,${DEPLOYMENT_NAME}-zookeeper-2.${DEPLOYMENT_NAME}-zookeeper-headless:3181"
+
+# require standalone and for init containers in HA
+platform:
+  host: ${DEPLOYMENT_NAME}-twx-thingworx
+  port: 8443
+
+image:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${CXSERVER_IMAGE_REPOSITORY}
+  tag: "${CXSERVER_IMAGE_TAG}"
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+waitForPlatform:
+  image:
+    registry: ${IMAGE_REGISTRY}
+    repository: ${SCRIPTS_IMAGE_REPOSITORY}
+    tag: "${SCRIPTS_IMAGE_TAG}"
+    pullPolicy: ${IMAGE_PULL_POLICY}
+
+envFrom:
+  - secretRef:
+      name: ${DEPLOYMENT_NAME}-cx-appkeys
+
+# Configure AlwaysOn to use the twx secret with the provisioning app key
+init:
+  enabled: ${CXSERVER_INIT_ENABLED}
+  envFrom:
+    - secretRef:
+        name: ${DEPLOYMENT_NAME}-twx-thingworx-appkeys
+    - secretRef:
+        name: ${DEPLOYMENT_NAME}-cx-appkeys
+
+environment:
+  JAVA_OPTS: ${CXSERVER_OPTS_MEMORY}
+
+cxserverStorage:
+  accessMode: ReadWriteMany
+  size: ${CXSERVER_STORAGE_SIZE}
+
+affinity:
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+    - topologyKey: "kubernetes.io/hostname"
+      labelSelector:
+        matchExpressions:
+        - key: "release"
+          operator: In
+          values:
+            - ${DEPLOYMENT_NAME}-cx
+        - key: "app"
+          operator: In
+          values:
+            - always-on-cxserver
+
+# Agents use the host name of ThingWorx. These paths go to the Connection Server, all others to ThingWorx.
+ingress:
+  path: /Thingworx/(WS|TWS|WSTunnelServer|WSTunnelClient)(/|$)
+  annotations:
+    kubernetes.io/ingress.class: "${TWX_URL_INGRESS_ID}"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '${THINGWORX_INGRESS_PROXY_READ_TIMEOUT}'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '${THINGWORX_INGRESS_PROXY_SEND_TIMEOUT}'
+    nginx.ingress.kubernetes.io/proxy-ssl-secret: ${DEPLOYMENT_NAMESPACE}/${DEPLOYMENT_NAME}-cx-tls-cm-0
+    nginx.ingress.kubernetes.io/proxy-ssl-verify: "on"
+    nginx.ingress.kubernetes.io/proxy-ssl-server-name: "on"
+    nginx.ingress.kubernetes.io/proxy-ssl-name: ${DEPLOYMENT_NAME}-cx-always-on-cxserver
+  enabled: true
+  exposeHealthEndpoint: false
+  hosts:
+  - ${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+  tls:
+  - hosts:
+    - ${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+    secretName: ${DEPLOYMENT_NAME}-thingworx-ingress-tls
+
+graphiteMetrics:
+  enabled: true
+  frequency: 30
+  serviceName: ${DEPLOYMENT_NAME}-cx-metrics-graphite-exporter
+
+# Using tshirt size custom
+replicaCount: 2
+connector:
+  resources:
+    requests:
+      cpu: "${CXSERVER_RESOURCE_REQUEST_CPU}"
+      memory: "${CXSERVER_RESOURCE_REQUEST_MEMORY}"
+    limits:
+      cpu: "${CXSERVER_RESOURCE_LIMIT_CPU}"
+      memory: "${CXSERVER_RESOURCE_LIMIT_MEMORY}"
+
+tls:
+  enabled: true
+  # Checks the CA of ThingWorx, but not the host name: ZooKeeper gives the connector the IP addresses of the
+  # ThingWorx pods, and the certificate holds only names. With true, the connector cannot connect.
+  verifyHost: false
+  alwayson:
+    keystore:
+      passwordRef: ${DEPLOYMENT_NAME}-cx-tls-cm-ikeystore-password
+      secretRef: ${DEPLOYMENT_NAME}-cx-tls-cm-ikeystore
+    truststore:
+      passwordRef: ${DEPLOYMENT_NAME}-cx-tls-cm-truststore-password
+      secretRef: ${DEPLOYMENT_NAME}-cx-tls-cm-truststore
+  thingworx:
+    keystore:
+      passwordRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ikeystore-password
+      secretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ikeystore
+      subPathExpr: ${DEPLOYMENT_NAME}-twx-thingworx-0
+    truststore:
+      passwordRef: ${DEPLOYMENT_NAME}-twx-tls-cm-truststore-password
+      secretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-truststore
+  zookeeper:
+    keystore:
+      passwordRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-keystore-password
+      secretRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-keystore
+      subPathExpr: keystore
+    truststore:
+      passwordRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-truststore-password
+      secretRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-truststore
+
+#Reloader to auto-rollout secret changes
+#Change in secret/configmap referred by deployment should rollout
+#annotations:
+#  reloader.stakater.com/auto: "true"
+
+#Change in explicit secret data should rollout
+annotations:
+  secret.reloader.stakater.com/reload: "${DEPLOYMENT_NAME}-cx-appkeys"
+
+terminationGracePeriodSeconds: ${CXSERVER_TERMINATION_GRACE_PERIOD_SECONDS}
+
+securityContext:
+  readOnlyRootFilesystem: null
+  allowPrivilegeEscalation: null
+
+isCxserverDataOrderingEnabled: ${CXSERVER_DATA_ORDERING}

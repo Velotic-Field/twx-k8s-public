@@ -1,0 +1,44 @@
+configMaps:
+  - name: ${DEPLOYMENT_NAME}-thingworx-sso-settings
+    data:
+      sso-settings.json: |
+        {
+          "BasicSettings": {
+            "clientBaseUrl": "https://${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${DOMAIN}/Thingworx",
+            "idpMetadataFilePath": "/ThingworxPlatform/ssoSecurityConfig/sso-idp-metadata.xml",
+            "metadataEntityId": "https://${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${DOMAIN}/Thingworx",
+            "metadataEntityBaseUrl": "https://${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${DOMAIN}/Thingworx",
+            "webSSOProfileConsumerResponseSkew": 300000,
+            "webSSOProfileConsumerReleaseDOM": true,
+            "webSSOProfileResponseSkew": 300000,
+            "retriggerOnScopesRemoval": true,
+            "samlAssertionUserNameAttributeName": "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name",
+            "samlAssertionMaxAuthenticationAge": 86400
+          },
+          "SAMLContextProviderSettings": {
+            "scheme": "https",
+            "serverName": "${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${DOMAIN}",
+            "serverPort": 443,
+            "includeServerPortInRequestURL": true,
+            "contextPath": "/Thingworx"
+          },
+          "ApplicationKeySettings": {
+            "enabled": true
+          },
+          "AccessTokenPersistenceSettings": {
+            "dbType": "postgres",
+            "driverClassName": "org.postgresql.Driver",
+            "url": "jdbc:postgresql://${TWX_DB_HOST}:5432/${TWX_DATABASE_SCHEMA}",
+            "username": "${TWX_DATABASE_USERNAME}",
+            "password": "${TWX_DATABASE_PASSWORD}",
+            "sslMode": "require",
+            "encryptTokenInDatabase": false,
+            "keyczarKeyFolderPath": "/ThingworxPlatform/ssoSecurityConfig/symmetric"
+          },
+          "KeyManagerSettings": {
+            "keyStoreFilePath": "/ThingworxPlatform/ssoSecurityConfig/sso-keystore.jks",
+            "keyStoreStorePass": "${THINGWORX_SSO_KEYSTORE_STOREPASS}",
+            "keyStoreKey": "thingworx",
+            "keyStoreKeyPass": "${THINGWORX_SSO_KEYSTORE_KEYPASS}"
+          }
+        }

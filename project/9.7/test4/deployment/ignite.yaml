@@ -1,0 +1,225 @@
+# Chart Definition
+# https://bitbucket.org/thingworx-ondemand/ignite-helm/src/master/
+
+# imagePullSecrets:
+#   - name: acr-secret
+  
+image:
+  tag: "${IGNITE_IMAGE_TAG}"
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${IGNITE_IMAGE}
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+replicaCount: ${IGNITE_REPLICA_COUNT}
+
+rbac:
+  create: false
+
+# resources:
+#   requests:
+#     cpu: 4
+#     memory: 8Gi
+#   limits:
+#     cpu: 6
+#     memory: 12Gi
+
+serviceAccount:
+  create: false
+
+persistence:
+  enabled: false
+
+exporter:
+  ## JMX Exporter Configuration
+  ## ref: https://github.com/prometheus/jmx_exporter
+  jmx:
+    enabled: true
+    image:
+      registry: ${THINGWORX_IMAGE_REGISTRY}
+      repository: ${JMX_EXPORTER_IMAGE}
+      tag: "${JMX_EXPORTER_IMAGE_TAG}"
+      pullPolicy: ${IMAGE_PULL_POLICY}
+
+envVars:
+  - name: POD_NAME
+    valueFrom:
+      fieldRef:
+        fieldPath: metadata.name
+  - name: IGNITE_QUIET
+    value: "false"
+  # - name: JVM_OPTS
+  #   value: ${IGNITE_JVM_OPTS}
+  - name: IGNITE_PEER_CLASS_LOADING
+    value: "true"
+  - name: IGNITE_SSL_ACTIVE
+    value: "true"
+  - name: IGNITE_KEYSTORE_FILE_PATH
+    value: /tls_key_store/key_store_file.p12
+  - name: IGNITE_KEYSTORE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: ${DEPLOYMENT_NAME}-ignite-tls-cm-ikeystore-password
+        key: SSL_KEYSTORE_PASSWORD
+  - name: IGNITE_TRUSTSTORE_FILE_PATH
+    value: /tls_key_store/trust_store_file.p12
+  - name: IGNITE_TRUSTSTORE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: ${DEPLOYMENT_NAME}-ignite-tls-cm-truststore-password
+        key: SSL_TRUSTSTORE_PASSWORD
+  - name: ZOOKEEPER_CONNECTION
+    value: ${DEPLOYMENT_NAME}-zookeeper:3181
+  - name: ZK_SSL_ENABLED
+    value: "true"
+  - name: ZK_SSL_KEYSTORE_LOCATION
+    value: /tls_key_store/zk_key_store_file.p12
+  - name: ZK_SSL_KEYSTORE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-ikeystore-password
+        key: SSL_KEYSTORE_PASSWORD
+  - name: ZK_SSL_TRUSTSTORE_LOCATION
+    value: /tls_key_store/zk_trust_store_file.p12
+  - name: ZK_SSL_TRUSTSTORE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-truststore-password
+        key: SSL_TRUSTSTORE_PASSWORD
+  
+  # workaround for Ignite to work with Java 21 before formal fix.
+  # - name: JVM_OPTS
+  #   value: "-Djdk.reflect.useDirectMethodHandle=false"
+
+extraVolumeMounts:
+  - name: tls-key-store
+    mountPath: /tls_key_store/key_store_file.p12
+    subPathExpr: $$(POD_NAME)
+  - name: tls-trust-store
+    mountPath: /tls_key_store/trust_store_file.p12
+    subPath: trust_store_file
+  - name: zk-tls-key-store
+    mountPath: /tls_key_store/zk_key_store_file.p12
+    subPathExpr: ${DEPLOYMENT_NAME}-zookeeper-0
+  - name: zk-tls-trust-store
+    mountPath: /tls_key_store/zk_trust_store_file.p12
+    subPath: trust_store_file
+  - name: ${DEPLOYMENT_NAME}-thingworx-storage
+    mountPath: /ThingworxStorage
+    subPath: ThingworxStorage
+
+extraVolumes:
+  - name: tls-key-store
+    secret:
+      secretName: ${DEPLOYMENT_NAME}-ignite-tls-cm-ikeystore
+  - name: tls-trust-store
+    secret:
+      secretName: ${DEPLOYMENT_NAME}-ignite-tls-cm-truststore
+  - name: zk-tls-key-store
+    secret:
+      secretName: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-ikeystore
+  - name: zk-tls-trust-store
+    secret:
+      secretName: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-truststore
+  - name: ${DEPLOYMENT_NAME}-thingworx-storage
+    persistentVolumeClaim:
+      claimName: ${DEPLOYMENT_NAME}-thingworx-storage
+
+## Affinity Example
+#affinity:
+#  podAntiAffinity:
+#    requiredDuringSchedulingIgnoredDuringExecution:
+#      - labelSelector:
+#          matchExpressions:
+#            - key: app
+#              operator: In
+#              values:
+#                - ${DEPLOYMENT_NAME}-ignite
+#        topologyKey: "kubernetes.io/hostname"
+# affinity:
+#   podAntiAffinity:
+#     requiredDuringSchedulingIgnoredDuringExecution:
+#     - labelSelector:
+#         matchExpressions:
+#         - key: "app.kubernetes.io/instance"
+#           operator: In
+#           values:
+#             - ${DEPLOYMENT_NAME}-ignite
+# #            - ${DEPLOYMENT_NAME}-ignite
+#       topologyKey: "kubernetes.io/hostname"
+
+# Ignite Node Affinity Example
+# tolerations:
+#   - key: "kubernetes.azure.com/scalesetpriority"
+#     operator: "Equal"
+#     value: "spot"
+#     effect: "NoSchedule"
+# affinity:
+#   nodeAffinity:
+#     requiredDuringSchedulingIgnoredDuringExecution:
+#       nodeSelectorTerms:
+#         - matchExpressions:
+#             # - key: "kubernetes.azure.com/agentpool"
+#             #   operator: In
+#             #   values:
+#             #   - spotpool
+#             - key: "kubernetes.azure.com/scalesetpriority"
+#               operator: In
+#               values:
+#                 - "spot"
+#   podAntiAffinity:
+#     requiredDuringSchedulingIgnoredDuringExecution:
+#       - labelSelector:
+#           matchExpressions:
+#             - key: "app.kubernetes.io/instance"
+#               operator: In
+#               values:
+#                 - ${DEPLOYMENT_NAME}-ignite
+#         topologyKey: "kubernetes.io/hostname"
+
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: "kubernetes.azure.com/agentpool"
+              operator: In
+              values:
+                - ${IGNITE_POOL_NAME}
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchExpressions:
+            - key: "app.kubernetes.io/instance"
+              operator: In
+              values:
+                - ${DEPLOYMENT_NAME}-ignite
+        topologyKey: "kubernetes.io/hostname"
+
+# resources:
+#   requests:
+#     cpu: 12
+#     memory: 24Gi
+#   limits:
+#     cpu: 14
+#     memory: 28Gi
+
+# resources:
+#   requests:
+#     cpu: 5
+#     memory: 20Gi
+#   limits:
+#     cpu: 6
+#     memory: 24Gi
+
+resources:
+  requests:
+    cpu: ${IGNITE_CPU_REQUEST}
+    memory: ${IGNITE_MEMORY_REQUEST}
+  limits:
+    cpu: ${IGNITE_CPU_LIMIT}
+    memory: ${IGNITE_MEMORY_LIMIT}
+# need validate this setting.
+# environment:
+#   JAVA_OPTS: "-XX:MaxRAMPercentage=80.0 -XX:InitialRAMPercentage=80.0"
+# environment:
+#   JVM_OPTS: "-Djdk.reflect.useDirectMethodHandle=false"

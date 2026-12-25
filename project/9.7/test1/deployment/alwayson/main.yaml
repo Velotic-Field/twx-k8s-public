@@ -1,0 +1,133 @@
+# These fields are not allowed at pod level, where the chart puts them. Helm 4 rejects them.
+securityContext:
+  readOnlyRootFilesystem: null
+  allowPrivilegeEscalation: null
+
+replicaCount: ${CXSERVER_REPLICA_COUNT}
+
+# imagePullSecrets:
+#   - name: acr-secret
+  
+# cluster:
+#   enabled: true
+#   serviceDiscovery:
+#     serviceName: thingworx-http
+#     port: 8080
+#     zookeeperConnection: "${DEPLOYMENT_NAME}-zookeeper-0.${DEPLOYMENT_NAME}-zookeeper-headless:2181,${DEPLOYMENT_NAME}-zookeeper-1.${DEPLOYMENT_NAME}-zookeeper-headless:2181,${DEPLOYMENT_NAME}-zookeeper-2.${DEPLOYMENT_NAME}-zookeeper-headless:2181"
+cluster:
+  enabled: false
+  serviceDiscovery:
+    serviceName: thingworx-https
+    port: 8443
+    zookeeperConnection: ${DEPLOYMENT_NAME}-zookeeper:3181
+
+tls:
+  enabled: true
+  alwayson:
+    keystore:
+      passwordRef: ${DEPLOYMENT_NAME}-cx-tls-cm-ikeystore-password
+      secretRef: ${DEPLOYMENT_NAME}-cx-tls-cm-ikeystore
+    truststore:
+      passwordRef: ${DEPLOYMENT_NAME}-cx-tls-cm-truststore-password
+      secretRef: ${DEPLOYMENT_NAME}-cx-tls-cm-truststore
+  thingworx:
+    keystore:
+      passwordRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ikeystore-password
+      secretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ikeystore
+      subPathExpr: ${DEPLOYMENT_NAME}-twx-thingworx-0
+    truststore:
+      passwordRef: ${DEPLOYMENT_NAME}-twx-tls-cm-truststore-password
+      secretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-truststore
+  zookeeper:
+    keystore:
+      passwordRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-ikeystore-password
+      secretRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-ikeystore
+      #subPathExpr: keystore
+      subPathExpr: ${DEPLOYMENT_NAME}-zookeeper-0
+    truststore:
+      passwordRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-truststore-password
+      secretRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-truststore
+
+# # require standalone and for init containers in HA
+# platform:
+#   host: ${DEPLOYMENT_NAME}-twx-thingworx
+#   port: 8080
+platform:
+  host: ${DEPLOYMENT_NAME}-twx-thingworx
+  port: 8443
+
+image:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${CXSERVER_IMAGE}
+  tag: "${CXSERVER_IMAGE_TAG}"
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+waitForPlatform:
+  image:
+    registry: ${THINGWORX_IMAGE_REGISTRY}
+    repository: ${ALPINE_IMAGE}
+    tag: "${ALPINE_IMAGE_TAG}"
+    pullPolicy: ${IMAGE_PULL_POLICY}
+
+envFrom:
+  - secretRef:
+      name: ${DEPLOYMENT_NAME}-cx-appkeys
+
+# Configure AlwaysOn to use the twx secret with the provisioning app key
+init:
+  enabled: false
+  envFrom:
+    - secretRef:
+        name: ${DEPLOYMENT_NAME}-twx-thingworx-appkeys
+    - secretRef:
+        name: ${DEPLOYMENT_NAME}-cx-appkeys
+
+
+environment:
+  JAVA_OPTS: "-XX:MaxRAMPercentage=85.0 -XX:InitialRAMPercentage=15.0"
+
+cxserverStorage:
+  accessMode: ReadWriteMany
+  size: 10Mi
+
+ingress:
+  enabled: true
+  exposeHealthEndpoint: true
+  hosts:
+  # - ${DEPLOYMENT_NAME}-alwayson-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+  - ${DEPLOYMENT_NAME}-alwayson-${DEPLOYMENT_NAMESPACE}.${DOMAIN}
+  tls:
+  - hosts:
+    # - ${DEPLOYMENT_NAME}-alwayson-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+    - ${DEPLOYMENT_NAME}-alwayson-${DEPLOYMENT_NAMESPACE}.${DOMAIN}
+
+graphiteMetrics:
+  enabled: true
+  frequency: 30
+  serviceName: ${DEPLOYMENT_NAME}-cx-metrics-graphite-exporter
+
+# Using tshirt size none
+# replicaCount: 1
+resources:
+  limits:
+   cpu: ${CXSERVER_CPU_LIMIT}
+   memory: ${CXSERVER_MEMORY_LIMIT}
+  requests:
+   cpu: ${CXSERVER_CPU_REQUEST}
+   memory: ${CXSERVER_MEMORY_REQUEST}
+
+
+
+#Reloader to auto-rollout secret changes
+#Change in secret/configmap referred by deployment should rollout
+#annotations:
+#  reloader.stakater.com/auto: "true"
+
+#Change in explicit secret data should rollout
+annotations:
+  secret.reloader.stakater.com/reload: "${DEPLOYMENT_NAME}-cx-appkeys"
+
+
+
+terminationGracePeriodSeconds: 30
+

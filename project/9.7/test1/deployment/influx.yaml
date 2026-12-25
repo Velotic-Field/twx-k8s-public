@@ -1,0 +1,65 @@
+# Chart Definition
+# https://github.com/bitnami/charts/tree/master/bitnami/influxdb/
+
+image:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${INFLUXDB_IMAGE}
+  tag: "${INFLUXDB_IMAGE_TAG}"
+  pullPolicy: ${IMAGE_PULL_POLICY}
+  pullSecrets: []
+  debug: false
+
+## @param architecture InfluxDB&trade; architecture (`standalone` or `high-availability`)
+##
+architecture: standalone
+
+## Prometheus metrics
+## ref: https://docs.influxdata.com/influxdb/v1.7/administration/server_monitoring/#influxdb-metrics-http-endpoint
+##
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+
+## Persistence parameters
+##
+persistence:
+  enabled: true
+  size: 4Gi
+#  existingClaim: ""
+#  storageClass: ""
+#  accessModes:
+#    - ReadWriteOnce
+
+## Authentication parameters
+##
+auth:
+  enabled: true
+  admin:
+    username: thingworx
+    password: ${INFLUXDB_PASSWORD}
+    token: ${INFLUXDB_TOKEN}
+    org: twx
+  user:
+    bucket: thingworx
+# https://thingworx.jira.com/browse/PSPT-73580
+
+# The default probes of the chart use a command of InfluxDB 2. InfluxDB 1.8 answers on /ping.
+influxdb:
+  customLivenessProbe:
+    httpGet:
+      path: /ping
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 20
+    timeoutSeconds: 5
+  customReadinessProbe:
+    httpGet:
+      path: /ping
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 5
+  extraEnvVars:
+    - name: INFLUXDB_DATA_CACHE_MAX_MEMORY_SIZE
+      value: "6g"

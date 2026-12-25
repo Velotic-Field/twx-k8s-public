@@ -1,0 +1,153 @@
+# Chart Definition
+# https://bitbucket.org/thingworx-ondemand/ignite-helm/src/master/
+
+image:
+  tag: "${IGNITE_IMAGE_TAG}"
+  registry: ${IMAGE_REGISTRY}
+  repository: twxdevops/ignite-twx
+  pullPolicy: ${IGNITE_IMAGE_PULL_POLICY}
+
+rbac:
+  create: false
+
+serviceAccount:
+  create: false
+
+persistence:
+  enabled: false
+
+# https://kubernetes.io/docs/concepts/security/pod-security-standards/
+podSecurityContext:
+  fsGroup: 1337
+  supplementalGroups: []
+  runAsNonRoot: true
+  runAsUser: 1337
+  runAsGroup: 1337
+  seccompProfile:
+    type: RuntimeDefault
+
+# twx security context
+securityContext:
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+
+## JMX Exporter Configuration
+## ref: https://github.com/prometheus/jmx_exporter
+exporter:
+  jmx:
+    enabled: true
+    resources:
+      requests:
+        cpu:
+        memory:
+      limits:
+        cpu:
+        memory:
+    image:
+      registry: ${IMAGE_REGISTRY}
+      repository: ${JMX_EXPORTER_REPOSITORY}
+      tag: "${JMX_EXPORTER_TAG}"
+      pullPolicy: ${JMX_EXPORTER_PULL_POLICY}
+
+# enable prometheus scraping
+serviceMonitor:
+  enabled: true
+
+# Using tshirt size custom
+replicaCount: 3
+resources:
+    requests:
+        cpu: "${IGNITE_RESOURCE_REQUEST_CPU}"
+        memory: "${IGNITE_RESOURCE_REQUEST_MEMORY}"
+    limits:
+        cpu: "${IGNITE_RESOURCE_LIMIT_CPU}"
+        memory: "${IGNITE_RESOURCE_LIMIT_MEMORY}"
+
+affinity:
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+    - topologyKey: "kubernetes.io/hostname"
+      labelSelector:
+        matchExpressions:
+        - key: "app.kubernetes.io/instance"
+          operator: In
+          values:
+            - ${DEPLOYMENT_NAME}-ignite
+
+envVars:
+  - name: POD_NAME
+    valueFrom:
+      fieldRef:
+        fieldPath: metadata.name
+  - name: IGNITE_QUIET
+    value: 'false'
+  - name: JSON_LOGS_ENABLE
+    value: '${IGNITE_JSON_LOGS_ENABLED}'
+  - name: JVM_OPTS
+    value: -Djava.net.preferIPv4Stack=true
+  - name: IGNITE_PEER_CLASS_LOADING
+    value: 'true'
+  - name: ZOOKEEPER_CONNECTION
+    value: "${DEPLOYMENT_NAME}-zookeeper-0.${DEPLOYMENT_NAME}-zookeeper-headless:3181,${DEPLOYMENT_NAME}-zookeeper-1.${DEPLOYMENT_NAME}-zookeeper-headless:3181,${DEPLOYMENT_NAME}-zookeeper-2.${DEPLOYMENT_NAME}-zookeeper-headless:3181"
+  - name: IGNITE_SSL_ACTIVE
+    value: 'true'
+  - name: IGNITE_KEYSTORE_FILE_PATH
+    value: /tls_key_store/key_store_file.p12
+  - name: IGNITE_KEYSTORE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: ${DEPLOYMENT_NAME}-ignite-tls-cm-keystore-password
+        key: SSL_KEYSTORE_PASSWORD
+  - name: IGNITE_TRUSTSTORE_FILE_PATH
+    value: /tls_key_store/trust_store_file.p12
+  - name: IGNITE_TRUSTSTORE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: ${DEPLOYMENT_NAME}-ignite-tls-cm-truststore-password
+        key: SSL_TRUSTSTORE_PASSWORD
+  - name: ZK_SSL_ENABLED
+    value: 'true'
+  - name: ZK_SSL_KEYSTORE_LOCATION
+    value: /tls_key_store/zk_key_store_file.p12
+  - name: ZK_SSL_KEYSTORE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-keystore-password
+        key: SSL_KEYSTORE_PASSWORD
+  - name: ZK_SSL_TRUSTSTORE_LOCATION
+    value: /tls_key_store/zk_trust_store_file.p12
+  - name: ZK_SSL_TRUSTSTORE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-truststore-password
+        key: SSL_TRUSTSTORE_PASSWORD
+
+extraVolumeMounts:
+  - name: tls-key-store
+    mountPath: /tls_key_store/key_store_file.p12
+    subPathExpr: keystore
+  - name: tls-trust-store
+    mountPath: /tls_key_store/trust_store_file.p12
+    subPath: trust_store_file
+  - name: zk-tls-key-store
+    mountPath: /tls_key_store/zk_key_store_file.p12
+    subPathExpr: keystore
+  - name: zk-tls-trust-store
+    mountPath: /tls_key_store/zk_trust_store_file.p12
+    subPath: trust_store_file
+
+extraVolumes:
+  - name: tls-key-store
+    secret:
+      secretName: ${DEPLOYMENT_NAME}-ignite-tls-cm-keystore
+  - name: tls-trust-store
+    secret:
+      secretName: ${DEPLOYMENT_NAME}-ignite-tls-cm-truststore
+  - name: zk-tls-key-store
+    secret:
+      secretName: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-keystore
+  - name: zk-tls-trust-store
+    secret:
+      secretName: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-truststore
+
+terminationGracePeriodSeconds: ${IGNITE_TERMINATION_GRACE_PERIOD_SECONDS}

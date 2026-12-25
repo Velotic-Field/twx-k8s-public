@@ -1,0 +1,284 @@
+image:
+  registry: docker.io
+  repository: xudesheng/sim-kepware
+  tag: latest
+  pullPolicy: Always
+
+init:
+  # Whether the entity creation init container is enabled. It can be disabled if the required entities (user, group, appplication key, etc.)
+  # created and the permissions services executed by another mechanism (e.g., using the provisioning chart to create a job that runs the
+  # entity creation script).
+  enabled: true
+
+  ###############################################################################################
+  # The following "init." values are only used if the entity creation init container is enabled.
+  ###############################################################################################
+  provisioningAppKey: ${THINGWORX_SECRET_PROVISIONING_APP_KEY}
+
+  valueStreamName: ${SIM_KEPWARE_VALUESTREAM}
+  defaultThingTemplate: "RemoteThing"
+  autoCleanup: true
+  # this is the concurrent clean threads for each pod, total clean threads should be less than 10
+  # otherwise, the Thingworx node may crash.
+  cleanThreads: 2
+
+logLevel: info
+
+healthcheck:
+  port: 19090
+
+cluster:
+  enabled: true
+
+# this is the self-signed root CA in every Thingworx kubernetes cluster deployment.
+# it is used to verify the Thingworx server certificate and it can reduce one layer network traffic from the external entry point to the Thingworx server.
+rootca:
+  enabled: true
+  certificateSecretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ca-certificate
+
+protocol: "wss"
+host: ${THINGWORXDOMAIN}
+port: 443
+#appKey: ${SIM_KEPWARE_APP_KEY}
+appKey: ${THINGWORX_SECRET_PROVISIONING_APP_KEY}
+
+replicaCount: 4
+
+kepware_configs:
+  - kepware_names:
+      - east
+      - west
+    channel_configs:
+      - channel_names:
+          prefix: channel_
+          padding: 3
+          start: 0
+          end: 10
+        device_configs:
+          - device_names:
+              prefix: device_
+              padding: 3
+              start: 0
+              end: 10
+            tag_configs:
+              - tag_names:
+                  - tag0
+                  - tag1
+                base: DemoRandomBool
+              - tag_names:
+                  - tag2
+                base: DemoChanceBool
+              - tag_names:
+                  - tag3
+                  - tag4
+                base: DemoIncreasingCounter
+              - tag_names:
+                  - tag5
+                  - tag6
+                base: DemoSPCLong
+              - tag_names:
+                  - pressure
+                base: DemoSPCPressure
+              - tag_names:
+                  - temperature
+                base: DemoSPCTemperature
+              - tag_names:
+                  - machinetype
+                base: DemoStaticString
+              - tag_names:
+                  - action
+                base: DemoRandomString
+  - kepware_names:
+      - north
+      - south
+    channel_configs:
+      - channel_names:
+          prefix: channel_
+          padding: 3
+          start: 0
+          end: 10
+        device_configs:
+          - device_names:
+              prefix: device_
+              padding: 3
+              start: 0
+              end: 10
+            tag_configs:
+              - tag_names:
+                  - tag0
+                  - tag1
+                base: DemoRandomBool
+              - tag_names:
+                  - tag2
+                base: DemoChanceBool
+              - tag_names:
+                  - tag3
+                  - tag4
+                base: DemoIncreasingCounter
+              - tag_names:
+                  - tag5
+                  - tag6
+                base: DemoSPCLong
+              - tag_names:
+                  - pressure
+                base: DemoSPCPressure
+              - tag_names:
+                  - temperature
+                base: DemoSPCTemperature
+              - tag_names:
+                  - machinetype
+                base: DemoStaticString2
+              - tag_names:
+                  - geo
+                base: DemoRandomString2
+property_base_list:
+  base_list:
+    - type: BOOLEAN
+      name: DemoRandomBool
+      change_control:
+        method: RANDOM_DISCRETE
+        configure:
+          value_set:
+            - true
+            - false
+      refresh_interval: 1000
+    - type: BOOLEAN
+      name: DemoChanceBool
+      change_control:
+        method: RANDOM_BOOLEAN
+        configure:
+          chance: 0.1
+      refresh_interval: 1000
+    - type: LONG
+      name: DemoIncreasingCounter
+      change_control:
+        method: RAMP_VALUE
+        configure:
+          min: 1
+          max: 2000000
+          step: 1
+      refresh_interval: 1000
+    - type: LONG
+      name: DemoSPCLong
+      change_control:
+        method: RANDOM_BYRANGE
+        configure:
+          value_bin:
+            - 1
+            - 300
+            - 400
+            - 450
+            - 550
+            - 9999
+          chance_bin:
+            - 0.03
+            - 0.12
+            - 0.7
+            - 0.12
+            - 0.03
+      refresh_interval: 1000
+    - type: NUMBER
+      name: DemoSPCNumber
+      change_control:
+        method: RANDOM_BYRANGE
+        configure:
+          value_bin:
+            - 1.0
+            - 400.0
+            - 500.0
+            - 550.0
+            - 650.0
+            - 9999.0
+          chance_bin:
+            - 0.03
+            - 0.12
+            - 0.7
+            - 0.12
+            - 0.03
+      refresh_interval: 1000
+    - type: NUMBER
+      name: DemoSPCTemperature
+      change_control:
+        method: RANDOM_BYRANGE
+        configure:
+          value_bin:
+            - 1.0
+            - 400.0
+            - 500.0
+            - 550.0
+            - 650.0
+            - 9999.0
+          chance_bin:
+            - 0.03
+            - 0.12
+            - 0.7
+            - 0.12
+            - 0.03
+      refresh_interval: 1000
+    - type: NUMBER
+      name: DemoSPCPressure
+      change_control:
+        method: RANDOM_BYRANGE
+        configure:
+          value_bin:
+            - 1.0
+            - 40.0
+            - 50.0
+            - 55.0
+            - 65.0
+            - 9999.0
+          chance_bin:
+            - 0.03
+            - 0.12
+            - 0.7
+            - 0.12
+            - 0.03
+      refresh_interval: 1000
+    - type: NUMBER
+      name: DemoRandomNumber
+      change_control:
+        method: RANDOM_CONTINUES
+        configure:
+          lowerbound: 10.0
+          upperbound: 20.0
+      refresh_interval: 1000
+    - type: STRING
+      name: DemoStaticString
+      change_control:
+        method: STATIC
+        configure: Welding Machine
+      refresh_interval: 10000
+    - type: STRING
+      name: DemoStaticString2
+      change_control:
+        method: STATIC
+        configure: Demo Machine
+      refresh_interval: 10000
+    - type: STRING
+      name: DemoRandomString
+      change_control:
+        method: RANDOM_DISCRETE
+        configure:
+          value_set:
+            - Sport
+            - Music
+            - Dance
+      refresh_interval: 1000
+    - type: STRING
+      name: DemoRandomString2
+      change_control:
+        method: RANDOM_DISCRETE
+        configure:
+          value_set:
+            - Asia
+            - NA
+            - EU
+      refresh_interval: 1000
+
+resources:
+  requests:
+    cpu: 2000m
+    memory: 2Gi
+  limits:
+    cpu: 3000m
+    memory: 3Gi

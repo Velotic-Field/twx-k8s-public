@@ -1,0 +1,144 @@
+include "application"
+
+cx-server {
+{% if env_defined("CXSERVER_THING_NAME") %}
+    thing.name = "{{ env_var("CXSERVER_THING_NAME", "unknown") }}"
+{%- endif %}
+{% if env_defined("CXSERVER_THING_TEMPLATE_NAME") %}
+    thing.template-name = "{{ env_var("CXSERVER_THING_TEMPLATE_NAME", "unknown") }}"
+{%- endif %}
+    protocol {
+        port = {{ env_var("CXSERVER_HTTP_PORT", "8080") }}
+        ssl {
+            enabled = {{ env_var("CXSERVER_SSL_ENABLED", "true") }}
+
+{% if env_defined("CXSERVER_SSL_TLS_PROTOCOLS") %}
+            protocols = [ {{ env_var("CXSERVER_SSL_TLS_PROTOCOLS") }} ]
+{% endif %}
+            key-store {
+                file = {{ env_var("CXSERVER_SSL_KEYSTORE_LOCATION", "/certs/connectionserver.p12") }}
+                type = {{ env_var("CXSERVER_SSL_KEYSTORE_TYPE", "pkcs12") }}
+{% if env_defined("CXSERVER_SSL_KEYSTORE_PASSWORD") %}
+                password = "{{ env_var("CXSERVER_SSL_KEYSTORE_PASSWORD", "unknown") }}"
+{% endif %}
+            }
+        }
+    }
+    health-check {
+        port = {{ env_var("CXSERVER_HEALTH_CHECK_PORT" ,"9009") }}
+    }
+    platform {
+        protocol = {{ env_var("TWX_PLATFORM_PROTOCOL", "V1") }}
+    }
+    emessage {
+        platform-binding {
+                max-messages-per-thing = {{ env_var("EMSG_MAX_MESSAGE_PER_THING", "10") }}
+                message-fulfillment-timeout = {{ env_var("EMSG_MESSAGE_FULFILLMENT_TIMEOUT", "10000") }}
+        }
+        file-transfer {
+{%- set file_port = "443" if env_var("EMSG_INGRESS_TLS_ENABLED", "false")|lower == "true" else "80" %}
+{%- set http_proto = "https" if env_var("EMSG_INGRESS_TLS_ENABLED", "false")|lower == "true" else "http" %}
+            download.url = "{{ http_proto }}://{{ env_var("EMSG_INGRESS_HOST", "unknown") }}:{{ file_port }}/download"
+            upload.url = "{{ http_proto }}://{{ env_var("EMSG_INGRESS_HOST", "unknown") }}:{{ file_port }}/upload"
+
+{% if env_defined("EMSG_UPLOAD_REPOSITORY") %}
+            upload.targetRepository =  "{{ env_var("EMSG_UPLOAD_REPOSITORY", "SystemRepository") }}"
+{%- endif %}
+{% if env_defined("EMSG_UPLOAD_COMPRESSION_HIGH_THRESHOLD") %}
+            upload.compressionHighThreshold =  "{{ env_var("EMSG_UPLOAD_COMPRESSION_HIGH_THRESHOLD", "") }}"
+{%- endif %}
+{% if env_defined("EMSG_UPLOAD_REQUIRE_OVERALL_MD5_ENABLED") %}
+            upload.requireOverallMD5 =  "{{ env_var("EMSG_UPLOAD_REQUIRE_OVERALL_MD5_ENABLED", "") }}"
+{%- endif %}
+        }
+{% if env_defined("EMSG_AES_KEY") %}
+        encryption.aes.key =  "{{ env_var("EMSG_AES_KEY", "unknown") }}"
+{%- endif %}
+{% if env_defined("EMSG_MINIMUM_PING_RATE") %}
+        minimum-ping-rate =  "{{ env_var("EMSG_MINIMUM_PING_RATE", "") }}"
+{%- endif %}
+{% if env_defined("EMSG_REGISTRATION_FAILURE_STATUS_ENABLED") %}
+        registration-failure-status-enabled =  "{{ env_var("EMSG_REGISTRATION_FAILURE_STATUS_ENABLED", "unknown") }}"
+{%- endif %}
+{% if env_defined("EMSG_BINDLESS_EGRESS_ENABLED") %}
+        bindless-egress-enabled =  "{{ env_var("EMSG_BINDLESS_EGRESS_ENABLED", "") }}"
+{%- endif %}
+    }
+
+    vertx {
+{% if env_defined("EMSG_WORKER_POOL_THREAD_SIZE") %}
+        worker-pool-size = {{ env_var("EMSG_WORKER_POOL_THREAD_SIZE", "unknown") }}
+{%- endif %}
+{% if env_defined("EMSG_VERTX_METRICS_ENABLED") %}
+        metrics.enabled = {{ env_var("EMSG_VERTX_METRICS_ENABLED", "unknown") }}
+{%- endif %}
+{% if env_var("EMSG_VERTX_INTERNAL_BLOCKING_POOL_SIZE", "") != "" %}
+        internal-blocking-pool-size = {{ env_var("EMSG_VERTX_INTERNAL_BLOCKING_POOL_SIZE", "20") }}
+{% endif %}
+    }
+
+    transport.websockets {
+       app-key = "{{ env_var("EMESSAGE_APP_KEY", "unknown") }}"
+    }
+
+{% if env_var("ENABLE_CLUSTERED_MODE", "false")|lower == "true" %}
+    platform.transport = websockets_active_active
+    discovery {
+        connectionString = "{{ env_var("SERVICE_DISCOVERY_ENDPOINT", "localhost:2181") }}"
+        basePath = "{{ env_var("SERVICE_DISCOVERY_BASE_PATH", "") }}/services"
+        sasl-enabled = {{ env_var("CXSERVER_SASL_ENABLED", "false") }}
+        sasl-krb5-conf-file = "{{ env_var("CXSERVER_SASL_KRB5_CONF_FILE", "/tmp/krb5.conf") }}"
+        sasl-jaas-file = "{{ env_var("CXSERVER_SASL_JAAS_FILE", "/tmp/jaas.conf") }}"
+    }
+    transport.websockets.service-discovery {
+        enabled = true
+        service-name = "{{ env_var("TWX_PLATFORM_SERVICE_NAME", "unknown") }}"
+        tls-enabled = {{ env_var("TWX_PLATFORM_TLS_ENABLED", "true") }}
+        poll-interval = "{{ env_var("SERVICE_DISCOVERY_POLL_INTERVAL", "1 minute") }}"
+        reconnect-timeout = "{{ env_var("SERVICE_DISCOVERY_RECONNECT_TIMEOUT", "5 minutes") }}"
+    }
+{% elif env_defined("TWX_PLATFORM_LIST") %}
+  {#- expected format for TWX_PLATFORM_LIST is "host1:port1,host2:port2,...,hostN:portN" #}
+  {#- using default value of "unknown" for env variable default because we already check its existence #}
+  {%- set platform_list = stringToList(env_var("TWX_PLATFORM_LIST", "unknown"), ",") %}
+  {%- set ws_proto = "wss" if env_var("TWX_PLATFORM_TLS_ENABLED", "true")|lower == "true" else "ws" %}
+    transport.websockets.platforms = "{% for host_and_port in platform_list %}{{ ws_proto ~ "://" ~ host_and_port ~ "/Thingworx/WS" }}{% if loop.index != loop.length %},{% endif %}{% endfor %}"
+{% else %}
+  {%- set ws_proto = "wss" if env_var("TWX_PLATFORM_TLS_ENABLED", "true")|lower == "true" else "ws" %}
+    transport.websockets.platforms = "{{ ws_proto }}://{{ env_var("TWX_PLATFORM_HOST", "localhost") }}:{{ env_var("TWX_PLATFORM_PORT", "8443") }}/Thingworx/WS"
+{% endif %}
+
+    transport.websockets.connections.verifyHostName = {{ env_var("CXSERVER_VERIFY_HOST", "true") }}
+
+{% if env_defined("EMSG_WEBSOCKET_PIPE_COUNT") %}
+    transport.websockets.connections.pipe-count = {{ env_var("EMSG_WEBSOCKET_PIPE_COUNT", "") }}
+{% endif %}
+
+    {% if env_var("EMSG_WEBSOCKETS_IOTHREAD_COUNT", "") != "" %}
+    transport.websockets.iothread.count = {{ env_var("EMSG_WEBSOCKETS_IOTHREAD_COUNT", "8") }}
+    {% endif %}
+
+    metrics {
+        reporters {
+            graphite {
+                enabled = {{ env_var("CXSERVER_GRAPHITE_REPORTER_ENABLED", "false") }}
+                period_in_seconds = {{ env_var("CXSERVER_GRAPHITE_REPORTER_FREQUENCY", "5") }}
+                endpoints = [
+                    {
+                        host = "{{ env_var("CXSERVER_GRAPHITE_HOST", "localhost") }}"
+                        port = {{ env_var("CXSERVER_GRAPHITE_PORT", "2003") }}
+                    }
+                ]
+            }
+        }
+    }
+
+    remote-access {
+        session-startup-timeout = {{ env_var("GAS_SESSION_STARTUP_TIMEOUT", "120") }}
+    }
+
+{% if env_var("DISABLE_TOKEN_AUTH", "false")|lower == "true" %}
+    # Agent token authentication is disabled
+    authenticator-service.enabled = false
+{% endif %}
+}

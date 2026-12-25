@@ -1,0 +1,38 @@
+jobs:
+  - name: ${DEPLOYMENT_NAME}-sso-post-config-job
+    randomName: true
+    containers:
+      - name: provision-entities
+        image: ${THINGWORX_IMAGE_REGISTRY}/${THINGWORX_SSO_IMAGE_REPOSITORY}:${THINGWORX_SSO_IMAGE_TAG}
+        imagePullPolicy: Always
+        command: ['/opt/post-sso-config.sh']
+        env:
+          # Whether TWX is clustered
+          - name: ENABLE_CLUSTERED_MODE
+            valueFrom:
+              configMapKeyRef:
+                name: "${DEPLOYMENT_NAME}-twx-thingworx"
+                key: ENABLE_CLUSTERED_MODE
+
+          - name: THINGWORX_SSO_IDENTITY_PROVIDER_SETTINGS_GROUPS
+            value: "${THINGWORX_SSO_IDENTITY_PROVIDER_SETTINGS_GROUPS}"
+          - name: THINGWORX_SSO_IDENTITY_PROVIDER_GROUP_MAPPING
+            value: "${THINGWORX_SSO_IDENTITY_PROVIDER_GROUP_MAPPING}"
+          - name: THINGWORX_SSO_ENABLED
+            value: "${THINGWORX_SSO_ENABLED}"
+          - name: PROVISIONING_APP_KEY
+            value: "${THINGWORX_SECRET_PROVISIONING_APP_KEY}"
+          - name: THINGWORX_SSO_OVERRIDE_IDENTITY_PROVIDER_SETTINGS
+            value: "${THINGWORX_SSO_OVERRIDE_IDENTITY_PROVIDER_SETTINGS}"
+          
+
+        envFrom:
+          # provisioning app key
+          - secretRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-appkeys"
+          # TWX host, port, TLS enabled
+          - configMapRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-connection"
+          
+
+    restartPolicy: Never

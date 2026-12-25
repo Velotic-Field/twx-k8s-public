@@ -1,0 +1,43 @@
+jobs:
+  - name: ${DEPLOYMENT_NAME}-scm-setup-services
+    randomName: false
+    imagePullSecrets:
+      - name: ${DOCKER_REGISTRY_PULL_SECRET}
+    containers:
+      - name: scm-setup-services
+        image: ${IMAGE_REGISTRY}/${SCM_UTL_SCM_SETUP_SERVICES_REPOSITORY}:${SCM_UTL_SCM_SETUP_SERVICE_IMAGE_TAG}
+        imagePullPolicy: IfNotPresent
+        command: ['/scm-setup-services.sh']
+        env:
+          - name: ENABLE_DEBUG_OUTPUT
+            value: "${SCM_ENABLE_DEBUG_OUTPUT}"
+          - name: EMESSAGE_ENABLED
+            value: "true"
+          - name: EMESSAGE_ORGANIZATION_NAME
+            value: "${EMESSAGE_ORGANIZATION_NAME}"
+          - name: SCM_UTL_WSCOMMUNICATION_REQUEST_TIMEOUT
+            value: "${SCM_UTL_WSCOMMUNICATION_REQUEST_TIMEOUT}"
+        envFrom:
+          # provisioning app key
+          - secretRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-appkeys"
+          - configMapRef:
+              name: "${DEPLOYMENT_NAME}-twx-thingworx-connection"
+        resources:
+          requests:
+            memory: "${SCM_SETUP_SERVICES_MEMORY_REQUEST}"
+            cpu: "${SCM_SETUP_SERVICES_CPU_REQUEST}"
+          limits:
+            memory: "${SCM_SETUP_SERVICES_MEMORY_LIMIT}"
+            cpu: "${SCM_SETUP_SERVICES_CPU_LIMIT}"
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 199
+          runAsGroup: 199
+    restartPolicy: Never
+    securityContext:
+      fsGroup: 199
+      runAsNonRoot: true
+      runAsUser: 199
+      runAsGroup: 199

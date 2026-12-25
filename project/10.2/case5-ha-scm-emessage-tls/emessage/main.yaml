@@ -1,0 +1,124 @@
+# Note: The code within this file was created in total or in part with the use of AI tools.
+
+# Values of the chart emessage-cxserver
+
+environment:
+  JAVA_OPTS: -XX:MaxRAMPercentage=75.0 -XX:InitialRAMPercentage=75.0
+
+cluster:
+  enabled: true
+  serviceDiscovery:
+    serviceName: thingworx-https
+    port: 8443
+    zookeeperConnection: "${DEPLOYMENT_NAME}-zookeeper-0.${DEPLOYMENT_NAME}-zookeeper-headless:3181,${DEPLOYMENT_NAME}-zookeeper-1.${DEPLOYMENT_NAME}-zookeeper-headless:3181,${DEPLOYMENT_NAME}-zookeeper-2.${DEPLOYMENT_NAME}-zookeeper-headless:3181"
+
+# require standalone and for init containers in HA
+platform:
+  host: ${DEPLOYMENT_NAME}-twx-thingworx
+  port: 8443
+
+replicaCount: ${EMESSAGE_REPLICA_COUNT}
+
+# BUG: container does not work when set to true depending on your version of emessage (after 2.1.x should work)
+securityContext:
+  readOnlyRootFilesystem: false
+
+image:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${EMESSAGE_CXSERVER_IMAGE}
+  tag: "${EMESSAGE_CXSERVER_IMAGE_TAG}"
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+waitForPlatform:
+  image:
+    registry: ${IMAGE_REGISTRY}
+    repository: ${SCRIPTS_IMAGE_REPOSITORY}
+    tag: "${SCRIPTS_IMAGE_TAG}"
+    pullPolicy: ${IMAGE_PULL_POLICY}
+
+envFrom:
+  - secretRef:
+      name: "${DEPLOYMENT_NAME}-emsg-appkeys"
+
+fileTransferHost: ${DEPLOYMENT_NAME}-emessage-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+fileTransferTLSenabled: true
+
+uploadRepository:
+uploadCompressionHighThreshold:
+aeskey: ${EMESSAGE_AES_KEY}
+disableTokenAuth: ${EMESSAGE_DISABLE_TOKEN_AUTH}
+thingTemplateName:
+
+gas:
+  requestTimeout: 30000
+
+graphiteMetrics:
+  enabled: true
+  frequency: 30
+  serviceName: ${DEPLOYMENT_NAME}-emsg-metrics-graphite-exporter
+
+gateway:
+  enabled: false
+ingress:
+  enabled: true
+  annotations:
+    kubernetes.io/ingress.class: "${TWX_URL_INGRESS_ID}"
+    nginx.ingress.kubernetes.io/proxy-body-size: ${EMESSAGE_PROXY_BODY_SIZE}
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "${EMESSAGE_PROXY_READ_TIMEOUT}"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "${EMESSAGE_PROXY_SEND_TIMEOUT}"
+    cert-manager.io/cluster-issuer: ${CLUSTER_ISSUER_NAME}
+# ingress-nginx checks the certificate of the connector against its CA.
+    nginx.ingress.kubernetes.io/proxy-ssl-secret: ${DEPLOYMENT_NAMESPACE}/${DEPLOYMENT_NAME}-emsg-tls-cm-0
+    nginx.ingress.kubernetes.io/proxy-ssl-verify: "on"
+    nginx.ingress.kubernetes.io/proxy-ssl-server-name: "on"
+    nginx.ingress.kubernetes.io/proxy-ssl-name: ${DEPLOYMENT_NAME}-emsg-emessage-cxserver
+  hosts:
+    - ${DEPLOYMENT_NAME}-emessage-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+  tls:
+    - secretName: ${DEPLOYMENT_NAME}-emessage-ingress-tls
+      hosts:
+        - ${DEPLOYMENT_NAME}-emessage-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+
+connector:
+  resources:
+    limits:
+      cpu: ${EMESSAGE_LIMIT_CPU}
+      memory: ${EMESSAGE_LIMIT_MEMORY}
+      ephemeral-storage: ${EMESSAGE_LIMIT_EMPHEMERAL_STORAGE}
+    requests:
+      cpu: ${EMESSAGE_REQUEST_CPU}
+      memory: ${EMESSAGE_REQUEST_MEMORY}
+      ephemeral-storage: ${EMESSAGE_REQUEST_EMPHEMERAL_STORAGE}
+
+tls:
+  enabled: true
+  # Checks the CA of ThingWorx, but not the host name: ZooKeeper gives the connector the IP addresses of the
+  # ThingWorx pods, and the certificate holds only names. With true, the connector cannot connect.
+  verifyHost: false
+  emessage:
+    keystore:
+      passwordRef: ${DEPLOYMENT_NAME}-emsg-tls-cm-ikeystore-password
+      secretRef: ${DEPLOYMENT_NAME}-emsg-tls-cm-ikeystore
+    truststore:
+      passwordRef: ${DEPLOYMENT_NAME}-emsg-tls-cm-truststore-password
+      secretRef: ${DEPLOYMENT_NAME}-emsg-tls-cm-truststore
+  thingworx:
+    keystore:
+      passwordRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ikeystore-password
+      secretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ikeystore
+      subPathExpr: ${DEPLOYMENT_NAME}-twx-thingworx-0
+    truststore:
+      passwordRef: ${DEPLOYMENT_NAME}-twx-tls-cm-truststore-password
+      secretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-truststore
+  zookeeper:
+    keystore:
+      passwordRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-keystore-password
+      secretRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-keystore
+      subPathExpr: keystore
+    truststore:
+      passwordRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-truststore-password
+      secretRef: ${DEPLOYMENT_NAME}-zookeeper-tls-cm-truststore
+
+terminationGracePeriodSeconds: ${EMESSAGE_TERMINATION_GRACE_PERIOD_SECONDS}
+
+isEmcDataOrderingEnabled: ${EMC_DATA_ORDERING}

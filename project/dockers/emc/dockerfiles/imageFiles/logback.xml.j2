@@ -1,0 +1,57 @@
+<configuration scan="true" debug="false">
+  <!-- Defines the directory where logs will be written. -->
+  <property name="LOGS_DIR" value="{{ env_var("LOGS_DIR", "/app/opt/emessage/logs") }}" />
+
+  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+      <level>INFO</level>  <!-- limit console to INFO level and above -->
+    </filter>
+    <encoder class="net.logstash.logback.encoder.LogstashEncoder" />
+  </appender>
+
+  <appender name="ROLLING" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <file>${LOGS_DIR}/emessage.log</file>
+    <encoder>
+      <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+    </encoder>
+    <!-- <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
+      <fileNamePattern>${LOGS_DIR}/emessage.%i.log.gz</fileNamePattern>
+      <minIndex>1</minIndex>
+      <maxIndex>{{ env_var("MAX_LOGFILE_COUNT", "25") }}</maxIndex>
+    </rollingPolicy>
+    <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">
+      <maxFileSize>100MB</maxFileSize>
+    </triggeringPolicy> -->
+
+    <!-- Rolling policy to archive logs when they reach 100MB, using date-time in the file name -->
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+        <!-- Archive file name pattern with date and time -->
+        <fileNamePattern>${LOGS_DIR}/archive/emessage.%d{yyyy-MM-dd-HH}.%i.log.gz</fileNamePattern>
+        
+        <!-- Maximum file size before rolling over -->
+        <maxFileSize>100MB</maxFileSize>
+        
+        <!-- Keep 30 days of log files -->
+        <maxHistory>30</maxHistory>
+        
+        <!-- Optionally, set a total size cap for all archived files -->
+        <totalSizeCap>3GB</totalSizeCap>
+    </rollingPolicy>
+
+  </appender>
+
+  <root level="{{ env_var("LOG_LEVEL", "INFO") }}">
+    <appender-ref ref="ROLLING" />
+    <appender-ref ref="STDOUT" />
+  </root>
+
+  <!-- INFO level very chatty during file uploads -->
+  <logger name="com.thingworx.sdk.impl.transport.netty" level="WARN"/>
+
+  <!-- INFO level default logs were flagged as a security concern EMX-3587-->
+  <logger name="org.apache.zookeeper.ZooKeeper" level="WARN"/>
+
+  <!-- Changed default level to WARN to skip logging every response from TWX Platform -->
+  <logger name="com.thingworx.sdk.impl.correlation.DefaultCorrelationChannelImpl" level="INFO"/>
+
+</configuration>

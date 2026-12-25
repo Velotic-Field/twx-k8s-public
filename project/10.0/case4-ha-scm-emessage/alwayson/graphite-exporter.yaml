@@ -1,0 +1,26 @@
+# Override graphite exporter image details
+image:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${GRAPHITE_EXPORTER_IMAGE}
+  tag: "${GRAPHITE_EXPORTER_IMAGE_TAG}"
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+# cxserver metric configuration
+metricsLabel: always_on_cxserver
+
+mappings:
+- match: twx\.(.*)\.cxserver\.(.*)
+  match_type: regex
+  name: 'cxserver_$${2}'
+  labels:
+    hostname: $${1}
+- match: twx\.(.*)\.alwayson\.(.*)
+  match_type: regex
+  name: 'cxserver_alwayson_$${2}'
+  labels:
+    hostname: $${1}
+- match: twx\.(.*)\.vertx\.(.*)
+  match_type: regex
+  name: 'cxserver_vertx_$${2}'
+  labels:
+    hostname: $${1}

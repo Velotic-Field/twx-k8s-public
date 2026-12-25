@@ -1,0 +1,215 @@
+image:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${AI_ASSISTANT_IMAGE}
+  tag: "${AI_ASSISTANT_IMAGE_TAG}"
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+dbinit:
+  enabled: ${AI_ASSISTANT_DB_INIT_ENABLED}
+  registry: ${IMAGE_REGISTRY}
+  repository: ${AI_ASSISTANT_DB_INIT_IMAGE}
+  tag: ${AI_ASSISTANT_DB_INIT_IMAGE_TAG}
+  pullPolicy: ${IMAGE_PULL_POLICY}
+  envVars:
+    - name: TWX_AI_DATABASE_SSL_MODE
+      value: allow
+    - name: TWX_AI_DATABASE_SSL_ROOT_CERT_PATH
+      value:
+
+securityinit:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${AI_ASSISTANT_SECURITY_UTILS_IMAGE}
+  tag: ${AI_ASSISTANT_SECURITY_UTILS_IMAGE_TAG}
+  pullPolicy: ${IMAGE_PULL_POLICY}
+  envFrom:
+  - secretRef:
+      name: "${DEPLOYMENT_NAME}-twxai-providers-secrets"
+
+scripts:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${SCRIPTS_IMAGE_REPOSITORY}
+  tag: "${SCRIPTS_IMAGE_TAG}"
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+llm:
+  api_base: ${LLM_API_BASE}
+  model: ${LLM_MODEL}
+  provider: ${LLM_PROVIDER}
+  api_version: ${LLM_API_VERSION}
+  extra_params: ${LLM_EXTRA_PARAMS}
+
+sandbox:
+  cpu_limit_secs: ${TWX_AI_SANDBOX_CPU_LIMIT_SECS}
+  mem_limit_mb: ${TWX_AI_SANDBOX_MEM_LIMIT_MB}
+  timeout_secs: ${TWX_AI_SANDBOX_TIMEOUT_SECS}
+  max_output_bytes_mb: ${TWX_AI_SANDBOX_MAX_OUTPUT_BYTES_MB}
+
+credits:
+  metering_enabled: ${TWX_AI_CREDITS_METERING_ENABLED}
+  initial_credit: ${TWX_AI_INITIAL_CREDIT}
+  minimum_per_prompt: ${TWX_AI_CREDITS_MINIMUM_PER_PROMPT}
+  input_tokens_per_credit_default: ${TWX_AI_INPUT_TOKENS_PER_CREDIT_DEFAULT}
+  output_tokens_per_credit_default: ${TWX_AI_OUTPUT_TOKENS_PER_CREDIT_DEFAULT}
+
+secrets:
+  create: false
+
+secretList:
+  encrypt.oauth2.client-secret: TWX_AI_OAUTH2_CLIENT_SECRET
+
+secretRef: ${DEPLOYMENT_NAME}-ai-assistant
+
+securityContext:
+  readOnlyRootFilesystem: null
+  allowPrivilegeEscalation: null
+  fsGroup: null
+initSecurityContext:
+  allowPrivledgeEscalation: null
+  allowPrivilegeEscalation: false
+
+postgres:
+  secretRef: ${DEPLOYMENT_NAME}-ai-assistant-database
+  host: ${DEPLOYMENT_NAME}-postgres-postgresql
+  port: 5432
+  dbname: ${TWX_AI_DATABASE_NAME}
+  admin_dbname: ${DATABASE_ADMIN_DBNAME}
+
+gateway:
+  enabled: false
+ingress:
+  enabled: false
+  hosts:
+    - "${DEPLOYMENT_NAME}-twxai-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}"
+  tls:
+    - hosts:
+      - "${DEPLOYMENT_NAME}-twxai-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}"
+
+# The file providers.yaml comes from ai_assistant/provisioning.yaml. The addresses below are not used.
+providers:
+  customConfigMapName: ${DEPLOYMENT_NAME}-twxai-providers
+  thingworx:
+    url: https://${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}/Thingworx
+    oauth2:
+      clientId: ${TWX_AI_OAUTH2_CLIENT_ID}
+      clientSecret: encrypt.oauth2.client-secret
+      discovery_url: https://${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}/Thingworx/.well-known/openid-configuration
+      scopes:
+        - openid
+        - profile
+        - THINGWORX
+
+serviceMonitor:
+  enabled: False
+  additionalLabels:
+    release: stable-prometheus-operator
+
+otelCollector:
+  enabled: False
+  enableOpenTelemetryMetrics: false
+  enableOpenTelemetryTracing: false
+  enableOpenTelemetryLogExport: false
+  tlsSecretName: ${DEPLOYMENT_NAME}-twxai-otel-tls-cm-0
+  resources:
+    requests:
+      cpu: ${TWX_AI_OTEL_COL_RESOURCE_REQUEST_CPU}
+      memory: ${TWX_AI_OTEL_COL_RESOURCE_REQUEST_MEMORY}
+    limits:
+      cpu: ${TWX_AI_OTEL_COL_RESOURCE_LIMIT_CPU}
+      memory: ${TWX_AI_OTEL_COL_RESOURCE_LIMIT_MEMORY}
+  image:
+    registry: ${IMAGE_REGISTRY}
+    repository: ${TWX_AI_OTEL_COL_IMAGE_REPOSITORY}
+    tag: ${TWX_AI_OTEL_COL_IMAGE_TAG}
+    pullPolicy: IfNotPresent
+  config:
+    fileName: otel-config.yaml
+    receivers:
+      otlp:
+        grpc:
+          endpoint: ${TWX_AI_OTEL_COL_OTLP_RECEIVER_GRPC_ENDPOINT}
+    processors:
+      batch:
+        sendBatchSize: ${TWX_AI_OTEL_COL_BATCH_PROCESSOR_SEND_BATCH_SIZE}
+        timeout: ${TWX_AI_OTEL_COL_BATCH_PROCESSOR_TIMEOUT}
+      memoryLimiter:
+        checkInterval: ${TWX_AI_OTEL_COL_MEMORY_LIMITER_PROCESSOR_CHECK_INTERVAL}
+        limitPercentage: ${TWX_AI_OTEL_COL_MEMORY_LIMITER_PROCESSOR_LIMIT_PERCENTAGE}
+        spikeLimitPercentage: ${TWX_AI_OTEL_COL_MEMORY_LIMITER_PROCESSOR_SPIKE_LIMIT_PERCENTAGE}
+    exporters:
+      otlphttp:
+        endpoint:
+        retryOnFailure:
+          initialInterval: ${TWX_AI_OTEL_COL_OTLPHTTP_EXPORTER_RETRY_ON_FAILURE_INIT_INTERVAL}
+          maxInterval: ${TWX_AI_OTEL_COL_OTLPHTTP_EXPORTER_RETRY_ON_FAILURE_MAX_INTERVAL}
+          maxElapsedTime: ${TWX_AI_OTEL_COL_OTLPHTTP_EXPORTER_RETRY_ON_FAILURE_MAX_ELAPSED_TIME}
+        sendingQueue:
+          numConsumers: ${TWX_AI_OTEL_COL_OTLPHTTP_EXPORTER_SENDING_QUEUE_NUM_CONSUMERS}
+          queueSize: ${TWX_AI_OTEL_COL_OTLPHTTP_EXPORTER_SENDING_QUEUE_SIZE}
+        timeout: ${TWX_AI_OTEL_COL_OTLPHTTP_EXPORTER_TIMEOUT}
+    service:
+      telemetry:
+        logs:
+          level: info
+
+# Using tshirt size custom for type standalone
+resources:
+  requests:
+    cpu: "${TWX_AI_RESOURCE_REQUEST_CPU}"
+    memory: "${TWX_AI_RESOURCE_REQUEST_MEMORY}"
+  limits:
+    cpu: "${TWX_AI_RESOURCE_LIMIT_CPU}"
+    memory: "${TWX_AI_RESOURCE_LIMIT_MEMORY}"
+
+envVars:
+  - name: APP_NAME
+    value: "${APP_NAME}"
+  - name: APP_DESCRIPTION
+    value: "${APP_DESCRIPTION}"
+  - name: EXTERNAL_BASE_URL
+    value: "https://${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}/Thingworx/Apps/AIAssistant"
+  - name: DISABLED_AGENTS
+    value: '${TWX_AI_DISABLED_AGENTS}'
+  - name: TWX_AI_DATABASE_SSL_MODE
+    value: allow
+  - name: TWX_AI_DATABASE_SSL_ROOT_CERT_PATH
+    value:
+  - name: MAX_HISTORY_MESSAGES
+    value: "${TWX_AI_MAX_HISTORY_MESSAGES}"
+  - name: MAX_REPLANS
+    value: "${TWX_AI_MAX_REPLANS}"
+  - name: MAX_DATA_RETENTION_DAYS
+    value: "${TWX_AI_MAX_DATA_RETENTION_DAYS}"
+  - name: LOGGING_LEVEL
+    value: "${TWX_AI_LOGGING_LEVEL}"
+  - name: MAX_FILE_SIZE_IN_MB
+    value: "${TWX_AI_MAX_FILE_SIZE_IN_MB}"
+  - name: MAX_DAYS_FOR_ARCHIVE
+    value: "${TWX_AI_MAX_DAYS_FOR_ARCHIVE}"
+  - name: MAX_ARCHIVE_FILE_COUNT
+    value: "${TWX_AI_MAX_ARCHIVE_FILE_COUNT}"
+  - name: USER_PROMPT_LENGTH
+    value: "${TWX_AI_USER_PROMPT_LENGTH}"
+  - name: IGNORE_VALIDATION_ERRORS
+    value: "${TWX_AI_IGNORE_VALIDATION_ERRORS}"
+  - name: CONNECTION_POOL_SIZE
+    value: "${TWX_AI_CONNECTION_POOL_SIZE}"
+  - name: CONNECTION_ECHO
+    value: "${TWX_AI_CONNECTION_ECHO}"
+  - name: RATE_LIMIT_RPM_USER
+    value: "${RATE_LIMIT_RPM_USER}"
+  - name: RATE_LIMIT_TPM_USER
+    value: "${RATE_LIMIT_TPM_USER}"
+  - name: WORKER_POOL_SIZE
+    value: "${TWX_AI_WORKER_POOL_SIZE}"
+  - name: REQUEST_POOL_SIZE
+    value: "${TWX_AI_REQUEST_POOL_SIZE}"
+  - name: INPUT_PII_ENABLED
+    value: "${INPUT_PII_ENABLED}"
+  - name: INPUT_COMPETITOR_ENABLED
+    value: "${INPUT_COMPETITOR_ENABLED}"
+  - name: INPUT_JAILBREAK_ENABLED
+    value: "${INPUT_JAILBREAK_ENABLED}"
+  - name: INPUT_PROFANITY_ENABLED
+    value: "${INPUT_PROFANITY_ENABLED}"
+  - name: INPUT_TOPIC_CONTROL_ENABLED
+    value: "${INPUT_TOPIC_CONTROL_ENABLED}"

@@ -1,0 +1,21 @@
+claims:
+  - name: ${DEPLOYMENT_NAME}-thingworx-storage
+    labels: {}
+    annotations: {}
+    accessModes:
+      - ReadWriteMany
+    size: 120Gi
+    #shareName: twxstorage
+    #storageClassName: files
+    #storageClassName: twxstorage
+    storageClassName: ${THINGWORX_STORAGE_CLASS}
+
+  # - name: ${DEPLOYMENT_NAME}-file-repository
+  #   labels: {}
+  #   annotations: {}
+  #   accessModes:
+  #     - ReadWriteMany
+  #   size: 6Ti
+  #   #shareName: twxfilerepostorage
+  #   #storageClassName: twxfilerepo
+  #   storageClassName: ${FILE_REPO_STORAGE_CLASS}

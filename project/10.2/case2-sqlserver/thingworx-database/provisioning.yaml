@@ -1,0 +1,17 @@
+# database type mssql
+configMaps:
+  - name: ${DEPLOYMENT_NAME}-twxdb-config
+    data:
+      DB_TYPE: mssql
+      IS_AZURE_POSTGRES: 'false'
+      DATABASE_HOST: ${DEPLOYMENT_NAME}-mssql-mssql-linux
+      DATABASE_PORT: '1433'
+      TWX_DATABASE_SCHEMA: ${TWX_DATABASE_SCHEMA}
+
+secrets:
+  - name: ${DEPLOYMENT_NAME}-twxdb-config
+    stringData:
+      TWX_DATABASE_USERNAME: ${TWX_DATABASE_USERNAME}
+      TWX_DATABASE_PASSWORD: ${TWX_DATABASE_PASSWORD}
+      DATABASE_ADMIN_USERNAME: sa
+      DATABASE_ADMIN_PASSWORD: ${MSSQL_ADMIN_PASSWORD}

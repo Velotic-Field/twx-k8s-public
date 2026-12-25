@@ -1,0 +1,18 @@
+commonName: ${DEPLOYMENT_NAME}-ignite
+
+image:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${KEYSTORE_CREATOR_IMAGE}
+  tag: "${KEYSTORE_CREATOR_IMAGE_TAG}"
+
+truststore:
+  create: true
+
+instance:
+  create: true
+  count: ${IGNITE_REPLICA_COUNT}
+
+kubectlImage:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${KUBECTL_IMAGE}
+  tag: "${KUBECTL_IMAGE_TAG}"

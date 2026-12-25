@@ -1,0 +1,101 @@
+cluster:
+  enabled: true
+  serviceDiscovery:
+    serviceName: thingworx-http
+    port: 8080
+    zookeeperConnection: "${DEPLOYMENT_NAME}-zookeeper-0.${DEPLOYMENT_NAME}-zookeeper-headless:2181,${DEPLOYMENT_NAME}-zookeeper-1.${DEPLOYMENT_NAME}-zookeeper-headless:2181,${DEPLOYMENT_NAME}-zookeeper-2.${DEPLOYMENT_NAME}-zookeeper-headless:2181"
+
+# require standalone and for init containers in HA
+platform:
+  host: ${DEPLOYMENT_NAME}-twx-thingworx
+  port: 8080
+
+image:
+  registry: ${IMAGE_REGISTRY}
+  repository: ${CXSERVER_IMAGE_REPOSITORY}
+  tag: "${CXSERVER_IMAGE_TAG}"
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+waitForPlatform:
+  image:
+    registry: ${IMAGE_REGISTRY}
+    repository: ${SCRIPTS_IMAGE_REPOSITORY}
+    tag: "${SCRIPTS_IMAGE_TAG}"
+    pullPolicy: ${IMAGE_PULL_POLICY}
+
+envFrom:
+  - secretRef:
+      name: ${DEPLOYMENT_NAME}-cx-appkeys
+
+# Configure AlwaysOn to use the twx secret with the provisioning app key
+init:
+  enabled: ${CXSERVER_INIT_ENABLED}
+  envFrom:
+    - secretRef:
+        name: ${DEPLOYMENT_NAME}-twx-thingworx-appkeys
+    - secretRef:
+        name: ${DEPLOYMENT_NAME}-cx-appkeys
+
+environment:
+  JAVA_OPTS: ${CXSERVER_OPTS_MEMORY}
+
+cxserverStorage:
+  accessMode: ReadWriteMany
+  size: ${CXSERVER_STORAGE_SIZE}
+
+affinity:
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+    - topologyKey: "kubernetes.io/hostname"
+      labelSelector:
+        matchExpressions:
+        - key: "release"
+          operator: In
+          values:
+            - ${DEPLOYMENT_NAME}-cx
+        - key: "app"
+          operator: In
+          values:
+            - always-on-cxserver
+
+ingress:
+  enabled: false
+  exposeHealthEndpoint: true
+  hosts:
+  - ${DEPLOYMENT_NAME}-alwayson-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+  tls:
+  - hosts:
+    - ${DEPLOYMENT_NAME}-alwayson-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}
+
+graphiteMetrics:
+  enabled: true
+  frequency: 30
+  serviceName: ${DEPLOYMENT_NAME}-cx-metrics-graphite-exporter
+
+# Using tshirt size custom
+replicaCount: 2
+connector:
+  resources:
+    requests:
+      cpu: "${CXSERVER_RESOURCE_REQUEST_CPU}"
+      memory: "${CXSERVER_RESOURCE_REQUEST_MEMORY}"
+    limits:
+      cpu: "${CXSERVER_RESOURCE_LIMIT_CPU}"
+      memory: "${CXSERVER_RESOURCE_LIMIT_MEMORY}"
+
+#Reloader to auto-rollout secret changes
+#Change in secret/configmap referred by deployment should rollout
+#annotations:
+#  reloader.stakater.com/auto: "true"
+
+#Change in explicit secret data should rollout
+annotations:
+  secret.reloader.stakater.com/reload: "${DEPLOYMENT_NAME}-cx-appkeys"
+
+terminationGracePeriodSeconds: ${CXSERVER_TERMINATION_GRACE_PERIOD_SECONDS}
+
+securityContext:
+  readOnlyRootFilesystem: null
+  allowPrivilegeEscalation: null
+
+isCxserverDataOrderingEnabled: ${CXSERVER_DATA_ORDERING}

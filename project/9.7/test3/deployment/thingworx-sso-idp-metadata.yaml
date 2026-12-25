@@ -1,0 +1,5 @@
+configMaps:
+  - name: ${DEPLOYMENT_NAME}-thingworx-sso-idp-metadata
+    data:
+      sso-idp-metadata.xml: |-
+        <!-- paste the federation metadata XML of your identity provider here -->

@@ -1,0 +1,51 @@
+secrets:
+  - name: ${DEPLOYMENT_NAME}-twxai-providers-secrets
+    stringData:
+      TWX_AI_APP_KEY: ${TWX_AI_APP_KEY}
+      TWX_AI_OAUTH2_CLIENT_SECRET: ${TWX_AI_OAUTH2_CLIENT_SECRET}
+  - name: ${DEPLOYMENT_NAME}-ai-assistant
+    stringData:
+      LLM_API_KEY: ${LLM_API_KEY}
+
+  - name: ${DEPLOYMENT_NAME}-ai-assistant-database
+    stringData:
+      DATABASE_ADMIN_USERNAME: ${POSTGRES_ADMIN_USERNAME}
+      DATABASE_ADMIN_PASSWORD: ${POSTGRES_ADMIN_PASSWORD}
+      TWX_AI_DATABASE_USERNAME: ${TWX_AI_DATABASE_USERNAME}
+      TWX_AI_DATABASE_PASSWORD: ${TWX_AI_DATABASE_PASSWORD}
+
+# Internal address: calls from AI Assistant to ThingWorx. External address: login in the browser.
+configMaps:
+  - name: ${DEPLOYMENT_NAME}-twxai-providers
+    data:
+      providers.yaml: |
+        providers:
+          thingworx-primary:
+            type: thingworx
+            url: "http://${DEPLOYMENT_NAME}-twx-thingworx:8080/Thingworx"
+            roles: [identity, data]
+            security:
+              type: oauth2
+              config:
+                grant_type: authorization_code
+                response_type: code
+                authorization_url: "https://${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}/Thingworx/oauth2/authorize"
+                redirect_uri: "https://${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}/Thingworx/Apps/AIAssistant/api/auth/oauth2/callback"
+                issuer: "https://${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${CLUSTER_NAME}.${CLUSTER_DOMAIN}/Thingworx/"
+                token_url: "http://${DEPLOYMENT_NAME}-twx-thingworx:8080/Thingworx/oauth2/token"
+                jwks_uri: "http://${DEPLOYMENT_NAME}-twx-thingworx:8080/Thingworx/jwks.json"
+                client_id: "${TWX_AI_OAUTH2_CLIENT_ID}"
+                client_secret: encrypt.oauth2.client-secret
+                pkce: false
+                token_endpoint_auth_method: client_secret_basic
+                scopes: [openid, profile, THINGWORX]
+          thingworx-control-plane:
+            type: thingworx
+            url: "http://${DEPLOYMENT_NAME}-twx-thingworx:8080/Thingworx"
+            roles: [control_plane]
+            security:
+              type: apikey
+              config:
+                in: header
+                name: appKey
+                value: encrypt.twxai.appkey

@@ -1,0 +1,190 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: sample-selfsigned-issuer
+spec:
+  selfSigned: {}
+---
+# This is a secret for garbage collection. When the jobs create tls related secrets, they are not managed by the helm release.
+# Which means they stay after the release is deleted.
+#
+# To fix this,
+# I created this secret and make this owner for the tls secrets. kubernetes deletes all children if a parent kind is deleted.
+#
+apiVersion: v1
+kind: Secret
+metadata:
+  name: sample-owner
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: sample-ca-certificate
+spec:
+  secretName: sample-ca-certificate
+  commonName: sample-ca-certificate
+  isCA: True
+  usages:
+    - any
+    - cert sign
+    - digital signature
+    - key encipherment
+    - server auth
+    - client auth
+  duration: 87660h
+  issuerRef:
+    name: sample-selfsigned-issuer
+    kind: Issuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: sample-ca-issuer
+spec:
+  ca:
+    secretName: sample-ca-certificate
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: sample-0
+spec:
+  secretName: sample-0
+  commonName: sample-app-0
+  dnsNames:
+    - sample-app
+    - sample-app-0
+    - sample-app-1
+    - sample-app-2
+  usages:
+    - any
+    - digital signature
+    - key encipherment
+    - server auth
+    - client auth
+  duration: 87660h
+  issuerRef:
+    name: sample-ca-issuer
+    kind: Issuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: sample-1
+spec:
+  secretName: sample-1
+  commonName: sample-app-1
+  dnsNames:
+    - sample-app
+    - sample-app-0
+    - sample-app-1
+    - sample-app-2
+  usages:
+    - any
+    - digital signature
+    - key encipherment
+    - server auth
+    - client auth
+  duration: 87660h
+  issuerRef:
+    name: sample-ca-issuer
+    kind: Issuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: sample-2
+spec:
+  secretName: sample-2
+  commonName: sample-app-2
+  dnsNames:
+    - sample-app
+    - sample-app-0
+    - sample-app-1
+    - sample-app-2
+  usages:
+    - any
+    - digital signature
+    - key encipherment
+    - server auth
+    - client auth
+  duration: 87660h
+  issuerRef:
+    name: sample-ca-issuer
+    kind: Issuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: sample-3
+spec:
+  secretName: sample-3
+  commonName: sample-app-3
+  dnsNames:
+    - sample-app
+    - sample-app-0
+    - sample-app-1
+    - sample-app-2
+  usages:
+    - any
+    - digital signature
+    - key encipherment
+    - server auth
+    - client auth
+  duration: 87660h
+  issuerRef:
+    name: sample-ca-issuer
+    kind: Issuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: sample-4
+spec:
+  secretName: sample-4
+  commonName: sample-app-4
+  dnsNames:
+    - sample-app
+    - sample-app-0
+    - sample-app-1
+    - sample-app-2
+  usages:
+    - any
+    - digital signature
+    - key encipherment
+    - server auth
+    - client auth
+  duration: 87660h
+  issuerRef:
+    name: sample-ca-issuer
+    kind: Issuer
+    group: cert-manager.io
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: sample-5
+spec:
+  secretName: sample-5
+  commonName: sample-app-5
+  dnsNames:
+    - sample-app
+    - sample-app-0
+    - sample-app-1
+    - sample-app-2
+  usages:
+    - any
+    - digital signature
+    - key encipherment
+    - server auth
+    - client auth
+  duration: 87660h
+  issuerRef:
+    name: sample-ca-issuer
+    kind: Issuer
+    group: cert-manager.io

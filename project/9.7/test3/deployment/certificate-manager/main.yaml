@@ -1,0 +1,16 @@
+
+image:
+  tag: "${KEYSTORE_CREATOR_IMAGE_TAG}"
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${KEYSTORE_CREATOR_IMAGE}
+
+# imagePullSecrets:
+#   - name: acr-secret
+# image:
+#   repository: msa-images/msa-tools-keystore-creator
+#   tag: "e113339"
+
+kubectlImage:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${KUBECTL_IMAGE}
+  tag: "${KUBECTL_IMAGE_TAG}"

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cx-debug
+  labels:
+    app: cx-debug
+spec:
+  containers:
+    - name: cx-debug-container
+      image: dxudemocr.azurecr.io/thingworx/cxserver-twx:cxserver-9.2.2.2
+      command: ["sleep", "infinity"]
+  
+  

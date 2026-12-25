@@ -1,0 +1,559 @@
+image:
+  registry: docker.io
+  repository: xudesheng/thingworx_exporter
+  tag: latest
+  pullPolicy: Always
+
+platform:
+  host: ${DEPLOYMENT_NAME}-${DEPLOYMENT_CONTEXT}-thingworx
+  port: 8443
+
+init:
+  # Whether the entity creation init container is enabled. It can be disabled if the required entities (user, group, appplication key, etc.)
+  # created and the permissions services executed by another mechanism (e.g., using the provisioning chart to create a job that runs the
+  # entity creation script).
+  enabled: false
+
+  ###############################################################################################
+  # The following "init." values are only used if the entity creation init container is enabled.
+  ###############################################################################################
+  keyUserName: ThingworxExporterUser
+  keyName: ThingworxExporterKey
+  groupName: ThingworxExporterGroup
+  organizationName: ThingworxExporterOrg
+  # This app key has to be assigned here, otherwise, it will not have a right value in the charts/values.yaml file. strange.
+  provisioningAppKey: ${THINGWORX_SECRET_PROVISIONING_APP_KEY}
+
+# this is the self-signed root CA in every Thingworx kubernetes cluster deployment.
+# it is used to verify the Thingworx server certificate and it can reduce one layer network traffic from the external entry point to the Thingworx server.
+rootca:
+  enabled: true
+  certificateSecretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ca-certificate
+
+# this section defines the metrics which will be pulled from the database
+db_query_metrics_list:
+  enabled: true
+
+db_query_metrics_list_configuration:
+- connection: "host=${TWX_DB_HOST} port=5432 user=${TWX_DATABASE_USERNAME} password=${TWX_DATABASE_PASSWORD} dbname=${TWX_DATABASE_SCHEMA} sslmode=require"
+  use_azure_cert: true
+  query_result_metrics_list:
+  - query_string: "SELECT\n        relname as table_name, \n        n_live_tup as live_tup,\n        n_dead_tup as dead_tup\n      FROM pg_catalog.pg_stat_all_tables \n      where schemaname='${TWX_DATABASE_SCHEMA}'\n      order by n_dead_tup desc\n      limit 10;"
+    value_metrics_map:
+      live_tup:
+        metrics_type: Gauge
+        name: PostgreSQL_Live_Tuple
+        help: The live tuple count of table in Thingworx Postgresql database
+        labels:
+        - table_name
+      dead_tup:
+        metrics_type: Gauge
+        name: PostgreSQL_Dead_Tuple
+        help: The dead tuple count of table in Thingworx Postgresql database
+        labels:
+        - table_name
+    query_interval: 120
+    timeout: 60
+  query_responsetime_metrics_list:
+  - query_strings:
+    - select value from property_vtq where name='lastConnection' and id='AAS_0_10#Thing'
+    - select value from property_vtq where name='latestRegistrationDate' and id='AAS_0_10#Thing'
+    query_interval: 120
+    timeout: 60
+    metrics:
+      metrics_type: Histogram
+      name: PostgreSQL_Property_VTQ_Read_Response_Time
+      help: The read response time of query against property_vtq table in Thingworx Postgresql database
+      labels: []
+      buckets:
+      - 256.0
+      - 1024.0
+      - 2048.0
+      - 3072.0
+      - 4096.0
+      - 8192.0
+      - 16384.0
+      - 65536.0
+      - 262144.0
+  - query_strings:
+    - update property_vtq set quality='GOOD' where name='lastConnection' and id='AAS_0_10#Thing'
+    - update property_vtq set quality='GOOD' where name='latestRegistrationDate' and id='AAS_0_10#Thing'
+    query_interval: 120
+    timeout: 60
+    metrics:
+      metrics_type: Histogram
+      name: PostgreSQL_Property_VTQ_Update_Response_Time
+      help: The update response time of query against property_vtq table in Thingworx Postgresql database
+      labels: []
+      buckets:
+      - 256.0
+      - 1024.0
+      - 2048.0
+      - 3072.0
+      - 4096.0
+      - 8192.0
+      - 16384.0
+      - 65536.0
+      - 262144.0
+
+
+# this section defines the server which will be pushed via the AlwaysOn protocol
+# since it will be deployed to a Kubernetes cluster, so the host will be the internal name, like: ha-twx-thingworx
+# and therefore the self-signed root ca will be used.
+alwayson_push_server:
+  enabled: false
+  # the following 3 lines are used when you connect through the external entry point
+  protocol: "wss"
+  host: ${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${DOMAIN}
+  port: 443
+
+  # the following 3 lines are used when you connect through the internal entry point
+  # the rootca should be enabled in this case
+  #protocol: "ws"
+  # host: ${DEPLOYMENT_NAME}-cx-always-on-cxserver
+  # host: ha-cx-always-on-cxserver-0
+  #host: ha-twx-thingworx
+  # path: /
+  # port: 8080
+  #port: 8443
+  # cacert: /twadmin/thingworx-ca.crt
+  # cacert: /usr/local/share/ca-certificates/thingworx-ca.crt
+
+  app_key: ${THINGWORX_EXPORTER_APP_KEY}
+  additional_labels:
+    host: ${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}
+    context: ${DEPLOYMENT_CONTEXT}
+    deployment: ${DEPLOYMENT_NAME}
+
+# this section defines the metrics which will be pushed from the Thingworx server via alwaysOn protocol
+alwayson_push_server_configuration:
+  metrics_list:
+    - metrics_type: Counter
+      name: thingworx_filetransfer_started_file_count
+      help: "how many files started to transfer"
+      labels:
+        - user
+        - repo
+        - direction
+        - initiatedByAgent
+    - metrics_type: Counter
+      name: thingworx_filetransfer_completed_file_count
+      help: "how many files completed file transfer"
+      labels:
+        - user
+        - repo
+        - direction
+        - initiatedByAgent
+    - metrics_type: Histogram
+      name: thingworx_filetransfer_file_transfer_duration
+      help: "how long it takes to transfer a file in milliseconds"
+      labels:
+        - user
+        - repo
+        - direction
+        - initiatedByAgent
+      buckets:
+        - 100
+        - 300
+        - 900
+        - 2700
+        - 8100
+        - 24300
+        - 72900
+        - 218700
+    - metrics_type: Histogram
+      name: thingworx_filetransfer_file_transfer_size
+      help: "the size of the completed file in bytes"
+      labels:
+        - user
+        - repo
+        - direction
+        - initiatedByAgent
+      buckets:
+        - 1024
+        - 4096
+        - 16384
+        - 65536
+        - 262144
+        - 1048576
+        - 4194304
+        - 16777216
+        - 67108864
+        - 268435456
+        - 1073741824
+
+# rest push server barely used.
+rest_push_server:
+  enabled: false
+  port: 8080
+  endpoint: metrics_push
+  additional_labels:
+    host: ${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}
+    context: ${DEPLOYMENT_CONTEXT}
+    deployment: ${DEPLOYMENT_NAME}
+
+rest_push_server_configuration:
+  metrics_list:
+    - metrics_type: Gauge
+      name: thingworx_rest_gauge_test_metrics
+      help: test thingworx_rest_gauge_test_metrics
+      labels:
+        - label1
+        - label2
+
+# this section defines the metrics which will be pulled from the urls
+# it includes 3 metrics in this configuration:
+# 1. thingworx external url entry point
+# 2. thingworx websocket external entry point
+# 3. eMessageConnector external entry point. (it should be disabled if you don't have eMessageConnector installed)
+rest_pull_servers:
+  enabled: false
+  configurations:
+    - host: ${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${DOMAIN}
+      port: 443
+      protocol: https
+      app_key: "${THINGWORX_EXPORTER_APP_KEY}"
+      urls:
+        - url: /Thingworx/WS
+          method: GET
+          restful_type:
+            result_type: WebsocketDetect
+            metrics:
+              metrics_type: Gauge
+              name: thingworx_connection_server_health_status
+              help: "thingworx connection server health status"
+          interval_time: 60
+          additional_labels:
+            host: ${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}
+            context: ${DEPLOYMENT_CONTEXT}
+            deployment: ${DEPLOYMENT_NAME}
+        - url: /Thingworx/ready
+          method: GET
+          restful_type:
+            result_type: HTTPStatusMapping
+            true_status_code: 200
+            metrics:
+              metrics_type: Gauge
+              name: thingworx_health_status
+              help: "thingworx health status"
+          interval_time: 60
+          timeout: 10
+          additional_labels:
+            host: ${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}
+            context: ${DEPLOYMENT_CONTEXT}
+            deployment: ${DEPLOYMENT_NAME}
+
+    # this section shows the example how to grab metrics from the internal cluster entry point.
+    # it uses the self-signed root ca to verify the server certificate.
+    - host: ${DEPLOYMENT_NAME}-${DEPLOYMENT_CONTEXT}-thingworx
+      port: 8443
+      protocol: https
+      # the rootca must be enabled to use the following configuration
+      cacert: /twadmin/thingworx-ca.crt
+      app_key: "${THINGWORX_EXPORTER_APP_KEY}"
+      # basic_auth:
+      #   username: MetricsUser
+      #   password: '${THINGWORX_INITIAL_METRICS_USER_PASSWORD}'
+      # if you want to use basic auth, please make sure to provide 'params' in the url to disable the session.
+      urls:
+        - url: /Thingworx/Subsystems/FileTransferSubsystem/Services/GetQueuedTransferJobCount
+          method: POST
+          restful_type:
+            result_type: ThingworxSimple
+            metrics:
+              metrics_type: Gauge
+              name: thingworx_filetransfer_queued_file_job_count
+              help: "how many jobs are queued for file transfer"
+          interval_time: 60
+          timeout: 10
+          additional_labels:
+            host: ${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}
+            context: ${DEPLOYMENT_CONTEXT}
+            deployment: ${DEPLOYMENT_NAME}
+
+        - url: /Thingworx/Resources/SubsystemMonitoring/Services/GetSubsystemStatus
+          method: POST
+          restful_type:
+            result_type: ThingworxJson
+            # grab the array value of the subsystems status based on key 'rows' from an infotable
+            array_key: rows
+            metrics_map:
+              AlertProcessingSubsystem:
+                # this is the key name to get value, float or bool
+                isRunning:
+                  metrics_type: Gauge
+                  name: thingworx_AlertProcessingSubsystem_isRunning
+                  help: thingworx AlertProcessingSubsystem is running
+                  labels: []
+                # you can get multiple value for different metrics
+                enabled:
+                  metrics_type: Gauge
+                  name: thingworx_AlertProcessingSubsystem_enabled
+                  help: thingworx AlertProcessingSubsystem is enabled
+                  labels: []
+              AuditSubsystem:
+                isRunning:
+                  metrics_type: Gauge
+                  name: thingworx_AuditSubsystem_enabled
+                  help: thingworx AuditSubsystem is enabled
+                  labels: []
+          interval_time: 60
+          timeout: 10
+
+    - host: ${DEPLOYMENT_NAME}-emessage-${DEPLOYMENT_NAMESPACE}.${DOMAIN}
+      port: 443
+      protocol: https
+      urls:
+        - url: /lwPing
+          method: GET
+          restful_type:
+            result_type: HTTPStatusMapping
+            true_status_code: 200
+            metrics:
+              metrics_type: Gauge
+              name: thingworx_emessege_connector_health_status
+              help: "thingworx emessege connector health status"
+          interval_time: 60
+          timeout: 10
+          additional_labels:
+            host: ${DEPLOYMENT_NAME}-emessage-${DEPLOYMENT_NAMESPACE}
+            context: ${DEPLOYMENT_CONTEXT}
+            deployment: ${DEPLOYMENT_NAME}
+
+# this section defines the metrics which will be pulled from the urls of each instance
+rest_pull_servers_instance:
+  enabled: false
+  replicaCount: ${THINGWORX_REPLICA_COUNT}
+  # the host name will be repeated based on the replicaCount
+
+  # if your host name like: abc-0.mydomain.com
+  # then the hostname_base should be: "abc-", don't forget the "-" at the end and don't forget to quota the value
+  # the hostname domain should be: "mydomain.com"
+  # if your internal hostname is like: ha-twx-thingworx-0
+  # then the hostname_base should be: "ha-twx-thingworx-", don't forget the "-" at the end and don't forget to quota the value
+  # the hostname domain should be empty or comment out the line.
+  hostname_base: "${DEPLOYMENT_NAME}-${DEPLOYMENT_CONTEXT}-thingworx-"
+  #hostname_domain: ${DOMAIN}
+  hostname_domain:
+
+  server_config:
+    port: 8443
+    protocol: https
+    # the rootca must be enabled to use the following configuration
+    cacert: /twadmin/thingworx-ca.crt
+    app_key: "${THINGWORX_EXPORTER_APP_KEY}"
+    # basic_auth:
+    #   username: MetricsUser
+    #   password: "${THINGWORX_INITIAL_METRICS_USER_PASSWORD}"
+  configurations:
+    urls:
+      # you have to manually add ThingworxExporter org to visualization permission of each subsystem
+      # you have to manually add ThingworxExporter Group to service execution permission of each subsystem
+      - url: /Thingworx/Subsystems/ValueStreamProcessingSubsystem/Services/GetPerformanceMetrics
+        method: POST
+        restful_type:
+          result_type: ThingworxMetrics
+          split_provider: true
+          metrics_map:
+            # this is the name of the metrics value from the GetPerformanceMetrics service
+            totalWritesPerformed:
+              # it has to be Gauge type even for counter.
+              metrics_type: Gauge
+              name: thingworx_ValueStreamProcessing_totalWritesPerformed_total
+              help: thingworx value stream writes performed
+              labels: []
+            queueSize:
+              metrics_type: Gauge
+              name: thingworx_ValueStreamProcessing_queueSize
+              help: thingworx value stream queue size
+              labels: []
+            totalWritesQueued:
+              metrics_type: Gauge
+              name: thingworx_ValueStreamProcessing_totalWritesQueued_total
+              help: thingworx value stream writes queued
+              labels: []
+            totalWritesNotQueued:
+              metrics_type: Gauge
+              name: thingworx_ValueStreamProcessing_totalWritesNotQueued_total
+              help: thingworx value stream writes queued
+              labels: []
+            totalBatchesWritten:
+              metrics_type: Gauge
+              name: thingworx_ValueStreamProcessing_totalBatchesWriten_total
+              help: thingworx value stream batch writes executed
+              labels: []
+            totalBatchesFailed:
+              metrics_type: Gauge
+              name: thingworx_ValueStreamProcessing_totalBatchesFailed_total
+              help: thingworx value stream batch writes failed
+              labels: []
+            numberOfProcessingThreads:
+              metrics_type: Gauge
+              name: thingworx_ValueStreamProcessing_numberOfProcessingThreads
+              help: thingworx value stream processing threads
+              labels: []
+        interval_time: 60
+        timeout: 10
+        additional_labels:
+          #don't put platformid here, it will be replaced automatically
+          #platformid: p0
+          # additional labels can be put here.
+          #dummy: test
+      - url: /Thingworx/Subsystems/StreamProcessingSubsystem/Services/GetPerformanceMetrics
+        method: POST
+        restful_type:
+          result_type: ThingworxMetrics
+          split_provider: true
+          metrics_map:
+            totalWritesPerformed:
+              metrics_type: Gauge
+              name: thingworx_StreamProcessing_totalWritesPerformed_total
+              help: thingworx stream writes performed
+              labels: []
+            queueSize:
+              metrics_type: Gauge
+              name: thingworx_StreamProcessing_queueSize
+              help: thingworx stream queue size
+              labels: []
+            totalWritesQueued:
+              metrics_type: Gauge
+              name: thingworx_StreamProcessing_totalWritesQueued_total
+              help: thingworx stream writes queued
+              labels: []
+            totalWritesNotQueued:
+              metrics_type: Gauge
+              name: thingworx_StreamProcessing_totalWritesNotQueued_total
+              help: thingworx stream writes not queued
+              labels: []
+            totalBatchesWritten:
+              metrics_type: Gauge
+              name: thingworx_StreamProcessing_totalBatchesWriten_total
+              help: thingworx stream batch writes executed
+              labels: []
+            totalBatchesFailed:
+              metrics_type: Gauge
+              name: thingworx_StreamProcessing_totalBatchesFailed_total
+              help: thingworx stream batch writes failed
+              labels: []
+            numberOfProcessingThreads:
+              metrics_type: Gauge
+              name: thingworx_StreamProcessing_numberOfProcessingThreads
+              help: thingworx stream processing threads
+              labels: []
+        interval_time: 60
+        timeout: 10
+        additional_labels:
+
+      - url: /Thingworx/Subsystems/ClusteringSubsystem/Services/GetPerformanceMetrics
+        method: POST
+        restful_type:
+          result_type: ThingworxMetrics
+          split_provider: true
+          metrics_map:
+            # this is the name of the metrics value from the GetPerformanceMetrics service
+            singletonServer:
+              # it has to be Gauge type even for counter.
+              metrics_type: Gauge
+              name: thingworx_ClusteringSubsystem_singletonServer
+              help: to indicate whether the current node is the singleton server or not.
+              labels: []
+      #an example to show the URL access with payload
+      - url: /Thingworx/Resources/MetricServices/Services/GetPersistenceProviderMetrics
+        method: POST
+        payload:
+          PersistenceProvider: ThingworxPersistenceProvider
+        restful_type:
+          result_type: ThingworxMetrics
+          metrics_map:
+            numConnections:
+              metrics_type: Gauge
+              name: thingworx_ThingworxPersistenceProvider_ConnectionPool_TotalConnections
+              help: Total number of connections in the pool.
+              labels: []
+            numBusyConnections:
+              metrics_type: Gauge
+              name: thingworx_ThingworxPersistenceProvider_ConnectionPool_BusyConnections
+              help: Number of connections in the pool that are currently checked out.
+              labels: []
+            numIdleConnections:
+              metrics_type: Gauge
+              name: thingworx_ThingworxPersistenceProvider_ConnectionPool_IdleConnections
+              help: Number of connections in the pool that are currently available for checkout.
+              labels: []
+            numUnclosedOrphanedConnections:
+              metrics_type: Gauge
+              name: thingworx_ThingworxPersistenceProvider_ConnectionPool_numUnclosedOrphanedConnections
+              help: Number of unclosed orphaned connections.
+              labels: []
+            numFailedCheckins:
+              metrics_type: Gauge
+              name: thingworx_ThingworxPersistenceProvider_ConnectionPool_numFailedCheckins
+              help: Number of failed checkins.
+              labels: []
+            numFailedCheckouts:
+              metrics_type: Gauge
+              name: thingworx_ThingworxPersistenceProvider_ConnectionPool_numFailedCheckouts
+              help: Number of failed checkouts.
+              labels: []
+            numFailedIdleTests:
+              metrics_type: Gauge
+              name: thingworx_ThingworxPersistenceProvider_ConnectionPool_numFailedIdleTests
+              help: Number of failed idle tests.
+              labels: []
+        interval_time: 300
+        timeout: 15
+
+      - url: /Thingworx/Subsystems/DataTableProcessingSubsystem/Services/GetPerformanceMetrics
+        method: POST
+        restful_type:
+          result_type: ThingworxMetrics
+          split_provider: true
+          metrics_map:
+            totalWritesPerformed:
+              metrics_type: Gauge
+              name: thingworx_DataTableProcessing_totalWritesPerformed_total
+              help: thingworx data table writes performed
+              labels: []
+            queueSize:
+              metrics_type: Gauge
+              name: thingworx_DatatTableProcessing_queueSize
+              help: thingworx data table queue size
+              labels: []
+            totalWritesQueued:
+              metrics_type: Gauge
+              name: thingworx_DataTableProcessing_totalWritesQueued_total
+              help: thingworx data table writes queued
+              labels: []
+            totalWritesNotQueued:
+              metrics_type: Gauge
+              name: thingworx_DataTableProcessing_totalWritesNotQueued_total
+              help: thingworx data table writes not queued
+              labels: []
+            totalBatchesWritten:
+              metrics_type: Gauge
+              name: thingworx_DataTableProcessing_totalBatchesWriten_total
+              help: thingworx data table batch writes executed
+              labels: []
+            totalBatchesFailed:
+              metrics_type: Gauge
+              name: thingworx_DataTableProcessing_totalBatchesFailed_total
+              help: thingworx data table batch writes failed
+              labels: []
+            numberOfProcessingThreads:
+              metrics_type: Gauge
+              name: thingworx_DataTableProcessing_numberOfProcessingThreads
+              help: thingworx data table processing threads
+              labels: []
+        interval_time: 60
+        timeout: 10
+        additional_labels:
+
+secrets:
+  create: true
+  THINGWORX_EXPORTER_APP_KEY: ${THINGWORX_EXPORTER_APP_KEY}
+
+THINGWORX_EXPORTER_APP_KEY: ${THINGWORX_EXPORTER_APP_KEY}
+#logLevel: info,thingworx_exporter::model::metrics=debug
+#logLevel: debug
+#logLevel: info,alwayson_base::session::connect=debug,alwayson_base::session::init=debug,thingworx_exporter::push_alwayson::exporter_thing::runtime=debug
+logLevel: info,thingworx_exporter::db_query=debug

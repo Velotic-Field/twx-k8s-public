@@ -1,0 +1,4 @@
+secrets:
+  - name: ${DEPLOYMENT_NAME}-emsg-appkeys
+    stringData:
+      EMESSAGE_APP_KEY: "${EMESSAGE_APP_KEY}"
