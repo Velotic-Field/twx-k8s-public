@@ -1,0 +1,448 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Introduction - Thingworx Containerization Guide</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-3048b734.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-53811dd5.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Thingworx Containerization Guide</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/Velotic-Field/twx-k8s-public" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="introduction"><a class="header" href="#introduction">Introduction</a></h1>
+<h2 id="disclaimer"><a class="header" href="#disclaimer">Disclaimer</a></h2>
+<p>This sample code is not a Velotic product, is not supported by Velotic, and has not been reviewed for security. Velotic will not accept support cases for it and has no obligation to maintain, update or fix it. It was written for specific product versions at a specific point in time and may not work with other versions. You assume all risk of using it, including security risk.</p>
+<p><sub>Author: Desheng Xu. The content of this guide and its repository is published automatically from another source, so a change made there is lost with the next update. To report a problem or suggest a change, please <a href="https://github.com/Velotic-Field/twx-k8s-public/issues">open an issue</a>.</sub></p>
+<h2 id="scope"><a class="header" href="#scope">Scope</a></h2>
+<h3 id="audience"><a class="header" href="#audience">Audience</a></h3>
+<p>This series of articles is tailored for professionals who are already familiar with <strong>Kubernetes</strong> and have experience deploying applications within a Kubernetes environment. If you have successfully utilized Kubernetes to manage and deploy applications and are looking to expand your expertise by integrating the ThingWorx platform, this series is for you.</p>
+<h3 id="what-you-will-learn"><a class="header" href="#what-you-will-learn">What You Will Learn</a></h3>
+<p>Throughout these articles, you will learn how to deploy ThingWorx on Kubernetes using Helm charts, specifically within the Azure cloud environment. The series will guide you through:</p>
+<ul>
+<li>Adding the Helm repository that holds the charts.</li>
+<li>Preparing your Azure environment, including resource groups, virtual networks, and container registries.</li>
+<li>Creating and managing content repositories for Docker images.</li>
+<li>Deploying and configuring Azure Kubernetes Service (AKS) clusters.</li>
+<li>Implementing essential supporting components such as Monitoring Stacks, Certificate Managers, Ingress Controllers, Azure PostgreSQL Databases, and Storage Accounts to facilitate ThingWorx deployment.</li>
+<li>Detailed steps to deploy ThingWorx in various configurations, including <strong>standalone</strong>, <strong>high availability (HA)</strong>, and with eMessage Connector (eMC).</li>
+<li>Procedures for upgrading ThingWorx deployments.</li>
+</ul>
+<h3 id="focus-of-the-series"><a class="header" href="#focus-of-the-series">Focus of the Series</a></h3>
+<p>The primary focus of this series is the deployment of ThingWorx on Kubernetes. To support this deployment, we will introduce and configure several ancillary components:</p>
+<ul>
+<li><strong>Monitoring Stack:</strong> Ensures the health and performance of your ThingWorx deployment.</li>
+<li><strong>Certificate Manager:</strong> Manages SSL/TLS certificates for secure communications.</li>
+<li><strong>Ingress Controller:</strong> Manages external access to the services deployed in your Kubernetes cluster.</li>
+<li><strong>Azure PostgreSQL Database:</strong> Provides a robust and scalable database solution for ThingWorx.</li>
+<li><strong>Storage Account:</strong> Facilitates persistent storage needs for your applications.</li>
+</ul>
+<p>Please note that while these components are essential for deploying ThingWorx, <strong>the series will cover their configuration only to the extent necessary for ThingWorx deployment</strong>. We will not delve deeply into their underlying principles or comprehensive configurations. In a production environment, these components should be configured and managed according to your organization’s specific requirements and security practices. Enterprises may need to adjust configurations such as Azure Cluster settings, PostgreSQL Database parameters, and Storage Account options based on their unique infrastructure and operational needs.</p>
+<h2 id="deployment-diagram"><a class="header" href="#deployment-diagram">Deployment Diagram</a></h2>
+<p>(The number of <strong>pod</strong>  is for illustration only)</p>
+<img src="docs/01-introduction/image-20250224001420194.png" alt="image-20250224001420194" style="zoom:50%;" />
+<p>In the above diagram, the number of pods is for illustration purposes only. Except for the ZooKeeper nodes, which need to be in odd numbers (1, 3, 5, etc.), all other nodes can be one or more. We will discuss this further in a later chapter.</p>
+<p>Assuming you have sufficient permissions within an Azure Subscription, we will guide you step-by-step from creating an Azure resource group. The “MC resource group,” an AKS-managed resource group, will be created automatically when you create an AKS cluster.</p>
+<h2 id="tools-used"><a class="header" href="#tools-used">Tools Used</a></h2>
+<p>Throughout this series, you will utilize several tools to manage and deploy your Kubernetes resources effectively. <strong>Caution</strong>: <code>helm</code> and <code>helmsman</code> must have the same major version. The samples were tested with the Helm 4 versions below. The ThingWorx 9.7 examples (<code>test0</code> to <code>test4</code>) were tested with the same versions.</p>
+<ul>
+<li>
+<p><strong>Azure CLI:</strong> A command-line tool for managing Azure resources.</p>
+<ul>
+<li><strong>Description:</strong> Facilitates the creation, management, and configuration of Azure services from the command line.</li>
+<li><strong>Installation:</strong> <a href="https://docs.microsoft.com/en-us/cli/azure/install-azure-cli">Install Azure CLI</a></li>
+<li><strong>Version used in this series:</strong> v2.65.0</li>
+</ul>
+</li>
+<li>
+<p><strong>Helm:</strong> A package manager for Kubernetes, enabling the management of Kubernetes applications.</p>
+<ul>
+<li><strong>Description:</strong> Simplifies the deployment and management of applications through Helm charts.</li>
+<li><strong>Installation:</strong> <a href="https://helm.sh/docs/intro/install/">Install Helm</a></li>
+<li><strong>Version used in this series:</strong> v4.3.1</li>
+</ul>
+</li>
+<li>
+<p><strong>kubectl:</strong> The Kubernetes command-line tool.</p>
+<ul>
+<li><strong>Description:</strong> Allows you to run commands against Kubernetes clusters to deploy applications, inspect and manage cluster resources, and view logs.</li>
+<li><strong>Installation:</strong> <a href="https://kubernetes.io/docs/tasks/tools/install-kubectl/">Install kubectl</a></li>
+<li><strong>Version used in this series:</strong> v1.32.1</li>
+</ul>
+</li>
+<li>
+<p><strong>Helmsman:</strong> A Helm charts as code tool, used for managing Kubernetes clusters declaratively.</p>
+<ul>
+<li><strong>Description:</strong> Enables the automation and management of Helm charts deployments using declarative configuration files.</li>
+<li><strong>Installation:</strong> <a href="https://github.com/Praqma/helmsman#installation">Install Helmsman</a></li>
+<li><strong>Version used in this series:</strong> v4.0.5</li>
+</ul>
+</li>
+<li>
+<p><strong>Helm Diff:</strong> A Helm plugin that shows a diff between the current state and the desired state of a Helm release.</p>
+<ul>
+<li><strong>Description:</strong> Useful for previewing changes before applying them to ensure that updates are as expected.</li>
+<li><strong>Installation:</strong> <a href="https://github.com/databus23/helm-diff#installation">Install Helm Diff</a></li>
+<li><strong>Version used in this series:</strong> v3.15.16</li>
+</ul>
+</li>
+<li>
+<p><strong>k9s:</strong> A terminal-based UI to interact with your Kubernetes clusters.</p>
+<ul>
+<li><strong>Description:</strong> Provides an intuitive interface for managing and monitoring Kubernetes resources in real-time.</li>
+<li><strong>Installation:</strong> <a href="https://k9scli.io/topics/install/">Install k9s</a></li>
+<li><strong>Version used in this series:</strong> v0.27.1</li>
+</ul>
+</li>
+<li>
+<p><strong>envsubst:</strong> A command-line tool for substituting environment variables in text files (Linux/Mac only).</p>
+<ul>
+<li><strong>Description:</strong> Used to replace environment variables in YAML templates and other configuration files. Windows users should use PowerShell’s built-in environment variable expansion instead.</li>
+<li><strong>Installation:</strong>
+<ul>
+<li>On Ubuntu/Debian: <code>sudo apt-get install gettext-base</code></li>
+<li>On Mac: <code>brew install gettext</code></li>
+</ul>
+</li>
+<li><strong>On Windows</strong>: Windows doesn’t have a similar tool but we have provided a powershell script <code>Replace-EngVars.ps1</code> in the <code>helper</code> folder to serve the same purpose</li>
+</ul>
+</li>
+</ul>
+<h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
+<p>Before diving into the series, ensure that you have the following:</p>
+<ul>
+<li><strong>Azure Subscription and Account:</strong> You must have an active Azure subscription and an Azure account with sufficient permissions to create and manage resources. If you lack the necessary permissions, you may need assistance from your organization’s Azure administrator to set up certain components.</li>
+<li><strong>Kubernetes Knowledge:</strong> A solid understanding of Kubernetes concepts and experience with deploying applications on Kubernetes clusters.</li>
+<li><strong>Basic Networking Knowledge:</strong> Familiarity with networking concepts, especially within the Azure environment, to effectively manage virtual networks and subnets.</li>
+</ul>
+<h3 id="additional-considerations"><a class="header" href="#additional-considerations">Additional Considerations</a></h3>
+<p>Creating components such as Azure Clusters, PostgreSQL Databases, and Storage Accounts will be covered to meet the basic requirements for deploying ThingWorx. These guides provide the foundational steps necessary for ThingWorx deployment; however, enterprises should tailor these configurations to align with their specific infrastructure, security policies, and operational practices. For example, organizations may implement additional firewalls, utilize different internal communication encryption methods, and adopt other security measures to comply with their internal standards and regulatory requirements.</p>
+<p>In this series, Azure resources will be created using three primary methods:</p>
+<ol>
+<li><strong>Azure Portal:</strong> A web-based user interface for managing Azure resources.</li>
+<li><strong>Azure CLI on Linux/Mac Shell:</strong> Command-line interface for automating resource management on Linux and Mac systems.</li>
+<li><strong>Azure CLI on Windows PowerShell:</strong> Command-line interface for automating resource management on Windows systems.</li>
+</ol>
+<p>These methods are provided to accommodate different user preferences and environments. However, deploying ThingWorx is not limited to these approaches. In real-world enterprise scenarios, infrastructure as code tools like Terraform may be employed to manage Azure resources. The use of such tools is independent of ThingWorx deployment and remains transparent to the process. Organizations should choose the method that best fits their existing workflows and infrastructure management practices.</p>
+<h2 id="work-folder-and-common-os-environment-variables"><a class="header" href="#work-folder-and-common-os-environment-variables">Work Folder and Common OS Environment Variables</a></h2>
+<img src="docs/01-introduction/image-20250221105725169.png" alt="image-20250221105725169" style="zoom:50%;" />
+<p>Please download the zip file of the <a href="https://github.com/Velotic-Field/twx-k8s-public/releases">latest release</a> and unzip it to a <strong>working folder</strong> you created. The commands in chapters 2 to 11 start in the <code>project</code> folder of the package. It holds:</p>
+<ul>
+<li>
+<p><strong>helper</strong> subfolder</p>
+</li>
+<li>
+<p><strong>templates</strong> subfolder</p>
+</li>
+<li>
+<p><strong>dashboards</strong> subfolder</p>
+</li>
+<li>
+<p><strong>cluster</strong> subfolder (this folder may be empty at the beginning)</p>
+</li>
+<li>
+<p><strong>dockers</strong> subfolder</p>
+</li>
+<li>
+<p><strong>9.7</strong> subfolder: the examples <code>test0</code> to <code>test4</code> for ThingWorx 9.7, which the chapters 12 to 14 use</p>
+</li>
+<li>
+<p><strong>10.0, 10.1, 10.2</strong> subfolders: samples for these versions, see <a href="17-deploying-thingworx-10.html">Deploying ThingWorx 10.x</a></p>
+</li>
+</ul>
+<p>Next to the <code>project</code> folder you find:</p>
+<ul>
+<li><strong>tools</strong>: scripts that check your settings and the selected cluster, and show the URL and the images of a deployment</li>
+</ul>
+<p>The <strong>First step</strong> of the preparation is to create a <code>.env</code> file in the <code>project</code> folder</p>
+<pre><code class="language-Shell">cp templates/.env.template ./.env
+</code></pre>
+<p>The new <strong>.env</strong> file would look like:</p>
+<pre><code class="language-shell">
+# Azure Configuration
+SUBSCRIPTION_NAME="&lt;your-subscription-name&gt;"
+TENANT_ID="&lt;your-tenant-id&gt;"
+
+# recommand you search for `dxudemo` and replace it with your own name
+# Resource Group and Location
+RESOURCE_GROUP="dxudemo-rg"
+LOCATION="eastus"
+
+# Virtual Network Configuration
+VNET_NAME="dxudemo-vnet"
+VNET_ADDRESS_PREFIX="177.199.0.0/16"
+DEFAULT_SUBNET_NAME="dxudemo-default-subnet"
+DEFAULT_SUBNET_PREFIX="177.199.96.0/20"
+FLEXIBLE_DB_SUBNET_NAME="dxudemo-flexdb-subnet"
+FLEXIBLE_DB_SUBNET_PREFIX="177.199.120.0/24"
+NODE_SUBNET_NAME="dxudemo-nodes-subnet"
+NODE_SUBNET_PREFIX="177.199.121.0/24"
+
+# Azure Container Registry for the container images
+ACR_NAME="dxudemocr"
+
+CLUSTER_NAME="dxudemo-aks"
+#MC_GROUP_NAME="MC_${RESOURCE_GROUP}_${CLUSTER_NAME}_${LOCATION}"
+
+# AKS Cluster Configuration
+KUBERNETES_VERSION="1.30.7"
+NODE_COUNT=1
+NODE_VM_SIZE="Standard_D8s_v3"
+
+# DNS Configuration, you don't need to change this two settings if you are using the same subscription as the one used in the book
+DNS_ZONE_RESOURCE_GROUP="&lt;your-dns-zone-resource-group&gt;"
+DNS_ZONE_NAME="demo.edc.devops.twx.velotic.io"
+
+# usually you don't need to change these three settings
+CERTIFICATE_NAME=letsencrypt-certificate
+SECRET_NAME=cert-manager-azuredns-secret
+CLUSTER_ISSUER_NAME=letsencrypt-cluster-issuer
+
+# Public IP for the AKS Cluster
+IP_NAME="dxudemo-publicip"
+
+# Database Configuration
+DB_SERVER_NAME="dxudemoflex"
+DB_ADMIN_USER="postgres"
+DB_ADMIN_PASSWORD="&lt;your-database-admin-password&gt;"
+
+# Storage Configuration
+STORAGE_ACCOUNT_NAME="dxudemopremium"
+STORAGE_CLASS_NAME="twxfilereponfs"
+STORAGE_CLASS_NAME_SMB="twxfilereposmb"
+</code></pre>
+<p><strong>Caution</strong>: I recommend you search for <code>dxudemo</code> and replace it with your favorited term, shorter is better.</p>
+<p><strong>Caution</strong>: Slightly change the two leading digits in the 4 address prefix. For example: you can change all <code>177.199</code> to <code>177.200</code> or <code>178.199</code> etc.</p>
+<p>For the<code>TENANT_ID</code>, you can login to your subscription on Azure and then follow the below screenshot to get the both values.</p>
+<img src="docs/01-introduction/image-20250205110605547.png" alt="image-20250205110605547" style="zoom:50%;" />
+<p>To find out the <code>SUBSCRIPTION_NAME</code>, you can use the following command, make sure to replace <code>&lt;your-tenanet-id&gt;</code> with your real tenant ID value.</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-Shell">az account list --query "[?tenantId=='&lt;your-tenant-id&gt;'].[name]" --output table
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">Get-AzSubscription | Where-Object { $_.TenantId -eq "&lt;your-tenant-id&gt;" } | Select-Object Name
+</code></pre>
+<img src="docs/01-introduction/image-20250221110540929.png" alt="image-20250221110540929" style="zoom:50%;" />
+<p>The output looks like above, you can choose the first one or consult your administrator.</p>
+<p>For all of other variables, please choose your value at your preference but you have to obey Azure’s rule or limitation.</p>
+<h2 id="summary"><a class="header" href="#summary">Summary</a></h2>
+<p>By the end of this series, you will have a comprehensive understanding of deploying ThingWorx on Kubernetes within Azure, leveraging Helm charts for streamlined management, and configuring the necessary supporting infrastructure to ensure a robust and scalable deployment. This will empower you to effectively integrate ThingWorx into your Kubernetes-managed environments, utilizing Azure’s cloud capabilities to their fullest potential.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+
+                            <a rel="next prefetch" href="02-resource-group-vnet-subnets.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+
+                    <a rel="next prefetch" href="02-resource-group-vnet-subnets.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

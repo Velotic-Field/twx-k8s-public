@@ -1,0 +1,2577 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Thingworx Containerization Guide</title>
+        <meta name="robots" content="noindex">
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-3048b734.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-53811dd5.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Thingworx Containerization Guide</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/Velotic-Field/twx-k8s-public" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="introduction"><a class="header" href="#introduction">Introduction</a></h1>
+<h2 id="disclaimer"><a class="header" href="#disclaimer">Disclaimer</a></h2>
+<p>This sample code is not a Velotic product, is not supported by Velotic, and has not been reviewed for security. Velotic will not accept support cases for it and has no obligation to maintain, update or fix it. It was written for specific product versions at a specific point in time and may not work with other versions. You assume all risk of using it, including security risk.</p>
+<p><sub>Author: Desheng Xu. The content of this guide and its repository is published automatically from another source, so a change made there is lost with the next update. To report a problem or suggest a change, please <a href="https://github.com/Velotic-Field/twx-k8s-public/issues">open an issue</a>.</sub></p>
+<h2 id="scope"><a class="header" href="#scope">Scope</a></h2>
+<h3 id="audience"><a class="header" href="#audience">Audience</a></h3>
+<p>This series of articles is tailored for professionals who are already familiar with <strong>Kubernetes</strong> and have experience deploying applications within a Kubernetes environment. If you have successfully utilized Kubernetes to manage and deploy applications and are looking to expand your expertise by integrating the ThingWorx platform, this series is for you.</p>
+<h3 id="what-you-will-learn"><a class="header" href="#what-you-will-learn">What You Will Learn</a></h3>
+<p>Throughout these articles, you will learn how to deploy ThingWorx on Kubernetes using Helm charts, specifically within the Azure cloud environment. The series will guide you through:</p>
+<ul>
+<li>Adding the Helm repository that holds the charts.</li>
+<li>Preparing your Azure environment, including resource groups, virtual networks, and container registries.</li>
+<li>Creating and managing content repositories for Docker images.</li>
+<li>Deploying and configuring Azure Kubernetes Service (AKS) clusters.</li>
+<li>Implementing essential supporting components such as Monitoring Stacks, Certificate Managers, Ingress Controllers, Azure PostgreSQL Databases, and Storage Accounts to facilitate ThingWorx deployment.</li>
+<li>Detailed steps to deploy ThingWorx in various configurations, including <strong>standalone</strong>, <strong>high availability (HA)</strong>, and with eMessage Connector (eMC).</li>
+<li>Procedures for upgrading ThingWorx deployments.</li>
+</ul>
+<h3 id="focus-of-the-series"><a class="header" href="#focus-of-the-series">Focus of the Series</a></h3>
+<p>The primary focus of this series is the deployment of ThingWorx on Kubernetes. To support this deployment, we will introduce and configure several ancillary components:</p>
+<ul>
+<li><strong>Monitoring Stack:</strong> Ensures the health and performance of your ThingWorx deployment.</li>
+<li><strong>Certificate Manager:</strong> Manages SSL/TLS certificates for secure communications.</li>
+<li><strong>Ingress Controller:</strong> Manages external access to the services deployed in your Kubernetes cluster.</li>
+<li><strong>Azure PostgreSQL Database:</strong> Provides a robust and scalable database solution for ThingWorx.</li>
+<li><strong>Storage Account:</strong> Facilitates persistent storage needs for your applications.</li>
+</ul>
+<p>Please note that while these components are essential for deploying ThingWorx, <strong>the series will cover their configuration only to the extent necessary for ThingWorx deployment</strong>. We will not delve deeply into their underlying principles or comprehensive configurations. In a production environment, these components should be configured and managed according to your organization’s specific requirements and security practices. Enterprises may need to adjust configurations such as Azure Cluster settings, PostgreSQL Database parameters, and Storage Account options based on their unique infrastructure and operational needs.</p>
+<h2 id="deployment-diagram"><a class="header" href="#deployment-diagram">Deployment Diagram</a></h2>
+<p>(The number of <strong>pod</strong>  is for illustration only)</p>
+<img src="docs/01-introduction/image-20250224001420194.png" alt="image-20250224001420194" style="zoom:50%;" />
+<p>In the above diagram, the number of pods is for illustration purposes only. Except for the ZooKeeper nodes, which need to be in odd numbers (1, 3, 5, etc.), all other nodes can be one or more. We will discuss this further in a later chapter.</p>
+<p>Assuming you have sufficient permissions within an Azure Subscription, we will guide you step-by-step from creating an Azure resource group. The “MC resource group,” an AKS-managed resource group, will be created automatically when you create an AKS cluster.</p>
+<h2 id="tools-used"><a class="header" href="#tools-used">Tools Used</a></h2>
+<p>Throughout this series, you will utilize several tools to manage and deploy your Kubernetes resources effectively. <strong>Caution</strong>: <code>helm</code> and <code>helmsman</code> must have the same major version. The samples were tested with the Helm 4 versions below. The ThingWorx 9.7 examples (<code>test0</code> to <code>test4</code>) were tested with the same versions.</p>
+<ul>
+<li>
+<p><strong>Azure CLI:</strong> A command-line tool for managing Azure resources.</p>
+<ul>
+<li><strong>Description:</strong> Facilitates the creation, management, and configuration of Azure services from the command line.</li>
+<li><strong>Installation:</strong> <a href="https://docs.microsoft.com/en-us/cli/azure/install-azure-cli">Install Azure CLI</a></li>
+<li><strong>Version used in this series:</strong> v2.65.0</li>
+</ul>
+</li>
+<li>
+<p><strong>Helm:</strong> A package manager for Kubernetes, enabling the management of Kubernetes applications.</p>
+<ul>
+<li><strong>Description:</strong> Simplifies the deployment and management of applications through Helm charts.</li>
+<li><strong>Installation:</strong> <a href="https://helm.sh/docs/intro/install/">Install Helm</a></li>
+<li><strong>Version used in this series:</strong> v4.3.1</li>
+</ul>
+</li>
+<li>
+<p><strong>kubectl:</strong> The Kubernetes command-line tool.</p>
+<ul>
+<li><strong>Description:</strong> Allows you to run commands against Kubernetes clusters to deploy applications, inspect and manage cluster resources, and view logs.</li>
+<li><strong>Installation:</strong> <a href="https://kubernetes.io/docs/tasks/tools/install-kubectl/">Install kubectl</a></li>
+<li><strong>Version used in this series:</strong> v1.32.1</li>
+</ul>
+</li>
+<li>
+<p><strong>Helmsman:</strong> A Helm charts as code tool, used for managing Kubernetes clusters declaratively.</p>
+<ul>
+<li><strong>Description:</strong> Enables the automation and management of Helm charts deployments using declarative configuration files.</li>
+<li><strong>Installation:</strong> <a href="https://github.com/Praqma/helmsman#installation">Install Helmsman</a></li>
+<li><strong>Version used in this series:</strong> v4.0.5</li>
+</ul>
+</li>
+<li>
+<p><strong>Helm Diff:</strong> A Helm plugin that shows a diff between the current state and the desired state of a Helm release.</p>
+<ul>
+<li><strong>Description:</strong> Useful for previewing changes before applying them to ensure that updates are as expected.</li>
+<li><strong>Installation:</strong> <a href="https://github.com/databus23/helm-diff#installation">Install Helm Diff</a></li>
+<li><strong>Version used in this series:</strong> v3.15.16</li>
+</ul>
+</li>
+<li>
+<p><strong>k9s:</strong> A terminal-based UI to interact with your Kubernetes clusters.</p>
+<ul>
+<li><strong>Description:</strong> Provides an intuitive interface for managing and monitoring Kubernetes resources in real-time.</li>
+<li><strong>Installation:</strong> <a href="https://k9scli.io/topics/install/">Install k9s</a></li>
+<li><strong>Version used in this series:</strong> v0.27.1</li>
+</ul>
+</li>
+<li>
+<p><strong>envsubst:</strong> A command-line tool for substituting environment variables in text files (Linux/Mac only).</p>
+<ul>
+<li><strong>Description:</strong> Used to replace environment variables in YAML templates and other configuration files. Windows users should use PowerShell’s built-in environment variable expansion instead.</li>
+<li><strong>Installation:</strong>
+<ul>
+<li>On Ubuntu/Debian: <code>sudo apt-get install gettext-base</code></li>
+<li>On Mac: <code>brew install gettext</code></li>
+</ul>
+</li>
+<li><strong>On Windows</strong>: Windows doesn’t have a similar tool but we have provided a powershell script <code>Replace-EngVars.ps1</code> in the <code>helper</code> folder to serve the same purpose</li>
+</ul>
+</li>
+</ul>
+<h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
+<p>Before diving into the series, ensure that you have the following:</p>
+<ul>
+<li><strong>Azure Subscription and Account:</strong> You must have an active Azure subscription and an Azure account with sufficient permissions to create and manage resources. If you lack the necessary permissions, you may need assistance from your organization’s Azure administrator to set up certain components.</li>
+<li><strong>Kubernetes Knowledge:</strong> A solid understanding of Kubernetes concepts and experience with deploying applications on Kubernetes clusters.</li>
+<li><strong>Basic Networking Knowledge:</strong> Familiarity with networking concepts, especially within the Azure environment, to effectively manage virtual networks and subnets.</li>
+</ul>
+<h3 id="additional-considerations"><a class="header" href="#additional-considerations">Additional Considerations</a></h3>
+<p>Creating components such as Azure Clusters, PostgreSQL Databases, and Storage Accounts will be covered to meet the basic requirements for deploying ThingWorx. These guides provide the foundational steps necessary for ThingWorx deployment; however, enterprises should tailor these configurations to align with their specific infrastructure, security policies, and operational practices. For example, organizations may implement additional firewalls, utilize different internal communication encryption methods, and adopt other security measures to comply with their internal standards and regulatory requirements.</p>
+<p>In this series, Azure resources will be created using three primary methods:</p>
+<ol>
+<li><strong>Azure Portal:</strong> A web-based user interface for managing Azure resources.</li>
+<li><strong>Azure CLI on Linux/Mac Shell:</strong> Command-line interface for automating resource management on Linux and Mac systems.</li>
+<li><strong>Azure CLI on Windows PowerShell:</strong> Command-line interface for automating resource management on Windows systems.</li>
+</ol>
+<p>These methods are provided to accommodate different user preferences and environments. However, deploying ThingWorx is not limited to these approaches. In real-world enterprise scenarios, infrastructure as code tools like Terraform may be employed to manage Azure resources. The use of such tools is independent of ThingWorx deployment and remains transparent to the process. Organizations should choose the method that best fits their existing workflows and infrastructure management practices.</p>
+<h2 id="work-folder-and-common-os-environment-variables"><a class="header" href="#work-folder-and-common-os-environment-variables">Work Folder and Common OS Environment Variables</a></h2>
+<img src="docs/01-introduction/image-20250221105725169.png" alt="image-20250221105725169" style="zoom:50%;" />
+<p>Please download the zip file of the <a href="https://github.com/Velotic-Field/twx-k8s-public/releases">latest release</a> and unzip it to a <strong>working folder</strong> you created. The commands in chapters 2 to 11 start in the <code>project</code> folder of the package. It holds:</p>
+<ul>
+<li>
+<p><strong>helper</strong> subfolder</p>
+</li>
+<li>
+<p><strong>templates</strong> subfolder</p>
+</li>
+<li>
+<p><strong>dashboards</strong> subfolder</p>
+</li>
+<li>
+<p><strong>cluster</strong> subfolder (this folder may be empty at the beginning)</p>
+</li>
+<li>
+<p><strong>dockers</strong> subfolder</p>
+</li>
+<li>
+<p><strong>9.7</strong> subfolder: the examples <code>test0</code> to <code>test4</code> for ThingWorx 9.7, which the chapters 12 to 14 use</p>
+</li>
+<li>
+<p><strong>10.0, 10.1, 10.2</strong> subfolders: samples for these versions, see <a href="#deploying-thingworx-10x">Deploying ThingWorx 10.x</a></p>
+</li>
+</ul>
+<p>Next to the <code>project</code> folder you find:</p>
+<ul>
+<li><strong>tools</strong>: scripts that check your settings and the selected cluster, and show the URL and the images of a deployment</li>
+</ul>
+<p>The <strong>First step</strong> of the preparation is to create a <code>.env</code> file in the <code>project</code> folder</p>
+<pre><code class="language-Shell">cp templates/.env.template ./.env
+</code></pre>
+<p>The new <strong>.env</strong> file would look like:</p>
+<pre><code class="language-shell">
+# Azure Configuration
+SUBSCRIPTION_NAME="&lt;your-subscription-name&gt;"
+TENANT_ID="&lt;your-tenant-id&gt;"
+
+# recommand you search for `dxudemo` and replace it with your own name
+# Resource Group and Location
+RESOURCE_GROUP="dxudemo-rg"
+LOCATION="eastus"
+
+# Virtual Network Configuration
+VNET_NAME="dxudemo-vnet"
+VNET_ADDRESS_PREFIX="177.199.0.0/16"
+DEFAULT_SUBNET_NAME="dxudemo-default-subnet"
+DEFAULT_SUBNET_PREFIX="177.199.96.0/20"
+FLEXIBLE_DB_SUBNET_NAME="dxudemo-flexdb-subnet"
+FLEXIBLE_DB_SUBNET_PREFIX="177.199.120.0/24"
+NODE_SUBNET_NAME="dxudemo-nodes-subnet"
+NODE_SUBNET_PREFIX="177.199.121.0/24"
+
+# Azure Container Registry for the container images
+ACR_NAME="dxudemocr"
+
+CLUSTER_NAME="dxudemo-aks"
+#MC_GROUP_NAME="MC_${RESOURCE_GROUP}_${CLUSTER_NAME}_${LOCATION}"
+
+# AKS Cluster Configuration
+KUBERNETES_VERSION="1.30.7"
+NODE_COUNT=1
+NODE_VM_SIZE="Standard_D8s_v3"
+
+# DNS Configuration, you don't need to change this two settings if you are using the same subscription as the one used in the book
+DNS_ZONE_RESOURCE_GROUP="&lt;your-dns-zone-resource-group&gt;"
+DNS_ZONE_NAME="demo.edc.devops.twx.velotic.io"
+
+# usually you don't need to change these three settings
+CERTIFICATE_NAME=letsencrypt-certificate
+SECRET_NAME=cert-manager-azuredns-secret
+CLUSTER_ISSUER_NAME=letsencrypt-cluster-issuer
+
+# Public IP for the AKS Cluster
+IP_NAME="dxudemo-publicip"
+
+# Database Configuration
+DB_SERVER_NAME="dxudemoflex"
+DB_ADMIN_USER="postgres"
+DB_ADMIN_PASSWORD="&lt;your-database-admin-password&gt;"
+
+# Storage Configuration
+STORAGE_ACCOUNT_NAME="dxudemopremium"
+STORAGE_CLASS_NAME="twxfilereponfs"
+STORAGE_CLASS_NAME_SMB="twxfilereposmb"
+</code></pre>
+<p><strong>Caution</strong>: I recommend you search for <code>dxudemo</code> and replace it with your favorited term, shorter is better.</p>
+<p><strong>Caution</strong>: Slightly change the two leading digits in the 4 address prefix. For example: you can change all <code>177.199</code> to <code>177.200</code> or <code>178.199</code> etc.</p>
+<p>For the<code>TENANT_ID</code>, you can login to your subscription on Azure and then follow the below screenshot to get the both values.</p>
+<img src="docs/01-introduction/image-20250205110605547.png" alt="image-20250205110605547" style="zoom:50%;" />
+<p>To find out the <code>SUBSCRIPTION_NAME</code>, you can use the following command, make sure to replace <code>&lt;your-tenanet-id&gt;</code> with your real tenant ID value.</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-Shell">az account list --query "[?tenantId=='&lt;your-tenant-id&gt;'].[name]" --output table
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">Get-AzSubscription | Where-Object { $_.TenantId -eq "&lt;your-tenant-id&gt;" } | Select-Object Name
+</code></pre>
+<img src="docs/01-introduction/image-20250221110540929.png" alt="image-20250221110540929" style="zoom:50%;" />
+<p>The output looks like above, you can choose the first one or consult your administrator.</p>
+<p>For all of other variables, please choose your value at your preference but you have to obey Azure’s rule or limitation.</p>
+<h2 id="summary"><a class="header" href="#summary">Summary</a></h2>
+<p>By the end of this series, you will have a comprehensive understanding of deploying ThingWorx on Kubernetes within Azure, leveraging Helm charts for streamlined management, and configuring the necessary supporting infrastructure to ensure a robust and scalable deployment. This will empower you to effectively integrate ThingWorx into your Kubernetes-managed environments, utilizing Azure’s cloud capabilities to their fullest potential.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="preparation"><a class="header" href="#preparation">Preparation</a></h1>
+<p><strong>Caution</strong>: many companies  require you create resources with proper tags. For each command here, you can add tags as you wish.</p>
+<h2 id="load-os-variables-everytime-when-you-open-a-new-console"><a class="header" href="#load-os-variables-everytime-when-you-open-a-new-console">Load OS variables everytime when you open a new console</a></h2>
+<h3 id="using-environment-variables-in-kubernetes"><a class="header" href="#using-environment-variables-in-kubernetes">Using Environment Variables in Kubernetes</a></h3>
+<p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-shell">. ./helper/load-envfile.sh
+</code></pre>
+<p><em><strong>Caution</strong></em>: In the above command, it’s a “<strong>dot</strong>”, then a “<strong>space</strong>”, and then “<strong>./helper/load-envfile.sh</strong>”.</p>
+<p>Or:</p>
+<pre><code class="language-shell">source ./helper/load-envfile.sh
+</code></pre>
+<p>Or:</p>
+<pre><code class="language-shell">export $(grep -v '^#' .env | xargs)
+</code></pre>
+<p>To validate:</p>
+<pre><code class="language-Shell"># Verify environment variables are set
+printenv | grep -E 'RESOURCE_GROUP|LOCATION|VNET_NAME'
+</code></pre>
+<p>On Windows Powershell:</p>
+<pre><code class="language-Powershell">helper\Load-EnvFile.ps1
+</code></pre>
+<p>To validate:</p>
+<pre><code class="language-Powershell"># Verify environment variables are set
+Get-ChildItem Env: | Where-Object { $_.Name -match 'RESOURCE_GROUP|LOCATION|VNET_NAME' }
+</code></pre>
+<h3 id="make-sure-you-have-authenticated-with-azure"><a class="header" href="#make-sure-you-have-authenticated-with-azure">Make sure you have authenticated with Azure:</a></h3>
+<p>On Linux/Mac:</p>
+<pre><code class="language-shell"># Authenticate with Azure using tenant ID
+az login --tenant ${TENANT_ID}
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell"># Authenticate with Azure using tenant ID
+az login --tenant $env:TENANT_ID
+</code></pre>
+<p>Verify on Linux/Mac/Powershell:</p>
+<pre><code class="language-shell">az account show
+</code></pre>
+<h2 id="create-resource-group"><a class="header" href="#create-resource-group">Create Resource Group</a></h2>
+<p>On Linux/Mac:</p>
+<pre><code class="language-Shell">az group create --name $RESOURCE_GROUP --location $LOCATION
+</code></pre>
+<p>The output looks like:</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="docs/02-resourcegroup_vnet_subnet/image-20250205162211999.png" alt="image-20250205162211999"><span class="img-wrapper"><img src="docs/02-resourcegroup_vnet_subnet/image-20250205162211999.png" alt="image-20250205162211999"></span></label></p>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">az group create --name $env:RESOURCE_GROUP --location $env:LOCATION
+</code></pre>
+<p>You can search the resource group name and see it in the Azure Portal
+<label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="docs/02-resourcegroup_vnet_subnet/image-20250205162528575.png" alt="image-20250205162528575"><span class="img-wrapper"><img src="docs/02-resourcegroup_vnet_subnet/image-20250205162528575.png" alt="image-20250205162528575"></span></label></p>
+<h2 id="create-vnet-and-subnets"><a class="header" href="#create-vnet-and-subnets">Create VNET and Subnets</a></h2>
+<h3 id="create-vnet"><a class="header" href="#create-vnet">Create VNET</a></h3>
+<p>On Linux/Mac:</p>
+<pre><code class="language-shell">az network vnet create \
+    --resource-group $RESOURCE_GROUP \
+    --name $VNET_NAME \
+    --address-prefixes $VNET_ADDRESS_PREFIX \
+    --location $LOCATION
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">az network vnet create `
+    --resource-group $env:RESOURCE_GROUP `
+    --name $env:VNET_NAME `
+    --address-prefixes $env:VNET_ADDRESS_PREFIX `
+    --location $env:LOCATION
+</code></pre>
+<p>The command line output looks like:</p>
+<img src="docs/02-resourcegroup_vnet_subnet/image-20250206000536379.png" alt="image-20250206000536379" style="zoom:50%;" />
+<h3 id="create-default-subnet"><a class="header" href="#create-default-subnet">Create Default Subnet</a></h3>
+<p>On Linux/Mac:</p>
+<pre><code class="language-Shell">az network vnet subnet create \
+    --resource-group $RESOURCE_GROUP \
+    --vnet-name $VNET_NAME \
+    --name $DEFAULT_SUBNET_NAME \
+    --address-prefixes $DEFAULT_SUBNET_PREFIX \
+    --service-endpoints Microsoft.Storage Microsoft.Sql
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">az network vnet subnet create `
+    --resource-group $env:RESOURCE_GROUP `
+    --vnet-name $env:VNET_NAME `
+    --name $env:DEFAULT_SUBNET_NAME `
+    --address-prefixes $env:DEFAULT_SUBNET_PREFIX `
+    --service-endpoints Microsoft.Storage Microsoft.Sql
+</code></pre>
+<p>The output looks like:</p>
+<img src="docs/02-resourcegroup_vnet_subnet/image-20250207183943374.png" alt="image-20250207183943374" style="zoom:50%;" />
+<h3 id="create-subnet-for-database"><a class="header" href="#create-subnet-for-database">Create Subnet for database</a></h3>
+<p>On Linux/Mac:</p>
+<pre><code class="language-Shell">az network vnet subnet create \
+    --resource-group $RESOURCE_GROUP \
+    --vnet-name $VNET_NAME \
+    --name $FLEXIBLE_DB_SUBNET_NAME \
+    --address-prefixes $FLEXIBLE_DB_SUBNET_PREFIX \
+    --delegations "Microsoft.DBforPostgreSQL/flexibleServers"
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">az network vnet subnet create `
+    --resource-group $env:RESOURCE_GROUP `
+    --vnet-name $env:VNET_NAME `
+    --name $env:FLEXIBLE_DB_SUBNET_NAME `
+    --address-prefixes $env:FLEXIBLE_DB_SUBNET_PREFIX `
+    --delegations "Microsoft.DBforPostgreSQL/flexibleServers"
+</code></pre>
+<p>The output looks like:</p>
+<img src="docs/02-resourcegroup_vnet_subnet/image-20250207164508855.png" alt="image-20250207164508855" style="zoom:50%;" />
+<h3 id="create-subnet-for-nodes"><a class="header" href="#create-subnet-for-nodes">Create subnet for nodes</a></h3>
+<p>On Linux/Mac:</p>
+<pre><code class="language-Shell">az network vnet subnet create \
+    --resource-group $RESOURCE_GROUP \
+    --vnet-name $VNET_NAME \
+    --name $NODE_SUBNET_NAME \
+    --address-prefixes $NODE_SUBNET_PREFIX \
+    --delegations "Microsoft.ContainerInstance/containerGroups"
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">az network vnet subnet create `
+    --resource-group $env:RESOURCE_GROUP `
+    --vnet-name $env:VNET_NAME `
+    --name $env:NODE_SUBNET_NAME `
+    --address-prefixes $env:NODE_SUBNET_PREFIX `
+    --delegations "Microsoft.ContainerInstance/containerGroups"
+</code></pre>
+<p>The output looks like:</p>
+<img src="docs/02-resourcegroup_vnet_subnet/image-20250207164625822.png" alt="image-20250207164625822" style="zoom:50%;" />
+<h3 id="validate"><a class="header" href="#validate">Validate</a></h3>
+<p>You can search the vnet name in the azure portal and check the subnets under the vnet. The UI looks like:</p>
+<img src="docs/02-resourcegroup_vnet_subnet/image-20250207164725189.png" alt="image-20250207164725189" style="zoom:50%;" />
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="docker-image-and-container-registry"><a class="header" href="#docker-image-and-container-registry">Docker Image and Container Registry</a></h1>
+<h2 id="load-os-variables-every-time-when-you-open-a-new-console"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console">Load OS variables every time when you open a new console</a></h2>
+<h3 id="using-environment-variables-in-kubernetes-1"><a class="header" href="#using-environment-variables-in-kubernetes-1">Using Environment Variables in Kubernetes</a></h3>
+<p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-shell">. ./helper/load-envfile.sh
+</code></pre>
+<p>To validate:</p>
+<pre><code class="language-Shell"># Verify environment variables are set
+printenv | grep -E 'RESOURCE_GROUP|LOCATION|VNET_NAME'
+</code></pre>
+<p>On Windows Powershell:</p>
+<pre><code class="language-Powershell">helper\Load-EnvFile.ps1
+</code></pre>
+<p>To validate:</p>
+<pre><code class="language-Powershell"># Verify environment variables are set
+Get-ChildItem Env: | Where-Object { $_.Name -match 'RESOURCE_GROUP|LOCATION|VNET_NAME' }
+</code></pre>
+<h3 id="make-sure-you-have-authenticated-with-azure-1"><a class="header" href="#make-sure-you-have-authenticated-with-azure-1">Make sure you have authenticated with Azure:</a></h3>
+<p>On Linux/Mac:</p>
+<pre><code class="language-shell"># Authenticate with Azure using tenant ID
+az login --tenant ${TENANT_ID}
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell"># Authenticate with Azure using tenant ID
+az login --tenant $env:TENANT_ID
+</code></pre>
+<p>Verify on Linux/Mac/Powershell:</p>
+<pre><code class="language-shell">az account show
+</code></pre>
+<h2 id="docker-image-and-container-registry-1"><a class="header" href="#docker-image-and-container-registry-1">Docker Image and Container Registry</a></h2>
+<p><strong>Docker Images</strong>: Docker images are lightweight, standalone, and executable packages that bundle your application code with its runtime, system tools, libraries, and configurations. In the Kubernetes ecosystem, these images serve as blueprints for containers. Every container deployed in a Kubernetes cluster is instantiated from a Docker image, ensuring consistency, portability, and ease of scaling across different environments (development, testing, and production).</p>
+<p><strong>Container Registry</strong>: A container registry is a centralized repository that stores and manages Docker images. It facilitates the efficient distribution, version control, and secure access to container images. By using a container registry, teams can seamlessly share and deploy application images to container orchestration platforms like Kubernetes, ensuring secure and consistent deployments.</p>
+<p><strong>Azure Container Registry (ACR)</strong>: In this series, we are using Azure Container Registry—a managed, private Docker registry service provided by Microsoft Azure. ACR offers a secure, scalable, and reliable environment for storing and managing Docker images. It integrates tightly with Azure services, such as Azure Kubernetes Service (AKS), streamlining the workflow of building, testing, and deploying containerized applications in the cloud.</p>
+<p>Common uses of container registries include:</p>
+<ul>
+<li><strong>Image Storage</strong>: For storing Docker container images securely</li>
+<li><strong>Version Control</strong>: For managing different versions of container images</li>
+<li><strong>Access Control</strong>: For managing access to container images through authentication and authorization</li>
+<li><strong>Integration</strong>: For seamless integration with container orchestration platforms like Kubernetes</li>
+</ul>
+<h2 id="creating-a-container-registry-in-azure"><a class="header" href="#creating-a-container-registry-in-azure">Creating a Container Registry in Azure</a></h2>
+<p>To create a container registry in Azure, you can use Azure Container Registry (ACR), which provides secure, private Docker registry hosting.</p>
+<p>The container registry on Azure has 3 sku: basic, standard, premium. <code>standard</code> is enough for this guide.</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-Shell">az acr create -g $RESOURCE_GROUP -n $ACR_NAME --sku Standard -l $LOCATION
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">az acr create -g $env:RESOURCE_GROUP -n $env:ACR_NAME --sku Standard -l $env:LOCATION
+</code></pre>
+<p>The output looks like:</p>
+<img src="docs/03-container-registry/image-20250206002508624.png" alt="image-20250206002508624" style="zoom:50%;" />
+<p>You can now go to Azure portal and search the ACR_NAME:</p>
+<img src="docs/03-container-registry/image-20250206003900851.png" alt="image-20250206003900851" style="zoom:50%;" />
+<p>In this guide, <code>dxudemocr.azurecr.io</code> is the <strong>login server</strong> name of the registry. It is an example: use <code>&lt;ACR_NAME&gt;.azurecr.io</code> with your own name everywhere.</p>
+<h2 id="managing-docker-images"><a class="header" href="#managing-docker-images">Managing Docker Images</a></h2>
+<h3 id="what-docker-images-are-needed"><a class="header" href="#what-docker-images-are-needed">What docker images are needed</a></h3>
+<p>In this project, there are four key categories of Docker images that you need to build:</p>
+<ol>
+<li>
+<p><strong>PTC Products Docker Images</strong><br>These images run the core PTC products (such as the Thingworx platform and Connection Server).</p>
+<ul>
+<li><strong>Acquisition:</strong> PTC does not provide pre-built Docker images. Instead, the Dockerfiles for these products are available on the PTC product download web pages.</li>
+<li><strong>Action Required:</strong> Follow the official guidance provided on these pages to build the Docker images from the supplied Dockerfiles.</li>
+</ul>
+</li>
+<li>
+<p><strong>Additional Tools for Keystore Creation and Python Script Execution</strong><br>These tools provide essential functionalities like creating keystores for certificates and executing necessary Python scripts.</p>
+<ul>
+<li><strong>Tools Included:</strong>
+<ul>
+<li><code>msa-tools-keystore-creator</code> for keystore and certificate creation.</li>
+<li><code>twx-docker-python</code> for executing Python scripts.</li>
+</ul>
+</li>
+<li><strong>Acquisition:</strong> The Dockerfiles for these utilities are provided as part of this package.</li>
+<li><strong>Action Required:</strong> Build these Docker images locally from the supplied Dockerfiles.</li>
+</ul>
+</li>
+<li>
+<p><strong>Docker Images for Extensions</strong><br>Extensions are an important part of building a Thingworx solution, and they can originate from PTC, customers, or third parties.</p>
+<ul>
+<li><strong>Purpose:</strong> Packaging extensions as Docker images makes them easier to manage and deploy.</li>
+<li><strong>Action Required:</strong> Create Docker images for each extension following a general build process. This approach simplifies the integration, version control, and deployment of these components.</li>
+</ul>
+</li>
+<li>
+<p><strong>Special Case – eMessage Connector</strong><br>Some PTC products may not provide their Dockerfiles directly via the download pages.</p>
+<ul>
+<li><strong>Example:</strong> The eMessage Connector falls into this category.</li>
+<li><strong>Acquisition:</strong> The Dockerfile for the eMessage Connector, which is required for this series, is shared directly with you.</li>
+<li><strong>Action Required:</strong> Use the provided Dockerfile to build the Docker image for the eMessage Connector.</li>
+</ul>
+</li>
+</ol>
+<p>By correctly building and managing these four types of Docker images, you will ensure consistency, easy scaling, and streamlined operations throughout your containerized environment.</p>
+<h3 id="downloading-and-building-ptc-product-docker-images"><a class="header" href="#downloading-and-building-ptc-product-docker-images">Downloading and Building PTC Product Docker Images</a></h3>
+<p>Please go to PTC product download page and download different dockerfiles:</p>
+<img src="docs/03-container-registry/image-20250206020132066.png" alt="image-20250206020132066" style="zoom:50%;" />
+<img src="docs/03-container-registry/image-20250206020629295.png" alt="image-20250206020629295" style="zoom:50%;" />
+<p>The above example shows the link to the thingworx platform dockerfile, Security Tool, Ignite docker file.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Repository Name</th><th>Product</th><th>Note</th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>thingworx/cxserver-twx</td><td>connection server</td><td>9.3.0.4</td><td></td></tr>
+<tr><td>thingworx/ignite-twx</td><td>Ignite</td><td>3.22.1</td><td></td></tr>
+<tr><td>thingworx/postgresql-init-twx</td><td>Thingworx Foundation</td><td>9.7.0</td><td></td></tr>
+<tr><td>thingworx/platform-postgres</td><td>Thingworx Foundation</td><td>9.7.0</td><td></td></tr>
+<tr><td>thingworx/security-tool</td><td>Security Tool</td><td>1.5.2.149</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>How to build the above docker images will be out of the scope of this document. You need to tag each image and push all of them to the container registry you just created above.</p>
+<p>For example, you may build a docker image for thingworx/security-tool:1.5.2.149, what you need to do:</p>
+<pre><code class="language-Shell">az acr login -n $ACR_NAME
+docker image tag thingworx/security-tool:1.5.2.149 $ACR_NAME.azurecr.io/thingworx/security-tool:1.5.2.149
+docker push $ACR_NAME.azurecr.io/thingworx/security-tool:1.5.2.149
+</code></pre>
+<h3 id="build-keystore-creator-and-twx-python-images"><a class="header" href="#build-keystore-creator-and-twx-python-images">Build keystore-creator and twx-python images</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Repository Name</th><th>Product</th><th>Note</th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>thingworx/msa-tools-keystore-creator</td><td>Keystore tool</td><td>3d8db0e</td><td></td></tr>
+<tr><td>thingworx/twx-docker-python</td><td>twx-python tool</td><td>1.0.0</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<img src="_images/image-20250213001055226.png" alt="image-20250213001055226" style="zoom:50%;" />
+<p>Go to <code>msa-docker-keystore-creator</code> folder, and run: <code>build.sh</code></p>
+<p>It will create a docker image with tag: <code>thingworx/msa-tools-keystore-creator:3d8db0e</code>, then please tag it and push it to your container registry:</p>
+<pre><code class="language-Shell">docker image tag thingworx/msa-tools-keystore-creator:3d8db0e $ACR_NAME.azurecr.io/thingworx/msa-tools-keystore-creator:3d8db0e
+docker push $ACR_NAME.azurecr.io/thingworx/msa-tools-keystore-creator:3d8db0e
+</code></pre>
+<p>Go to <code>twx-docker-python</code> folder, and run: <code>build.sh</code></p>
+<p>It will create a docker image with tag: <code>thingworx/twx-docker-python:1.0.0</code>, then please tag it and push it to your container registry:</p>
+<pre><code class="language-shell">docker image tag thingworx/twx-docker-python:1.0.0 $ACR_NAME.azurecr.io/thingworx/twx-docker-python:1.0.0
+docker push $ACR_NAME.azurecr.io/thingworx/twx-docker-python:1.0.0
+</code></pre>
+<h3 id="build-docker-image-for-extensions"><a class="header" href="#build-docker-image-for-extensions">Build Docker Image for extensions</a></h3>
+<p>The following extensions need docker images:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Repository Name</th><th>Product</th><th>Note</th><th></th></tr>
+</thead>
+<tbody>
+<tr><td>thingworx/emc-ace</td><td>Axeda compatability package extension: <code>ace</code></td><td>6.2.3</td><td></td></tr>
+<tr><td>thingworx/emc-cse</td><td>Axeda compatability package extension: <code>cse</code></td><td>2.5.0</td><td></td></tr>
+<tr><td>thingworx/emc-rae</td><td>Axeda compatability package extension: <code>rae</code></td><td>3.5.0</td><td></td></tr>
+<tr><td>thingworx/emc-scm</td><td>Software content manager</td><td>9.7.0</td><td></td></tr>
+<tr><td>thingworx/emc-tuc</td><td>Thingworx Utility Core</td><td>9.7.0</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<img src="_images/image-20250213001741756.png" style="zoom:50%;" />
+<p>Using <code>scm</code> as an example:</p>
+<ol>
+<li>
+<p>go to the <code>dockers</code> folder under the <code>project</code> folder.</p>
+</li>
+<li>
+<p>copy the <code>general-ext</code> folder to a new folder: <code>emc-scm</code></p>
+<pre><code>cp -r general-ext emc-scm
+</code></pre>
+</li>
+<li>
+<p>go to the new <code>emc-scm</code> folder</p>
+</li>
+<li>
+<p>update the <code>build.env</code> file:</p>
+<ol>
+<li>the <code>TAG_VERSION</code> should be the version of the extension, here it is: <code>9.7.0</code></li>
+<li>the name should be <code>thingworx/emc-scm</code>. (you can give arbitrary name and version, but you need to ensure to use them correctly later  on in the deployment file)</li>
+</ol>
+</li>
+<li>
+<p>copy the extension (<code>.zip</code>) to the staging folder</p>
+</li>
+<li>
+<p>execute the <code>build.sh</code> file, you will get a docker image with tag: <code>thingworx/emc-scm:9.7.0</code></p>
+</li>
+<li>
+<p>tag it:</p>
+<pre><code>docker image tag thingworx/emc-scm:9.7.0 $ACR_NAME.azurecr.io/thingworx/emc-scm:9.7.0
+</code></pre>
+</li>
+<li>
+<p>push it to the CR:</p>
+<pre><code>docker push $ACR_NAME.azurecr.io/thingworx/emc-scm:9.7.0
+</code></pre>
+</li>
+</ol>
+<p>Please repeat the above steps for all extensions.</p>
+<h3 id="build-docker-image-for-emessageconnector"><a class="header" href="#build-docker-image-for-emessageconnector">Build docker image for eMessageConnector</a></h3>
+<img src="_images/image-20250213003602459.png" alt="image-20250213003602459" style="zoom:50%;" />
+<ol>
+<li>
+<p>Download eMessageConnector from PTC product download website</p>
+<ol>
+<li>
+<p>put it in the staging folder</p>
+</li>
+<li>
+<p>update the <code>APP_ARCHIVE</code> value to match the real file name.</p>
+</li>
+<li>
+<p>update the <code>APP_VERSION</code></p>
+</li>
+</ol>
+</li>
+<li>
+<p>Download amazon corretto JDK 21</p>
+<ol>
+<li>
+<p>put it in the staging folder</p>
+</li>
+<li>
+<p>update <code>JAVA_ARCHIVE</code> to match the file name.</p>
+</li>
+</ol>
+</li>
+<li>
+<p>execute the <code>build.sh</code> command and it will generate an image with tag: <code>thingworx/emc-twx:2.6.0.5</code></p>
+</li>
+<li>
+<p>tag it:</p>
+<pre><code class="language-Shell">docker image tag thingworx/emc-twx:2.6.0.5 $ACR_NAME.azurecr.io/thingworx/emc-twx:2.6.0.5
+</code></pre>
+</li>
+<li>
+<p>push it to CR:</p>
+<pre><code class="language-Shell">docker push $ACR_NAME.azurecr.io/thingworx/emc-twx:2.6.0.5
+</code></pre>
+</li>
+</ol>
+<h2 id="check-available-docker-image-in-a-container-registry"><a class="header" href="#check-available-docker-image-in-a-container-registry">Check available docker image in a container registry</a></h2>
+<p>You can use the utility in the helper folder: <code>helper/export_image_tags.sh</code> to export all repositories and tags from a container registry.</p>
+<p>On Linux/Mac</p>
+<pre><code class="language-shell">helper/export_image_tags.sh $ACR_NAME
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">helper\Export-ImageTags.ps1 $env:ACR_NAME
+</code></pre>
+<p>The above command will export a text file: <code>repository_tags.txt</code></p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="helm-chart-repository"><a class="header" href="#helm-chart-repository">Helm-Chart Repository</a></h1>
+<p>All Helm charts that the deployments in this guide use are in one public repository, <a href="https://github.com/Velotic-Field/thingworx-charts">Velotic-Field/thingworx-charts</a>. It needs no user name or token.</p>
+<h2 id="add-the-repository"><a class="header" href="#add-the-repository">Add the repository</a></h2>
+<p>The commands are the same on Linux, Mac and PowerShell:</p>
+<pre><code class="language-shell">helm repo add thingworx-charts https://velotic-field.github.io/thingworx-charts/
+helm repo update
+</code></pre>
+<p>If you added <code>thingworx-charts</code> from another address before, replace it:</p>
+<pre><code class="language-shell">helm repo add thingworx-charts https://velotic-field.github.io/thingworx-charts/ --force-update
+</code></pre>
+<h2 id="update-and-check"><a class="header" href="#update-and-check">Update and check</a></h2>
+<p>Run this command to get new chart versions:</p>
+<pre><code class="language-shell">helm repo update thingworx-charts
+</code></pre>
+<p>List the charts, and all versions of one chart:</p>
+<pre><code class="language-shell">helm search repo thingworx-charts
+helm search repo thingworx-charts/thingworx-server --versions
+</code></pre>
+<p>Get one fixed version, to check that your computer reaches the repository. This needs no login:</p>
+<pre><code class="language-shell">helm pull thingworx-charts/thingworx-server --version 1.3.4
+</code></pre>
+<h2 id="how-the-deployments-use-it"><a class="header" href="#how-the-deployments-use-it">How the deployments use it</a></h2>
+<p>Every deployment names the repository in its <code>common.yaml</code>, and Helmsman adds it when it runs:</p>
+<pre><code class="language-yaml">helmRepos:
+  thingworx-charts: "${THINGWORX_CHART_REPOSITORY}"
+</code></pre>
+<p>The address is in <code>common.env</code>:</p>
+<pre><code class="language-shell">THINGWORX_CHART_REPOSITORY: 'https://velotic-field.github.io/thingworx-charts/'
+</code></pre>
+<p>Each deployment also fixes the version of every chart, so a new version in the repository does not change it. Do not change these versions unless you have tested the combination.</p>
+<p>The monitoring stack, cert-manager and the ingress controller are installed once for each cluster. Their chapters show where their charts come from.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="aks-cluster"><a class="header" href="#aks-cluster">AKS Cluster</a></h1>
+<h2 id="load-os-variables-every-time-when-you-open-a-new-console-1"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console-1">Load OS variables every time when you open a new console</a></h2>
+<h3 id="using-environment-variables-in-kubernetes-2"><a class="header" href="#using-environment-variables-in-kubernetes-2">Using Environment Variables in Kubernetes</a></h3>
+<p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-shell">. ./helper/load-envfile.sh
+</code></pre>
+<p>On Windows Powershell:</p>
+<pre><code class="language-Powershell">helper\Load-EnvFile.ps1
+</code></pre>
+<h2 id="creating-an-aks-cluster-via-azure-portal"><a class="header" href="#creating-an-aks-cluster-via-azure-portal">Creating an AKS Cluster via Azure Portal</a></h2>
+<p>Creating an Azure Kubernetes Service (AKS) cluster through the Azure Portal is a straightforward process. Follow these steps to set up your AKS cluster and link it to your Azure Container Registry (ACR):</p>
+<ol>
+<li>
+<p><strong>Navigate to Azure Kubernetes Service</strong>:</p>
+<ul>
+<li>
+<p>Go to the <a href="https://portal.azure.com">Azure Portal</a> and access the “overview” page of your resource group:</p>
+<img src="docs/05-aks-cluster/image-20250208002855596.png" alt="image-20250208002855596" style="zoom:50%;" />
+</li>
+<li>
+<p>Search for “Kubernetes services” in the search bar and select it.</p>
+<img src="docs/05-aks-cluster/image-20250208002948712.png" alt="image-20250208002948712" style="zoom:50%;" />
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Create a New AKS Cluster</strong>:</p>
+<ul>
+<li>
+<p>Click on “Create” to create a new AKS cluster.</p>
+<img src="docs/05-aks-cluster/image-20250208003034829.png" alt="image-20250208003034829" style="zoom:50%;" />
+</li>
+<li>
+<p>Fill in the basic details such as subscription, resource group, and cluster name.</p>
+<img src="docs/05-aks-cluster/image-20250208003221222.png" alt="image-20250208003221222" style="zoom:50%;" />
+<p>On this page:</p>
+<ol>
+<li><strong>Subscription</strong>: please double check and confirm.</li>
+<li><strong>Resource Group</strong>: please select the resource group you createed in the chapter #2</li>
+<li><strong>Cluster preset configuration</strong>: choose “Dev/Test”</li>
+<li><strong>Kubernetes cluster name</strong>: Please enter the name you defined, here: <strong>dxudemo-aks</strong></li>
+<li><strong>Region</strong>: Confirm the region selected.</li>
+<li><strong>Availability zones</strong>: None</li>
+<li><strong>AKS pricing tier</strong>: Free if possible. :-)</li>
+<li><strong>Kubernetes version</strong>: 1.30.7 at the time this document is created.</li>
+<li><strong>Rest</strong>: just use default.</li>
+</ol>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Configure Node Pools</strong>:</p>
+<ul>
+<li>
+<p>Please click the <strong>agentpool</strong> to change the default node pool setting.</p>
+<img src="docs/05-aks-cluster/image-20250208003716655.png" alt="image-20250208003716655" style="zoom:50%;" />
+</li>
+<li>
+<p>Change the default system node pool settings</p>
+<img src="docs/05-aks-cluster/image-20250208003911672.png" alt="image-20250208003911672" style="zoom:50%;" />
+<p><strong>Node pool name</strong>: <strong>default</strong></p>
+<p><strong>OS SKU</strong>: Ubuntu Linux</p>
+<p><strong>Node size</strong>: Standard D8s v3 (you can choose smaller or bigger, it’s not critical)</p>
+<p><strong>Minimum node count</strong>: 1</p>
+<p><strong>Maximum node count</strong>: 20</p>
+</li>
+<li>
+<p>Click <strong>Update</strong></p>
+<p><strong>Enable virtual nodes</strong>: false</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Networking</strong>:</p>
+<ul>
+<li>
+<p><strong>Enable private cluster</strong>: false</p>
+</li>
+<li>
+<p><strong>Set authorized IP ranges</strong>: false (We will add the allowed IP list later.)</p>
+</li>
+<li>
+<p><strong>Network configuration</strong>: Azure CNI Overlay</p>
+</li>
+<li>
+<p><strong>Bring your own Azure virtual network</strong>: false</p>
+</li>
+<li>
+<p><strong>DNS name prefix</strong>: just use the proposed name.</p>
+</li>
+<li>
+<p><strong>Enable Cilium dataplane and network policy</strong>: false</p>
+</li>
+<li>
+<p><strong>Network policy</strong>: <strong>Azure</strong></p>
+<img src="docs/05-aks-cluster/image-20250210020002487.png" alt="image-20250210020002487" style="zoom:50%;" />
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Integrate with Azure Container Registry</strong>:</p>
+<ul>
+<li>
+<p>In the “Integrations” tab, please select the container registry you created in chapter #3</p>
+<img src="docs/05-aks-cluster/image-20250208004839989.png" alt="image-20250208004839989" style="zoom:50%;" />
+</li>
+<li><img src="docs/05-aks-cluster/image-20250210020132816.png" alt="image-20250210020132816" style="zoom:50%;" />
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Monitoring</strong>:</p>
+<ul>
+<li>Unselect all.</li>
+</ul>
+</li>
+<li>
+<p><strong>Security</strong>:</p>
+<ul>
+<li>
+<p>Only select <strong>Enable Image Cleaner</strong> (but it’s optional)</p>
+</li>
+<li>
+<p>You have to deselect <strong>Enable Workload Identity</strong> first, and then deselect <strong>Enable OIDC</strong></p>
+<img src="docs/05-aks-cluster/image-20250208005115905.png" alt="image-20250208005115905" style="zoom:50%;" />
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Advanced</strong>:</p>
+<ul>
+<li>Just use the proposed <strong>infrastructure resource group</strong> name, <strong>Caution</strong>: please don’t modify it.</li>
+<li>Please remember this group name, in my case, it’s <strong>MC_dxudemo-rg_dxudemo-aks_eastus</strong>. We have to use this name very often later. The pattern is: <code>MC_${RESOURCE_GROUP}_${CLUSTER_NAME}_${LOCATION}</code></li>
+</ul>
+</li>
+<li>
+<p><strong>Tags</strong>:</p>
+<ul>
+<li>You can enter any necessary tags.</li>
+</ul>
+</li>
+<li>
+<p><strong>Review and Create</strong>:</p>
+</li>
+</ol>
+<ul>
+<li>Review your settings and click “Create” to deploy the AKS cluster.</li>
+<li>You can go to have two cups of coffee before this step finishes. :-)</li>
+<li><strong>Go to resource</strong> to see the new created cluster</li>
+</ul>
+<ol start="11">
+<li>
+<p><strong>Setup public access IP ranges</strong>:</p>
+<ol>
+<li><strong>Settings</strong></li>
+<li><strong>Networking</strong></li>
+<li><strong>Public access</strong></li>
+<li><strong>Manage</strong></li>
+<li><strong>Set authorized IP ranges</strong>: true</li>
+<li><strong>Authorized IP ranges</strong>: enter the IP ranges</li>
+<li><strong>Save</strong></li>
+</ol>
+</li>
+<li>
+<p>Get credential to local:</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-Shell">az aks get-credentials -n ${CLUSTER_NAME} -g ${RESOURCE_GROUP} --admin
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">az aks get-credentials `
+    --name $env:CLUSTER_NAME `
+    --resource-group $env:RESOURCE_GROUP `
+    --admin
+</code></pre>
+</li>
+<li>
+<p>Use <code>k9s</code> to check</p>
+<p>If you have <code>k9s</code> installed, you can use it to check the cluster status now: (<strong>PRESS <em>0</em></strong> to see all namespaces)</p>
+<img src="docs/05-aks-cluster/image-20250208021918180.png" alt="image-20250208021918180" style="zoom:50%;" />
+</li>
+</ol>
+<h2 id="creating-an-aks-cluster-via-azure-cli"><a class="header" href="#creating-an-aks-cluster-via-azure-cli">Creating an AKS Cluster via Azure CLI</a></h2>
+<p>For those who prefer using the command line, the Azure CLI provides a powerful way to create and manage AKS clusters. Follow these steps to create an AKS cluster and link it to your ACR:</p>
+<ol>
+<li>
+<p>Create the cluster:</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-Shell">export SUBNET_ID=$(az network vnet show -g $RESOURCE_GROUP -n $VNET_NAME --query "subnets[0].id" -o tsv)
+
+export MY_PUBLIC_IP=$(curl -s https://ipinfo.io/ip)
+
+az aks create \
+  --resource-group ${RESOURCE_GROUP} \
+  --name ${CLUSTER_NAME} \
+  --location ${LOCATION} \
+  --vnet-subnet-id $SUBNET_ID \
+  #--docker-bridge-address 172.17.0.1/16 \
+  --service-cidr 192.168.0.0/16 \
+  --dns-service-ip 192.168.0.10 \
+  --nodepool-name default \
+  --node-count ${NODE_COUNT} \
+  --vm-set-type VirtualMachineScaleSets \
+  --enable-cluster-autoscaler \
+  --min-count 1 \
+  --max-count 20 \
+  --kubernetes-version ${KUBERNETES_VERSION} \
+  --node-vm-size ${NODE_VM_SIZE} \
+  --network-plugin azure \
+  --network-policy azure \
+  --dns-name-prefix ${CLUSTER_NAME}-dns \
+  --attach-acr ${ACR_NAME} \
+  --no-ssh-key \
+  --enable-managed-identity \
+  --api-server-authorized-ip-ranges ${MY_PUBLIC_IP}/32 \
+  --yes
+</code></pre>
+<p>On Powershell:</p>
+<pre><code># Get subnet ID
+$SUBNET_ID = az network vnet show -g $env:RESOURCE_GROUP -n $env:VNET_NAME --query "subnets[0].id" -o tsv
+
+# Get public IP
+$MY_PUBLIC_IP = (Invoke-WebRequest -Uri "https://ipinfo.io/ip" -UseBasicParsing).Content.Trim()
+
+# Create AKS cluster
+az aks create `
+    --resource-group $env:RESOURCE_GROUP `
+    --name $env:CLUSTER_NAME `
+    --location $env:LOCATION `
+    --vnet-subnet-id $SUBNET_ID `
+    --service-cidr "192.168.0.0/16" `
+    --dns-service-ip "192.168.0.10" `
+    --nodepool-name "default" `
+    --node-count $env:NODE_COUNT `
+    --vm-set-type "VirtualMachineScaleSets" `
+    --enable-cluster-autoscaler `
+    --min-count 1 `
+    --max-count 20 `
+    --kubernetes-version $env:KUBERNETES_VERSION `
+    --node-vm-size $env:NODE_VM_SIZE `
+    --network-plugin "azure" `
+    --network-policy "azure" `
+    --dns-name-prefix "$env:CLUSTER_NAME-dns" `
+    --attach-acr $env:ACR_NAME `
+    --no-ssh-key `
+    --enable-managed-identity `
+    --api-server-authorized-ip-ranges "$MY_PUBLIC_IP/32" `
+    --yes
+</code></pre>
+</li>
+<li>
+<p>Integrate with Container Registry</p>
+<p>On Linux/Mac:</p>
+<pre><code>az aks update \
+  --resource-group ${RESOURCE_GROUP} \
+  --name ${CLUSTER_NAME} \
+  --attach-acr ${ACR_NAME}
+</code></pre>
+<p>On Powershell:</p>
+<pre><code>az aks update `
+    --resource-group $RESOURCE_GROUP `
+    --name $CLUSTER_NAME `
+    --attach-acr $ACR_NAME
+</code></pre>
+</li>
+<li>
+<p>Use k9s to check (same as last chapter)</p>
+</li>
+</ol>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="monitoring-stack"><a class="header" href="#monitoring-stack">Monitoring Stack</a></h1>
+<h2 id="load-os-variables-every-time-when-you-open-a-new-console-2"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console-2">Load OS variables every time when you open a new console</a></h2>
+<h3 id="using-environment-variables-in-kubernetes-3"><a class="header" href="#using-environment-variables-in-kubernetes-3">Using Environment Variables in Kubernetes</a></h3>
+<p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-shell">. ./helper/load-envfile.sh
+</code></pre>
+<p>On Windows Powershell:</p>
+<pre><code class="language-Powershell">helper\Load-EnvFile.ps1
+</code></pre>
+<h2 id="introduction-to-the-monitoring-stack"><a class="header" href="#introduction-to-the-monitoring-stack">Introduction to the Monitoring Stack</a></h2>
+<p>A Monitoring Stack is essential for observing and managing the health and performance of your applications and infrastructure. It provides insights into system performance, resource utilization, and application behavior, enabling proactive issue resolution and optimization.</p>
+<p>You need to add the <strong>Prometheus Community Charts</strong> to your local helm repository:</p>
+<pre><code class="language-Shell">helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+
+helm repo update
+</code></pre>
+<h2 id="installing-required-custom-resource-definitions-crds"><a class="header" href="#installing-required-custom-resource-definitions-crds">Installing Required Custom Resource Definitions (CRDs)</a></h2>
+<p>Custom Resource Definitions (CRDs) extend Kubernetes capabilities by allowing you to define custom resources. To set up a monitoring stack, you need to install the necessary CRDs:</p>
+<ol>
+<li><strong>Install CRDs</strong>:
+<ul>
+<li>Use the following command to apply CRDs for your monitoring stack:
+<pre><code class="language-bash">kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_alertmanagerconfigs.yaml
+kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_alertmanagers.yaml
+kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_podmonitors.yaml
+kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_probes.yaml
+kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_prometheuses.yaml
+kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_prometheusrules.yaml
+kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_servicemonitors.yaml
+kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_thanosrulers.yaml
+</code></pre>
+</li>
+</ul>
+</li>
+</ol>
+<h2 id="installing-a-monitoring-stack-using-helm"><a class="header" href="#installing-a-monitoring-stack-using-helm">Installing a Monitoring Stack using Helm</a></h2>
+<p>Helm is a package manager for Kubernetes that simplifies the deployment of applications. Follow these steps to install a monitoring stack using Helm:</p>
+<ol>
+<li>
+<p><strong>Add Helm Repository</strong>:</p>
+<ul>
+<li>Add the Helm repository containing the monitoring stack charts:
+<pre><code class="language-bash">helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+</code></pre>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Prepare values.yaml file</strong></p>
+<p>Copy the <code>stable-prometheus-operator-values.yaml</code> file from the templates folder to the cluster subfolder and modify the <code>adminPassword: thingworx</code> to what you need.</p>
+<p>On Linux/Mac:</p>
+<pre><code>envsubst &lt; templates/prometheus-operator-values.tpl.yaml &gt; cluster/prometheus-operator-values.yaml
+</code></pre>
+</li>
+<li>
+<p><strong>Install the Monitoring Stack</strong>:</p>
+<ul>
+<li>
+<p>Use Helm to install the monitoring stack:</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-bash">helm upgrade --install stable-prometheus-operator \
+    -f cluster/prometheus-operator-values.yaml \
+    prometheus-community/kube-prometheus-stack \
+    --version 34.10.0 \
+    --namespace monitoring \
+    --create-namespace
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">helm upgrade --install stable-prometheus-operator `
+    -f cluster/prometheus-operator-values.yaml `
+    prometheus-community/kube-prometheus-stack `
+    --version 34.10.0 `
+    --namespace monitoring `
+    --create-namespace
+</code></pre>
+</li>
+</ul>
+<ol start="4">
+<li>
+<p>Check the pods deployment status:</p>
+<pre><code>kubectl get pods -n monitoring
+</code></pre>
+<img src="docs/06-monitoring-stack/image-20250208023236402.png" alt="image-20250208023236402" style="zoom:50%;" />
+</li>
+<li>
+<p>Validate the installation of <code>Prometheus</code></p>
+<pre><code class="language-Shell">kubectl port-forward --namespace=monitoring svc/stable-prometheus-operator-prometheus 9090:9090
+</code></pre>
+<img src="docs/06-monitoring-stack/image-20250208023337507.png" alt="image-20250208023337507" style="zoom:50%;" />
+<p>You can access the <strong>Prometheus</strong> user interface at: <strong>http://localhost:9090/</strong></p>
+<img src="docs/06-monitoring-stack/image-20250208023507172.png" alt="image-20250208023507172" style="zoom:50%;" />
+<p>Press <strong>CtrolC</strong> to stop the port forward</p>
+</li>
+<li>
+<p>Validate the installation of <code>Grafana</code></p>
+<pre><code class="language-Shell">kubectl port-forward --namespace=monitoring svc/stable-prometheus-operator-grafana 8080:80
+</code></pre>
+<img src="docs/06-monitoring-stack/image-20250208023708768.png" alt="image-20250208023708768" style="zoom:50%;" />
+<p>You can access the interface at: http://localhost:8080/ ; the default credential is: <strong>admin/thingworx</strong></p>
+<img src="docs/06-monitoring-stack/image-20250208023747449.png" alt="image-20250208023747449" style="zoom:50%;" />
+</li>
+</ol>
+</li>
+</ol>
+<h2 id="load-additional-dashboards"><a class="header" href="#load-additional-dashboards">Load additional dashboards</a></h2>
+<p>There are about 15 dashboards in the <code>dashboards</code> folder, you can load all of them into the monitoring stack.</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-Shell">helper/label-dashboards.sh ./dashboards/
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">helper\Label-Dashboards.sh .\dashboards\
+</code></pre>
+<p>You will see new loaded dashboards in Grafana:</p>
+<img src="_images/image-20250213012459324.png" alt="image-20250213012459324" style="zoom:50%;" />
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="certificate-manager"><a class="header" href="#certificate-manager">Certificate Manager</a></h1>
+<h2 id="load-os-variables-every-time-when-you-open-a-new-console-3"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console-3">Load OS variables every time when you open a new console</a></h2>
+<h3 id="using-environment-variables-in-kubernetes-4"><a class="header" href="#using-environment-variables-in-kubernetes-4">Using Environment Variables in Kubernetes</a></h3>
+<p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-shell">. ./helper/load-envfile.sh
+</code></pre>
+<p>On Windows Powershell:</p>
+<pre><code class="language-Powershell">helper\Load-EnvFile.ps1
+</code></pre>
+<h2 id="introduction-to-the-role-of-certificate-manager"><a class="header" href="#introduction-to-the-role-of-certificate-manager">Introduction to the Role of Certificate Manager</a></h2>
+<p>A Certificate Manager is a tool that automates the management of SSL/TLS certificates, which are essential for securing communications over the internet. It handles the issuance, renewal, and revocation of certificates, ensuring that your applications and services remain secure and compliant with industry standards.</p>
+<h2 id="installing-a-certificate-manager-using-helm"><a class="header" href="#installing-a-certificate-manager-using-helm">Installing a Certificate Manager using Helm</a></h2>
+<p>Helm is a package manager for Kubernetes that simplifies the deployment of applications. To install a Certificate Manager, such as cert-manager, follow these steps:</p>
+<ol>
+<li>
+<p><strong>Add the Jetstack Helm Repository</strong>:</p>
+<ul>
+<li>Add the repository that contains the cert-manager Helm chart:
+<pre><code class="language-bash">helm repo add jetstack https://charts.jetstack.io
+helm repo update
+</code></pre>
+</li>
+</ul>
+</li>
+<li>
+<p>Copy <code>templates/cert-manager-values.yaml</code> to the <code>cluster</code> subfolder</p>
+<p>On Linux/Mac:</p>
+<pre><code>cp templates/cert-manager-values.yaml cluster/
+</code></pre>
+</li>
+<li>
+<p><strong>Install cert-manager</strong>:</p>
+<ul>
+<li>Use Helm to install cert-manager in your Kubernetes cluster:
+<pre><code class="language-Shell">helm install cert-manager jetstack/cert-manager --namespace cert-manager \
+    --create-namespace \
+    --version 1.5.4 \
+    --set installCRDs=true \
+    -f cluster/cert-manager-values.yaml
+</code></pre>
+</li>
+</ul>
+<img src="docs/07-certificate-manager/image-20250208024402506.png" alt="image-20250208024402506" style="zoom:50%;" />
+</li>
+<li>
+<p>Validation</p>
+<pre><code>kubectl get pods --namespace cert-manager
+</code></pre>
+<img src="docs/07-certificate-manager/image-20250208024446712.png" alt="image-20250208024446712" style="zoom:50%;" />
+</li>
+<li>
+<p>Create a local CA</p>
+<p>Copy the <code>templates/cert-manager-validation-ca.yaml</code> to the <code>cluster</code> subfolder.</p>
+<p>On Linux/Mac:</p>
+<pre><code>cp templates/cert-manager-validation-ca.yaml cluster/
+</code></pre>
+<pre><code class="language-Shell">kubectl apply -n cert-manager-validation -f cluster/cert-manager-validation-ca.yaml
+</code></pre>
+<img src="docs/07-certificate-manager/image-20250208024751894.png" alt="image-20250208024751894" style="zoom:50%;" />
+</li>
+<li>
+<p>Create the <strong>Issuer</strong> that will use the local CA:</p>
+<p>Copy the <code>templates/cert-manager-validation-issuer.yaml</code> to the <code>cluster</code> subfolder.</p>
+<p>On Linux/Mac:</p>
+<pre><code>cp templates/cert-manager-validation-issuer.yaml cluster/
+</code></pre>
+<pre><code class="language-Shell">kubectl apply -n cert-manager-validation -f cluster/cert-manager-validation-issuer.yaml
+</code></pre>
+<img src="docs/07-certificate-manager/image-20250208025009605.png" alt="image-20250208025009605" style="zoom:50%;" />
+</li>
+<li>
+<p>Create <strong>Certificate</strong> to be signed with our internal CA:</p>
+<p>Copy the <code>templates/cert-manager-validation-cert.yaml</code> to the <code>cluster</code> subfolder.</p>
+<p>On Linux/Mac:</p>
+<pre><code>cp templates/cert-manager-validation-cert.yaml cluster/
+</code></pre>
+<pre><code class="language-Shell">kubectl apply -n cert-manager-validation -f cluster/cert-manager-validation-cert.yaml
+</code></pre>
+<img src="docs/07-certificate-manager/image-20250208025205439.png" alt="image-20250208025205439" style="zoom:50%;" />
+</li>
+<li>
+<p>Validate</p>
+<p>On Linux/Mac:</p>
+<pre><code>kubectl get -A certs,certificaterequests | grep -C5 --color 'True\|False'
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">kubectl get -A certs,certificaterequests | Select-String -Pattern 'True|False' -Context 5,5
+</code></pre>
+<img src="docs/07-certificate-manager/image-20250208025429121.png" alt="image-20250208025429121" style="zoom:50%;" />
+</li>
+<li>
+<p>Check the secret:</p>
+<pre><code class="language-Shell">kubectl -n cert-manager-validation get secret
+</code></pre>
+<img src="docs/07-certificate-manager/image-20250208025545660.png" alt="image-20250208025545660" style="zoom:50%;" />
+</li>
+</ol>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="dns-zone-and-public-ip"><a class="header" href="#dns-zone-and-public-ip">DNS Zone and Public IP</a></h1>
+<h2 id="load-os-variables-every-time-when-you-open-a-new-console-4"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console-4">Load OS variables every time when you open a new console</a></h2>
+<h3 id="using-environment-variables-in-kubernetes-5"><a class="header" href="#using-environment-variables-in-kubernetes-5">Using Environment Variables in Kubernetes</a></h3>
+<p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-shell">. ./helper/load-envfile.sh
+</code></pre>
+<p>On Windows Powershell:</p>
+<pre><code class="language-Powershell">helper\Load-EnvFile.ps1
+</code></pre>
+<h2 id="introduction-to-the-role-of-dns-zone"><a class="header" href="#introduction-to-the-role-of-dns-zone">Introduction to the Role of DNS Zone</a></h2>
+<p>A DNS Zone is a distinct part of the domain namespace that is managed by a particular organization or administrator. It contains DNS records for a domain, which map domain names to IP addresses, enabling users to access resources using human-readable names instead of numeric IP addresses.</p>
+<h3 id="dns-configuration-in-thingworx-deployments"><a class="header" href="#dns-configuration-in-thingworx-deployments">DNS Configuration in Thingworx Deployments</a></h3>
+<p>In each Thingworx deployment, two or three unique access endpoints are created:</p>
+<ol>
+<li><strong>User Access:</strong> A dedicated Thingworx URL for end-user interactions.</li>
+<li><strong>AlwaysOn Devices:</strong> An endpoint for devices that communicate using the AlwaysOn protocol (via WebSocket).</li>
+<li><strong>Axeda Devices:</strong> An endpoint for devices using the Axeda protocol.</li>
+</ol>
+<p>For security reasons, every one of these endpoints must be accessed over HTTPS. This requirement means that each endpoint needs a fully qualified domain name (FQDN) to uniquely identify it. Thus, you must set up appropriate DNS records to resolve these FQDNs to the correct public IP addresses. Additionally, each domain should have a valid SSL/TLS certificate installed to secure traffic.</p>
+<p>In this series, it is assumed that you have the authority to create and manage a DNS Zone and that you hold the “DNS Zone Contributor” role. This permission is essential for enabling automated certificate issuance via Let’s Encrypt.</p>
+<h4 id="using-the-pre-configured-demo-dns-zone"><a class="header" href="#using-the-pre-configured-demo-dns-zone">Using the Pre-configured Demo DNS Zone</a></h4>
+<p>For readers who have access to the subscription used in this demonstration, a DNS Zone named <strong>demo.edc.devops.twx.velotic.io</strong> has already been set up for immediate use. Within this zone, domain names follow the pattern:</p>
+<pre><code>*.CLUSTER_NAME.demo.edc.devops.twx.velotic.io
+</code></pre>
+<p>With this configuration, Cert Manager can automatically request and obtain the necessary certificates.</p>
+<h4 id="setting-up-your-own-dns-zone"><a class="header" href="#setting-up-your-own-dns-zone">Setting Up Your Own DNS Zone</a></h4>
+<p>If you do not have access to the pre-provisioned subscription, it is advisable to create a DNS Zone in the subscription where your cluster is deployed. Ensure you are granted “DNS Zone Contributor” rights. For example, if your organization owns the domain <strong>demotest.io</strong>, you might set up a new DNS Zone such as <strong>demo.demotest.io</strong>. You would then create an NS record in <strong>demotest.io</strong> to delegate DNS management to the new DNS Zone. (The detailed process for subdomain delegation is beyond the scope of this document.)</p>
+<h4 id="alternative-approaches"><a class="header" href="#alternative-approaches">Alternative Approaches</a></h4>
+<ul>
+<li>
+<p><strong>Wildcard DNS Record in an Existing Domain:</strong><br>If you lack the permissions to create a new DNS Zone, consider asking your organization to add a wildcard DNS record. The recommended naming pattern is:</p>
+<pre><code>*.CLUSTER_NAME.yourdomain.com
+</code></pre>
+<p>For instance, if your cluster is named <code>demo-aks</code> and your domain is <strong>demotest.io</strong>, you can create a wildcard A record or CNAME record such as <code>*.demo-aks.demotest.io</code> that maps to your public IP address. Note that in this scenario, you must manually obtain and manage your SSL/TLS certificates—uploading them (for example, via a ConfigMap) to your cluster during deployment.</p>
+</li>
+<li>
+<p><strong>No DNS Modification Access:</strong><br>In the event that you do not have permission to modify any DNS records, you must resort to alternative methods to obtain valid certificates. The specifics of these alternative approaches are beyond the scope of this article.</p>
+</li>
+</ul>
+<p>For the purposes of this guide, we assume that you have access to and can manage the pre-configured DNS Zone <strong>demo.edc.devops.twx.velotic.io</strong>.</p>
+<h2 id="create-public-ip"><a class="header" href="#create-public-ip">Create Public IP</a></h2>
+<h3 id="1-create-a-public-ip"><a class="header" href="#1-create-a-public-ip">1. Create a public IP</a></h3>
+<pre><code class="language-Shell">export MC_RESOURCE_GROUP=$(az aks show -g $RESOURCE_GROUP -n $CLUSTER_NAME --query nodeResourceGroup  -o tsv)
+
+az network public-ip create -g $MC_RESOURCE_GROUP --name $IP_NAME --sku Standard --allocation-method static
+</code></pre>
+<img src="docs/08-dns-zone-public-ip/image-20250208181935129.png" alt="image-20250208181935129" style="zoom:50%;" />
+<h3 id="2-add-dns-record-for-the-public-ip"><a class="header" href="#2-add-dns-record-for-the-public-ip">2 Add DNS record for the public IP</a></h3>
+<pre><code class="language-Shell">export IP_ADDRESS=$(az network public-ip show -g $MC_RESOURCE_GROUP -n $IP_NAME --query "{address: ipAddress}" -o tsv)
+
+az network dns record-set a add-record --resource-group $DNS_ZONE_RESOURCE_GROUP \
+    --zone-name $DNS_ZONE_NAME \
+    --record-set-name "*.$CLUSTER_NAME" \
+    --ipv4-address $IP_ADDRESS
+</code></pre>
+<p><strong>Caution</strong>: without the double quotes, you may encounter an error on some shell, for example, <code>zsh</code>. Some shell may try to perform filename globbing on the unquoted * in the command line.</p>
+<img src="docs/08-dns-zone-public-ip/image-20250208182735591.png" alt="image-20250208182735591" style="zoom:50%;" />
+<h3 id="3-validate"><a class="header" href="#3-validate">3. validate</a></h3>
+<p>The <code>test-app</code> is not a real name yet. But we can use this approach to validate the DNS resolver:</p>
+<pre><code class="language-Shell">host test-app.${CLUSTER_NAME}.${DNS_ZONE_NAME}
+</code></pre>
+<img src="docs/08-dns-zone-public-ip/image-20250208183020871.png" alt="image-20250208183020871" style="zoom:50%;" />
+<h3 id="4-create-rbac-service-principal"><a class="header" href="#4-create-rbac-service-principal">4. Create RBAC service principal</a></h3>
+<pre><code>export ZONE_ID=$(az network dns zone show --name $DNS_ZONE_NAME --resource-group $DNS_ZONE_RESOURCE_GROUP  --query id -o tsv)
+
+export SP_NAME=${CLUSTER_NAME}-cert-manager
+
+az ad sp create-for-rbac --name $SP_NAME \
+    --role "DNS Zone Contributor" \
+    --scopes $ZONE_ID \
+    --query "[appId,password]" \
+    --only-show-errors \
+    -o tsv &gt; cluster/sp_credentials.txt
+</code></pre>
+<p>Verify Service Principal creation:</p>
+<pre><code class="language-shell">az ad sp list --display-name $SP_NAME
+</code></pre>
+<img src="docs/08-dns-zone-public-ip/image-20250208183501589.png" alt="image-20250208183501589" style="zoom:50%;" />
+<h3 id="5-create-client-secret"><a class="header" href="#5-create-client-secret">5. Create Client Secret</a></h3>
+<pre><code class="language-Shell">export SP_ID=$(awk 'NR==1{print $1}' cluster/sp_credentials.txt)
+export SP_PASSWORD=$(awk 'NR==2{print $1}' cluster/sp_credentials.txt)
+
+export SUBSCRIPTION_ID=$(az account show --name $SUBSCRIPTION_NAME --query id -o tsv)
+
+#export SECRET_NAME=cert-manager-azuredns-secret
+#export CLUSTER_ISSUER_NAME=letsencrypt-cluster-issuer
+export EMAIL_ID=&lt;your-email&gt;
+
+kubectl create secret generic $SECRET_NAME --namespace cert-manager --from-literal=CLIENT_SECRET=$SP_PASSWORD
+</code></pre>
+<h3 id="6-create-cluster-issuer"><a class="header" href="#6-create-cluster-issuer">6. Create Cluster Issuer</a></h3>
+<pre><code>envsubst &lt; templates/cluster-issuer.tpl.yaml &gt; cluster/cluster-issuer.yaml
+</code></pre>
+<pre><code>kubectl apply -f cluster/cluster-issuer.yaml
+</code></pre>
+<pre><code>kubectl get clusterissuers
+</code></pre>
+<img src="docs/08-ingress-dns-zone-and-public-ip/image-20250210224629811.png" alt="image-20250210224629811" style="zoom:50%;" />
+<h3 id="7-create-certificate"><a class="header" href="#7-create-certificate">7. Create certificate</a></h3>
+<pre><code class="language-Shell">envsubst &lt; templates/certificate.tpl.yaml &gt; cluster/certificate.yaml
+</code></pre>
+<pre><code>kubectl apply -f cluster/certificate.yaml
+</code></pre>
+<pre><code>kubectl get certificate -n kube-system
+</code></pre>
+<img src="docs/08-ingress-dns-zone-and-public-ip/image-20250210225136756.png" alt="image-20250210225136756" style="zoom:50%;" />
+<p>It may take few minutes for the <code>Ready</code> status to show <strong>true</strong></p>
+<img src="docs/08-ingress-dns-zone-and-public-ip/image-20250210022816734.png" alt="image-20250210022816734" style="zoom:50%;" />
+<h2 id="create-ingress"><a class="header" href="#create-ingress">Create Ingress</a></h2>
+<p>The <code>ingressClass</code> name is <code>nginx</code>.</p>
+<pre><code>envsubst &lt; templates/ingress-values.tpl.yaml &gt; cluster/ingress-values.yaml
+</code></pre>
+<p>Please double check the generated <code>cluster/ingress-values.yaml</code> file and make sure the field <code>loadBalancerIP</code> has the right public IP you created and the field <code>default-ssl-certificate</code> has the right name as you configured in the <code>.env</code> file</p>
+<img src="docs/08-ingress-dns-zone-and-public-ip/image-20250210235945303.png" alt="image-20250210235945303" style="zoom:50%;" />
+<pre><code>helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
+    --namespace ingress-nginx \
+    --create-namespace \
+    --version 4.7.1 \
+    -f cluster/ingress-values.yaml
+</code></pre>
+<img src="docs/08-dns-zone-public-ip/image-20250208190529667.png" alt="image-20250208190529667" style="zoom:50%;" />
+<h2 id="validate-the-ingress-and-certificate-issuer"><a class="header" href="#validate-the-ingress-and-certificate-issuer">Validate the ingress and certificate issuer</a></h2>
+<pre><code>envsubst &lt; templates/sample-deployment.tpl.yaml &gt; cluster/sample-deployment.yaml
+</code></pre>
+<pre><code>kubectl apply -f cluster/sample-deployment.yaml 
+</code></pre>
+<img src="docs/08-dns-zone-public-ip/image-20250209000910527.png" alt="image-20250209000910527" style="zoom:50%;" />
+<img src="docs/08-dns-zone-public-ip/image-20250209000930999.png" alt="image-20250209000930999" style="zoom:50%;" />
+<h2 id="update-the-public-entry-point-to-grafana"><a class="header" href="#update-the-public-entry-point-to-grafana">Update the public entry point to Grafana</a></h2>
+<p>The Grafana deployed in chapter 6 doesn’t have a public accessible entry point. Since we have Ingress and public IP now, we can configure it to have a public accessible entry point.</p>
+<p>Go to edit <code>cluster/prometheus-operator-values.yaml</code> file and uncomment the lines for <code>ingress</code>:</p>
+<img src="docs/08-ingress-dns-zone-and-public-ip/image-20250211235359943.png" alt="image-20250211235359943" style="zoom:50%;" />
+<p><strong>Caution</strong>: You’d better use the <code>Ctrl + / </code> on Windows or <code>cmd + /</code> on Mac to uncomment. If you manually remove the leading <code>#</code>, please make sure don’t mess up the indent.</p>
+<p>Then, run the following command (again):</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-Shell">helm upgrade --install stable-prometheus-operator \
+     -f cluster/prometheus-operator-values.yaml \
+     prometheus-community/kube-prometheus-stack \
+     --version 34.10.0 \
+     --namespace monitoring \
+     --create-namespace
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Shell">helm upgrade --install stable-prometheus-operator `
+     -f cluster/prometheus-operator-values.yaml `
+     prometheus-community/kube-prometheus-stack `
+     --version 34.10.0 `
+     --namespace monitoring `
+     --create-namespace
+</code></pre>
+<p>Few minutes later, you should be able to access: https://grafana.cluster_name.dns_zone_name, in my case: it’s https://grafana.dxudemo-aks.demo.edc.devops.twx.velotic.io</p>
+<img src="docs/08-ingress-dns-zone-and-public-ip/image-20250211235751626.png" alt="image-20250211235751626" style="zoom:50%;" />
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="azure-postgresql-flexible-server"><a class="header" href="#azure-postgresql-flexible-server">Azure PostgreSQL Flexible Server</a></h1>
+<h2 id="load-os-variables-every-time-when-you-open-a-new-console-5"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console-5">Load OS variables every time when you open a new console</a></h2>
+<h3 id="using-environment-variables-in-kubernetes-6"><a class="header" href="#using-environment-variables-in-kubernetes-6">Using Environment Variables in Kubernetes</a></h3>
+<p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-shell">. ./helper/load-envfile.sh
+</code></pre>
+<p>On Windows Powershell:</p>
+<pre><code class="language-Powershell">helper\Load-EnvFile.ps1
+</code></pre>
+<h2 id="create-a-postgresql-flexible-server"><a class="header" href="#create-a-postgresql-flexible-server">Create a Postgresql Flexible Server</a></h2>
+<ol>
+<li>
+<p>Go to your resource group in Azure Portal
+<img src="docs/09-azure-postgresql-flexible-server/image-20250209011452569.png" alt="image-20250209011452569" style="zoom:50%;" /></p>
+</li>
+<li>
+<p>Search for <code>Azure Database for PostgreSQL - Flexible Server</code></p>
+<img src="docs/09-azure-postgresql-flexible-server/image-20250209011728462.png" alt="image-20250209011728462" style="zoom:50%;" />
+</li>
+<li>
+<p><strong>Basics</strong></p>
+<img src="docs/09-azure-postgresql-flexible-server/image-20250209011848831.png" alt="image-20250209011848831" style="zoom:40%;" />
+</li>
+<li>
+<p><strong>High Availability and password</strong></p>
+<img src="docs/09-azure-postgresql-flexible-server/image-20250209012019611.png" alt="image-20250209012019611" style="zoom:40%;" />
+</li>
+<li>
+<p><strong>Networking</strong></p>
+<img src="docs/09-azure-postgresql-flexible-server/image-20250209012207465.png" alt="image-20250209012207465" style="zoom:40%;" />
+<img src="docs/09-azure-postgresql-flexible-server/image-20250209012255583.png" alt="image-20250209012255583" style="zoom:40%;" />
+</li>
+<li>
+<p><strong>Security</strong></p>
+<img src="docs/09-azure-postgresql-flexible-server/image-20250209012322473.png" alt="image-20250209012322473" style="zoom:50%;" />
+</li>
+<li>
+<p><strong>Tags</strong></p>
+<p>You can enter any tag and value here.</p>
+</li>
+<li>
+<p><strong>Final Result</strong></p>
+<p>Please take a note of the “Server Name”, it will be used in the later test.</p>
+<img src="docs/09-azure-postgresql-flexible-server/image-20250209013202748.png" alt="image-20250209013202748" style="zoom:30%;" />
+</li>
+<li>
+<p><strong>Change Database Spec if needed</strong></p>
+<p>You can change the <strong>Compute</strong> setting to get more database power</p>
+</li>
+</ol>
+<img src="docs/09-azure-postgresql-flexible-server/image-20250209013335564.png" alt="image-20250209013335564" style="zoom:40%;" />
+<h2 id="validate-the-endpoint-connectivity"><a class="header" href="#validate-the-endpoint-connectivity">validate the endpoint connectivity</a></h2>
+<p>How to validate the endpoint connectivity:</p>
+<ol>
+<li>Start a “busybox” pod:</li>
+</ol>
+<pre><code class="language-Shell">kubectl run -it --rm debug --image=busybox --restart=Never -- sh
+</code></pre>
+<ol start="2">
+<li>try to use <code>nslookup</code> command to resolve the database full name to IP address</li>
+</ol>
+<pre><code class="language-Shell">nslookup $DB_SERVER_NAME.postgres.database.azure.com
+</code></pre>
+<img src="docs/09-azure-postgresql-flexible-server/image-20250210222214055.png" alt="image-20250210222214055" style="zoom:30%;" />
+<img src="docs/09-azure-postgresql-flexible-server/image-20250210222312574.png" alt="image-20250210222312574" style="zoom:50%;" />
+<ol start="3">
+<li>Make sure the IP address you got from the above step is the same in this step.</li>
+</ol>
+<img src="docs/09-azure-postgresql-flexible-server/image-20250210222551334.png" alt="image-20250210222551334" style="zoom:50%;" />
+<h2 id="how-to-validate-the-database-connectivity"><a class="header" href="#how-to-validate-the-database-connectivity">How to validate the database connectivity:</a></h2>
+<p>Use the server name and password from your <code>.env</code> file:</p>
+<pre><code>kubectl run -it --rm pg-client --image=postgres --restart=Never --env="PGPASSWORD=${DB_ADMIN_PASSWORD}" -- psql -h ${DB_SERVER_NAME}.postgres.database.azure.com -U ${DB_ADMIN_USER} -d postgres
+</code></pre>
+<img src="docs/09-azure-postgresql-flexible-server/image-20250210223553879.png" alt="image-20250210223553879" style="zoom:50%;" />
+<p>Type <code>\l</code> to list the current databases.</p>
+<p>Type <code>\q</code> to quit.</p>
+<img src="docs/09-azure-postgresql-flexible-server/image-20250210223103342.png" alt="image-20250210223103342" style="zoom:50%;" />
+<p>Done!</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="storage-account"><a class="header" href="#storage-account">Storage Account</a></h1>
+<h2 id="load-os-variables-every-time-when-you-open-a-new-console-6"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console-6">Load OS variables every time when you open a new console</a></h2>
+<h3 id="using-environment-variables-in-kubernetes-7"><a class="header" href="#using-environment-variables-in-kubernetes-7">Using Environment Variables in Kubernetes</a></h3>
+<p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
+<p>On Linux/Mac:</p>
+<pre><code class="language-shell">. ./helper/load-envfile.sh
+</code></pre>
+<p>On Windows Powershell:</p>
+<pre><code class="language-Powershell">helper\Load-EnvFile.ps1
+</code></pre>
+<h2 id="create-premium-storage-account-from-azure-portal"><a class="header" href="#create-premium-storage-account-from-azure-portal">Create Premium Storage Account from Azure Portal</a></h2>
+<ol>
+<li>Please go to your managed resource group (aka infrastructure group) and select “create”</li>
+</ol>
+<img src="docs/10-storage-account/image-20250209013548908.png" alt="image-20250209013548908" style="zoom:40%;" />
+<ol start="2">
+<li>Search and select “storage account”</li>
+</ol>
+<img src="docs/10-storage-account/image-20250209013713123.png" alt="image-20250209013713123" style="zoom:50%;" />
+<ol start="3">
+<li>
+<p><strong>Basics</strong></p>
+<p>Please make sure to the selected “Resource Group” is your infrastructure resource group and the primary service is <code>Azure Files</code></p>
+</li>
+</ol>
+<img src="docs/10-storage-account/image-20250210000238626.png" alt="image-20250210000238626" style="zoom:40%;" />
+<ol start="4">
+<li>
+<p><strong>Advanced</strong></p>
+<p>You have to unselect “Require secure transfer for REST API operations” if you want to use <code>nfs</code> protocol later.</p>
+</li>
+</ol>
+<img src="docs/10-storage-account/image-20250209014006663.png" alt="image-20250209014006663" style="zoom:50%;" />
+<ol start="5">
+<li>
+<p><strong>Networking</strong></p>
+<p>For security purpose, I recommend to disable the public access and use private endpoint</p>
+</li>
+</ol>
+<img src="docs/10-storage-account/image-20250209014409972.png" alt="image-20250209014409972" style="zoom:50%;" />
+<ol start="6">
+<li>
+<p>Create private endpoint</p>
+<p><strong>Caution</strong>: please make sure the “Resource Group” is right, the <code>Storage sub-resource</code> is <code>file</code> and the <code>vnet/subnet</code> is correct.</p>
+</li>
+</ol>
+<img src="docs/10-storage-account/image-20250209014440527.png" alt="image-20250209014440527" style="zoom:50%;" />
+<ol start="7">
+<li><strong>Data protection</strong></li>
+</ol>
+<img src="docs/10-storage-account/image-20250209014532270.png" alt="image-20250209014532270" style="zoom:50%;" />
+<ol start="8">
+<li><strong>Encryption</strong></li>
+</ol>
+<img src="docs/10-storage-account/image-20250209014625709.png" alt="image-20250209014625709" style="zoom:50%;" />
+<ol start="9">
+<li>
+<p><strong>Tags</strong></p>
+<p>You can add any tag/value here.</p>
+</li>
+<li>
+<p><strong>Create</strong></p>
+</li>
+</ol>
+<img src="docs/10-storage-account/image-20250209015125268.png" alt="image-20250209015125268" style="zoom:40%;" />
+<h2 id="create-storage-class"><a class="header" href="#create-storage-class">Create Storage Class</a></h2>
+<p>We will create two storage classes here, one is for <code>nfs</code> protocol and one is for <code>smb</code> protocol.</p>
+<pre><code class="language-Shell">export MC_RESOURCE_GROUP=$(az aks show -g $RESOURCE_GROUP -n $CLUSTER_NAME --query nodeResourceGroup  -o tsv)
+envsubst &lt; templates/storage-nfs.tpl.yaml&gt;cluster/storage-nfs.yaml
+envsubst &lt; templates/storage-smb.tpl.yaml&gt;cluster/storage-smb.yaml
+</code></pre>
+<pre><code>kubectl apply -f cluster/storage-nfs.yaml
+kubectl apply -f cluster/storage-smb.yaml
+</code></pre>
+<img src="docs/10-storage-account/image-20250209015952933.png" alt="image-20250209015952933" style="zoom:50%;" />
+<img src="docs/10-storage-account/image-20250209020218792.png" alt="image-20250209020218792" style="zoom:40%;" />
+<h2 id="validate-the-endpoint"><a class="header" href="#validate-the-endpoint">Validate the endpoint:</a></h2>
+<pre><code>kubectl run -it --rm debug --image=busybox --restart=Never -- sh
+</code></pre>
+<pre><code class="language-Shell">nslookup $STORAGE_ACCOUNT_NAME.privatelink.file.core.windows.net
+</code></pre>
+<img src="docs/10-storage-account/image-20250210174614227.png" alt="image-20250210174614227" style="zoom:50%;" />
+<img src="docs/10-storage-account/image-20250210174650326.png" alt="image-20250210174650326" style="zoom:40%;" />
+<img src="docs/10-storage-account/image-20250210174734897.png" alt="image-20250210174734897" style="zoom:30%;" />
+<p>Please make sure that the two IP addresses are the same.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="how-helm-chart-helps-thingworx-deployment"><a class="header" href="#how-helm-chart-helps-thingworx-deployment">How Helm Chart Helps Thingworx Deployment</a></h1>
+<h2 id="overview-of-thingworx-platform-deployment"><a class="header" href="#overview-of-thingworx-platform-deployment">Overview of Thingworx Platform Deployment</a></h2>
+<p>Thingworx platform deployment on Azure Kubernetes Service (AKS) involves multiple components that work together to ensure a scalable, reliable, and high-performance system. The deployment can be either Standalone (single node) or High Availability (HA) with multiple nodes. Let’s explore the architecture and relationships between these components.</p>
+<h3 id="high-level-architecture"><a class="header" href="#high-level-architecture">High-Level Architecture</a></h3>
+<p>Below is a comprehensive architecture diagram showing the relationships between all components in a Thingworx HA deployment:</p>
+<img src="docs/11-helm-chart-and-twx-deployment/image-20250217181038482.png" alt="image-20250217181038482" style="zoom:50%;" />
+<p>For a Standalone deployment, the architecture would be simpler as it doesn’t require ZooKeeper and Ignite:</p>
+<img src="docs/11-helm-chart-and-twx-deployment/image-20250224001630219.png" alt="image-20250224001630219" style="zoom:50%;" />
+<h3 id="1112-deployment-dependencies-and-relationships"><a class="header" href="#1112-deployment-dependencies-and-relationships">11.1.2 Deployment Dependencies and Relationships</a></h3>
+<p>The deployment of Thingworx involves several layers of dependencies:</p>
+<img src="docs/11-helm-chart-and-twx-deployment/image-20250224003212676.png" alt="image-20250224003212676" style="zoom:50%;" />
+<h3 id="key-components-and-their-roles"><a class="header" href="#key-components-and-their-roles">Key Components and Their Roles</a></h3>
+<ol>
+<li><strong>Azure (Cloud Platform)</strong>: The underlying cloud infrastructure that provides compute, storage, and networking resources.</li>
+<li><strong>Kubernetes</strong>: The container orchestration platform that manages the deployment, scaling, and operation of application containers.</li>
+<li><strong>AKS (Azure Kubernetes Service)</strong>: A managed Kubernetes service provided by Azure, simplifying cluster management.</li>
+<li><strong>Azure Storage</strong>: Provides persistent storage for Thingworx shared file repositories.</li>
+<li><strong>Azure PostgreSQL Flexible Server</strong>: The database service used by Thingworx Foundation for storing application data.</li>
+<li><strong>Thingworx HA (High Availability)</strong>: A deployment configuration that ensures the Thingworx platform remains available even if one or more nodes fail.
+<ul>
+<li><strong>ZooKeeper</strong>: Coordinates and manages the state of the Thingworx HA cluster.</li>
+<li><strong>Ignite</strong>: Provides in-memory data grid capabilities for caching and distributed computing. Maintains bi-directional communication with Thingworx Foundation for data synchronization and state management.</li>
+<li><strong>Connection Server</strong>: Manages AlwaysOn device connections to the Thingworx platform.</li>
+<li><strong>eMessage Connector</strong>: Facilitates Axeda device communication to the Thingworx platform..</li>
+<li><strong>Thingworx Foundation</strong>: The core platform that provides the runtime environment for Thingworx applications.</li>
+<li><strong>PostgreSQL Database for Thingworx Application</strong>: The database used by Thingworx Foundation.</li>
+<li><strong>Shared File Repo based on Azure Storage</strong>: A shared file repository for storing platform-related files.</li>
+</ul>
+</li>
+<li><strong>Helm Chart</strong>: A package manager for Kubernetes that simplifies the deployment and management of applications.</li>
+<li><strong>Deployment Files</strong>: YAML files that define the configuration and resources required for deploying each component.</li>
+<li><strong>common.env, common.yaml</strong>: Configuration files used by Helmsman to manage shared variables and deployment order.</li>
+<li><strong>Cert Manager</strong>: Automates the management and issuance of TLS certificates.</li>
+<li><strong>Ingress Nginx</strong>: Acts as a load balancer and manages external access to the services within the cluster.</li>
+<li><strong>Monitoring Stack</strong>: Provides monitoring and observability for the deployed applications.</li>
+<li><strong>Public IP</strong>: An Azure resource that provides the entry point for external users and devices to access the Thingworx platform through the Ingress controller.</li>
+</ol>
+<h3 id="helm-chart-in-thingworx-deployment"><a class="header" href="#helm-chart-in-thingworx-deployment">Helm Chart in Thingworx Deployment</a></h3>
+<h4 id="component-deployment-order"><a class="header" href="#component-deployment-order">Component Deployment Order</a></h4>
+<p>The deployment order is crucial, especially in HA deployments. Here’s a visualization of the deployment sequence:</p>
+<img src="docs/11-helm-chart-and-twx-deployment/image-20250224003512705.png" alt="image-20250224003512705" style="zoom:50%;" />
+<h3 id="managing-component-dependencies"><a class="header" href="#managing-component-dependencies">Managing Component Dependencies</a></h3>
+<p>The relationships between components are managed at multiple levels:</p>
+<ol>
+<li><strong>Infrastructure Level</strong>: Through Azure resource management</li>
+<li><strong>Kubernetes Level</strong>: Through Kubernetes services and networking</li>
+<li><strong>Application Level</strong>: Through Helm charts and their configurations</li>
+<li><strong>Configuration Level</strong>: Through shared variables in common.env and common.yaml</li>
+</ol>
+<img src="docs/11-helm-chart-and-twx-deployment/image-20250224003638850.png" alt="image-20250224003638850" style="zoom:50%;" />
+<h3 id="deployment-files-and-configuration"><a class="header" href="#deployment-files-and-configuration">Deployment Files and Configuration</a></h3>
+<p>Each Helm Chart requires one or more deployment files to specify the exact configuration for the component. These files define parameters such as resource limits, environment variables, and service types.</p>
+<h4 id="example-thingworx-foundation-deployment-file"><a class="header" href="#example-thingworx-foundation-deployment-file">Example: Thingworx Foundation Deployment File</a></h4>
+<pre><code class="language-yaml"># deployment/thingworx.yaml
+replicaCount: 1
+
+image:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${THINGWORX_IMAGE}
+  tag: ${THINGWORX_IMAGE_TAG}
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+dbinit:
+  enabled: true
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${THINGWORX_INIT_IMAGE}
+  tag: ${THINGWORX_IMAGE_TAG}
+  pullPolicy: ${IMAGE_PULL_POLICY}
+  schema: postgres
+
+scripts:
+  registry: docker.io
+  repository: alpine
+  tag: "3.13.2"
+  pullPolicy: ${IMAGE_PULL_POLICY}
+
+# enable service monitor to collect metrics in prometheus
+serviceMonitor:
+  enabled: true
+  certificateSecretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ca-certificate
+</code></pre>
+<h3 id="managing-dependencies-with-helmsman"><a class="header" href="#managing-dependencies-with-helmsman">Managing Dependencies with Helmsman</a></h3>
+<p>Helmsman is a tool used to manage the deployment of multiple Helm Charts. It uses <code>common.env</code> and <code>common.yaml</code> files to manage shared configuration variables and define the order in which components should be deployed.</p>
+<h4 id="example-commonenv"><a class="header" href="#example-commonenv">Example: common.env</a></h4>
+<pre><code class="language-env">THINGWORX_CHART: thingworx-charts/thingworx-server
+THINGWORX_CHART_VERSION: 1.0.118
+THINGWORX_IMAGE: thingworx/platform-postgres
+THINGWORX_INIT_IMAGE: thingworx/postgresql-init-twx
+THINGWORX_IMAGE_TAG: java21.0.5-tomcat9.0.95-platform9.7.0-b34
+</code></pre>
+<h4 id="example-commonyaml"><a class="header" href="#example-commonyaml">Example: common.yaml</a></h4>
+<pre><code class="language-yaml">apps:
+
+  ${DEPLOYMENT_NAME}-twx-database-secrets-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+    description: "Provision Thingworx secrets"
+    group: twx-setup
+    priority: -850
+    wait: true
+    valuesFiles:
+      - "deployment/database-secrets.yaml"
+
+  ${DEPLOYMENT_NAME}-twx-pvc-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+    description: "Provision Thingworx PVC"
+    group: twx-setup
+    priority: -850
+    wait: true
+    valuesFiles:
+      - "deployment/thingworx-pvc.yaml"
+
+  ${DEPLOYMENT_NAME}-postgres:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: bitnami/postgresql
+    version: "10.3.17"
+    group: db
+    description: "Postgresql"
+    priority: -800
+    wait: true
+    timeout: 600
+    valuesFiles:
+      - "deployment/postgres.yaml"
+</code></pre>
+<h3 id="summary-1"><a class="header" href="#summary-1">Summary:</a></h3>
+<p>Deploying Thingworx on AKS involves a combination of Helm Charts, deployment files, and configuration management tools like Helmsman. Understanding the relationships between these components and how they interact is crucial for a successful deployment. Whether you’re deploying a standalone Thingworx instance or a high-availability cluster, Helm Charts provide a consistent and repeatable way to manage the deployment process.</p>
+<h2 id="112-next-steps"><a class="header" href="#112-next-steps">11.2 Next Steps</a></h2>
+<p>In the following chapters, we will explore different deployment configurations in detail:</p>
+<ul>
+<li>Pod-based Database vs Azure PostgreSQL Flexible Server</li>
+<li>Thingworx Standalone vs HA Deployment</li>
+<li>Connection Server vs eMessage Connector</li>
+</ul>
+<p>Each configuration will build upon the architectural foundations discussed in this chapter while maintaining the same basic relationships between components.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>SN</th><th>Name</th><th>Note</th></tr>
+</thead>
+<tbody>
+<tr><td>test0</td><td>thingworx standalone with pod based Postgresql</td><td>suitable for simple development.</td></tr>
+<tr><td>test1</td><td>thingworx standalone with Postgresql Flexible Server+ Connection Server</td><td>suitable for development and standalone production (AlwaysOn device)</td></tr>
+<tr><td>Test2</td><td>thingworx HA with Postgresql Flexible Server + Connection Server</td><td>suitable for HA QA and HA production (AlwaysOn device)</td></tr>
+<tr><td>Test3</td><td>thingworx standalone with Postgresql Flexible Server + eMessage Connector</td><td>suitable for development and standalone production (Axeda device)</td></tr>
+<tr><td>test4</td><td>thingworx HA with Postgresql Flexible Server + eMessage Connector</td><td>suitable for HA QA and HA production (Axeda device)</td></tr>
+</tbody>
+</table>
+</div>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="deploying-first-thingworx"><a class="header" href="#deploying-first-thingworx">Deploying First Thingworx</a></h1>
+<p>During this test, it is assumed that you are in the <code>project/9.7/test0</code> folder.</p>
+<h2 id="understand-the-folder-structure"><a class="header" href="#understand-the-folder-structure">Understand the folder structure</a></h2>
+<pre><code>test0
+├── deployment      values files of all components
+├── common.env      values of the variables
+├── common.yaml     list of the components to deploy
+├── IMAGES.md       container images that the deployment needs
+└── README.md       settings, commands and the ThingWorx URL
+</code></pre>
+<p>The <code>deployment</code> folder holds the values files of all components:</p>
+<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218234615241.png" alt="image-20250218234615241" style="zoom:50%;" />
+<h3 id="1211-which-components-should-be-involved-in-the-deployment"><a class="header" href="#1211-which-components-should-be-involved-in-the-deployment">12.1.1 Which components should be involved in the deployment.</a></h3>
+<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218235245063.png" alt="image-20250218235245063" style="zoom:50%;" />
+<p>In the <code>common.yaml</code> file, the <code>enabled</code> field defines whether the component will be deployed or not. In the above example, <code>twx</code> and <code>twx-keystore-setup</code> will be deployed, but <code>twx-ingress-tls-secrets-provisioning</code> will be ignored.</p>
+<p>The <code>priority</code> defines the order of execution, the lower the earlier. So, the <code>twx-keystore-setup</code> will be executed before the deployment of <code>twx</code>.</p>
+<h3 id="where-those-varaibles-are-defined"><a class="header" href="#where-those-varaibles-are-defined">Where those varaibles are defined</a></h3>
+<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218235639395.png" alt="image-20250218235639395" style="zoom:50%;" />
+<p>The variables used in the <code>common.yaml</code> file are defined in the <code>common.env</code> file.</p>
+<h3 id="where-the-dependency-to-the-infrastructure-are-defined"><a class="header" href="#where-the-dependency-to-the-infrastructure-are-defined">Where the dependency to the infrastructure are defined.</a></h3>
+<p>We know the Thingworx deployment has depedencies, like the storage, ingress and database.</p>
+<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218235914909.png" alt="image-20250218235914909" style="zoom:50%;" />
+<p>The dependency to the <code>ingress</code> is defined in the <code>thingworx.yaml</code> file under the <code>deployment</code> folder.</p>
+<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219000018795.png" alt="image-20250219000018795" style="zoom:50%;" />
+<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219000042186.png" alt="image-20250219000042186" style="zoom:50%;" />
+<p>The dependency to the <code>storage</code> is defined in the <code>thingworx-pvc.yaml</code> file and also the <code>common.env</code> file. From this example, you can see that the <code>storageClass</code> can be directly defined in the <code>thingworx-pvc.yaml</code> file, or it can be a variable in the <code>thingworx-pvc.yaml</code> file and with a value in the <code>common.env</code> file.</p>
+<p>You can use either way to handle the variables. If you prefer to using some script language to drive the deployment, puting the value in the <code>common.env</code> may be more convincing.</p>
+<p>The dependency to the database will be discussed later.</p>
+<h3 id="how-the-charts-are-located"><a class="header" href="#how-the-charts-are-located">How the charts are located</a></h3>
+<p>All charts come from the repository in the <a href="#helm-chart-repository">Helm-Chart Repository</a> chapter. The <code>common.yaml</code> file names it in the <code>helmRepos</code> section:</p>
+<pre><code class="language-yaml">helmRepos:
+  thingworx-charts: "${THINGWORX_CHART_REPOSITORY}"
+</code></pre>
+<p>Each component then refers to a chart as <code>thingworx-charts/&lt;chart name&gt;</code>, directly or through a variable in <code>common.env</code>:</p>
+<pre><code class="language-yaml">  ${DEPLOYMENT_NAME}-twx-pvc-provisioning:
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+</code></pre>
+<pre><code class="language-shell">PROVISION_CHART: thingworx-charts/provisioning
+PROVISION_CHART_VERSION: 1.0.11
+</code></pre>
+<h2 id="prepare-a-license-before-your-test"><a class="header" href="#prepare-a-license-before-your-test">Prepare a license before your test</a></h2>
+<p>Please get a Thingworx license file and make sure it includes the support of HA if you want to test HA later.</p>
+<p>Then please use the following command to convert it to a base64 encoded string.</p>
+<p>On Linux:</p>
+<pre><code>base64 -w 0 license.bin
+</code></pre>
+<p>On Mac:</p>
+<pre><code>base64 license.bin | tr -d '\n'
+</code></pre>
+<p>On Powershell:</p>
+<pre><code>[Convert]::ToBase64String([IO.File]::ReadAllBytes("license.bin"))
+</code></pre>
+<h2 id="fill-in-passwords-keys-and-the-license"><a class="header" href="#fill-in-passwords-keys-and-the-license">Fill in passwords, keys and the license</a></h2>
+<p>Passwords, application keys and the license do not belong in <code>common.env</code>. They go into <code>customer.env</code>, which overrides <code>common.env</code> and is not committed:</p>
+<pre><code class="language-shell">cp customer.env.template customer.env
+</code></pre>
+<p>Remove the leading <code>#</code> of every key and fill in the value; paste the base64 encoded license into <code>THINGWORX_LICENSE_VALUE</code>. Each application key shows an example with the minimum length. Replace it with your own, for example from <code>uuidgen</code>, or <code>New-Guid</code> in PowerShell. Then check the file in Bash:</p>
+<pre><code class="language-shell">../../../tools/check-env.sh .
+</code></pre>
+<p>The script names every value that is empty or still an example. Helmsman only stops when a key is missing. Do this in each test folder that you use.</p>
+<h2 id="dry-run-deploy-and-destroy"><a class="header" href="#dry-run-deploy-and-destroy">Dry-run, Deploy and Destroy</a></h2>
+<h3 id="select-the-cluster"><a class="header" href="#select-the-cluster">Select the cluster</a></h3>
+<p>Helmsman, <code>helm</code> and <code>kubectl</code> all work on the cluster that is selected in your kubeconfig. The <code>DEPLOYMENT_CONTEXT</code> key does <strong>not</strong> select it. It is only a name that Helmsman stores with the releases to know which deployment they belong to. Do not change it after the first deployment.</p>
+<p>Select the cluster and check it, from the <code>test0</code> folder, in Bash (on Windows use Git Bash or WSL):</p>
+<pre><code class="language-shell">kubectl config use-context &lt;your context&gt;
+../../../tools/check-target.sh &lt;your context&gt; test0
+</code></pre>
+<p>The script shows the API server and what is already in the namespace. It fails when another cluster is selected. Run it again in every new console.</p>
+<h3 id="dry-run"><a class="header" href="#dry-run">Dry-run</a></h3>
+<pre><code>helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --dry-run
+</code></pre>
+<p>The <code>helmsman</code> command receives both yaml files (<code>-f</code>) and enviromen files (-e) as the input. You can provide multiple files:</p>
+<pre><code>helmsman -subst-env-values -f yaml1.yaml -f yaml2.yaml -e env1.env -e env2.env -e env3.env --dry-run
+</code></pre>
+<p>When multiple files are provided, the later one will overwrite the ealier one for the same key.</p>
+<p>At the end, the output looks like:</p>
+<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219005214040.png" alt="image-20250219005214040" style="zoom:50%;" />
+<h3 id="deploy"><a class="header" href="#deploy">Deploy</a></h3>
+<pre><code class="language-shell">../../../tools/check-env.sh . &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; test0 . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+</code></pre>
+<p>The above command will start to deploy a Thingworx instance. The server name generated will be in the pattern <code>${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${DOMAIN}</code>, which is defined in the <code>thingworx.yaml</code> file under the <code>deployment</code> folder.</p>
+ <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219013458590.png" alt="image-20250219013458590" style="zoom:50%;" />
+<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219011446070.png" alt="image-20250219011446070" style="zoom:50%;" />
+<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219011535164.png" alt="image-20250219011535164" style="zoom:50%;" />
+<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219011629564.png" alt="image-20250219011629564" style="zoom:50%;" />
+<h3 id="detroy-a-deployment"><a class="header" href="#detroy-a-deployment">Detroy a deployment</a></h3>
+<pre><code>helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --destroy
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="change-database-add-emc-and-more"><a class="header" href="#change-database-add-emc-and-more">Change Database, Add eMC and more</a></h1>
+<p>In this chapter, I will explain how to change the database from a pod to a Azure Postgresql Flexible Server and how to add the <code>eMessage Connector</code> to the deployment.</p>
+<h2 id="change-database"><a class="header" href="#change-database">Change Database</a></h2>
+<h3 id="the-current-database-setting"><a class="header" href="#the-current-database-setting">The current database setting</a></h3>
+<p>The first setting is in the <code>common.yaml</code>, the postgres deployment is enabled and the relevant deployment file is <code>deployment/postgres.yaml</code>.</p>
+<pre><code class="language-yaml">  ${DEPLOYMENT_NAME}-postgres:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/postgresql
+    version: "15.5.15"
+    group: db
+    description: "Postgresql"
+    priority: -800
+    wait: true
+    timeout: 600
+    valuesFiles:
+      - "deployment/postgres.yaml"
+</code></pre>
+<p>The concrete setting for a Postgresql pod deployment is defined in the <code>deployment/postgres.yaml</code> file. The demanded postgresql version and credentials are defined here.</p>
+<pre><code class="language-yaml"># Chart Definition
+# https://github.com/bitnami/charts/tree/master/bitnami/postgresql/
+image:
+  registry: ${THINGWORX_IMAGE_REGISTRY}
+  repository: ${POSTGRES_IMAGE}
+  tag: "${POSTGRES_IMAGE_TAG}"
+
+auth:
+  postgresPassword: ${DB_ADMIN_PASSWORD}
+
+metrics:
+  enabled: true
+  image:
+    registry: ${THINGWORX_IMAGE_REGISTRY}
+    repository: ${POSTGRES_EXPORTER_IMAGE}
+    tag: "${POSTGRES_EXPORTER_IMAGE_TAG}"
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+
+primary:
+  persistence:
+    enabled: true
+</code></pre>
+<p>Finally, in the <code>deployment/thingworx.yaml</code> file, the host of the database is the service name of the postgresql pod.</p>
+<img src="docs/13-change-database-and-add-emc/image-20250219112546851.png" alt="image-20250219112546851" style="zoom:50%;" />
+<p>So, if we want to change the database, we need to change all of the above settings.</p>
+<h3 id="how-the-new-settings-should-be"><a class="header" href="#how-the-new-settings-should-be">How the new settings should be</a></h3>
+<p>Let’s move to the <code>project/9.7/test1</code> folder.</p>
+<p>In order to change the database from a pod deployed Postgresql to a Azure Postgresql Flexible server, we need to make the following change:</p>
+<ol>
+<li>
+<p>make sure you have created the database based on the instructions in chapter #9</p>
+</li>
+<li>
+<p>disable the postgres deployment in the <code>common.yaml</code> file</p>
+<pre><code class="language-yaml">  ${DEPLOYMENT_NAME}-postgres:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: false
+    chart: thingworx-charts/postgresql
+    version: "15.5.15"
+    group: db
+    description: "Postgresql"
+    priority: -800
+    wait: true
+    timeout: 600
+    valuesFiles:
+      - "deployment/postgres.yaml"
+</code></pre>
+</li>
+<li>
+<p>Change the DB host in the <code>thingworx.yaml</code> and let it point to your Flexible server</p>
+<p><strong>Caution</strong>: due to historical reason, the <code>azure</code> should be disabled but the <code>rds</code> should be enabled when choosing Flexible server. If your database is not the Flexible server on Azure but just Azure Postgresql, please enable the <code>azure</code> and disable the <code>rds</code>.</p>
+<p><strong>Caution</strong>: if you are using a AWS RDS Postgresql, the <code>azure</code> option should be disabled and the <code>rds</code> should be enabled, same as a Flexible server on Azure.</p>
+<img src="docs/13-change-database-and-add-emc/image-20250219141056516.png" alt="image-20250219141056516" style="zoom:50%;" />
+<img src="docs/13-change-database-and-add-emc/image-20250219141141824.png" alt="image-20250219141141824" style="zoom:50%;" />
+</li>
+<li>
+<p>Now you can start to deploy a new one.</p>
+<p>Please make sure you are in the <code>test1</code> folder:</p>
+<pre><code class="language-shell">../../../tools/check-env.sh . &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; test1 . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+</code></pre>
+</li>
+<li>
+<p>Destroy</p>
+<p>when you use the destroy command to detroy a deployment, the database inside the Azure Postgresql Flexible Server will not be deleted. The database is the one in <code>TWX_DATABASE_SCHEMA</code>. You need to delete it manually from Azure Portal or from the Azure CLI. (https://learn.microsoft.com/en-us/cli/azure/postgres/flexible-server/db?view=azure-cli-latest#az-postgres-flexible-server-db-delete)</p>
+<pre><code class="language-shell">helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --destroy
+</code></pre>
+<pre><code class="language-shell">az postgres flexible-server db delete --database-name &lt;TWX_DATABASE_SCHEMA&gt; -g $RESOURCE_GROUP --server-name $DB_SERVER_NAME
+</code></pre>
+</li>
+</ol>
+<h2 id="add-influxdb"><a class="header" href="#add-influxdb">Add InfluxDB</a></h2>
+<p>In the <code>test1</code> case, the <code>InfluxDB</code> has been added for demo purposes. The <code>influxDB</code> deployment is only a pod based, but you can change it to an enterprise <code>InfluxDB</code> deployment or a <code>InfluxDB</code> SaaS offering.</p>
+<ol>
+<li>
+<p>enable <code>InfluxDB</code> in the <code>common.yaml</code> file</p>
+<pre><code class="language-yaml">  ${DEPLOYMENT_NAME}-influxdb:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: thingworx-charts/influxdb
+    version: "5.4.16"
+    group: influx
+    description: "Influx V1 Database installation"
+    wait: true
+    timeout: 600
+    priority: -800
+    valuesFiles:
+      - "deployment/influx.yaml"
+</code></pre>
+</li>
+<li>
+<p>Setup persistent provider in Thingworx for the InfluxDB</p>
+<img src="docs/13-change-database-and-add-emc/image-20250219174325065.png" alt="image-20250219174325065" style="zoom:50%;" />
+</li>
+</ol>
+<h2 id="add-connection-server"><a class="header" href="#add-connection-server">Add Connection Server</a></h2>
+<p><strong>Caution</strong>: You can configue to have more than 1 connection server even the Thingwox is configured as <code>standalone</code>.</p>
+<ol>
+<li>
+<p>Enable multiple components in the <code>common.yaml</code> file:</p>
+<ol>
+<li>
+<p>Connection server needs certificates when talking with Thingworx.</p>
+<img src="docs/13-change-database-and-add-emc/image-20250219174722615.png" alt="image-20250219174722615" style="zoom:50%;" />
+</li>
+<li>
+<p>Connection Server needs a <code>AppKey</code> to talk with Thingworx, so, we need to provision it as Kubernetes secret.</p>
+<img src="docs/13-change-database-and-add-emc/image-20250219175053112.png" alt="image-20250219175053112" style="zoom:50%;" />
+</li>
+<li>
+<p>We need a <code>Graphite Exporter</code> service to convert Connection Server metrics into <code>Prometheus</code> format.</p>
+<img src="docs/13-change-database-and-add-emc/image-20250219174835007.png" alt="image-20250219174835007" style="zoom:50%;" />
+</li>
+<li>
+<p>We need to provision the connection server entities inside Thingworx</p>
+<img src="docs/13-change-database-and-add-emc/image-20250219174935011.png" alt="image-20250219174935011" style="zoom:50%;" />
+</li>
+<li>
+<p>We need to deploy connection server at the end</p>
+<img src="docs/13-change-database-and-add-emc/image-20250219175152824.png" alt="image-20250219175152824" style="zoom:50%;" />
+</li>
+</ol>
+</li>
+<li>
+<p>We need to tell Connection Server that the <code>Thingworx</code> node is running in <code>standalone</code> mode</p>
+<img src="docs/13-change-database-and-add-emc/image-20250219175308155.png" alt="image-20250219175308155" style="zoom:50%;" />
+</li>
+<li>
+<p>Finally, how many Connection Server instances we want to have</p>
+<img src="docs/13-change-database-and-add-emc/image-20250219175429682.png" alt="image-20250219175429682" style="zoom:50%;" />
+<img src="docs/13-change-database-and-add-emc/image-20250219175517084.png" alt="image-20250219175517084" style="zoom:50%;" />
+</li>
+<li>
+<p>Under the <code>deployment/alwayson</code> folder, you can find many configuration options.</p>
+</li>
+</ol>
+<h2 id="add-ememssage-connector-emc"><a class="header" href="#add-ememssage-connector-emc">Add eMemssage Connector (eMC)</a></h2>
+<p>Let’s go to the folder <code>project/9.7/test2</code></p>
+<p>Adding eMC will be similar to adding the Connection Server. However, eMC needs 3 extra extensions to be loaded on the Thingworx side to work correctly. In the meantime, eMC customers normally will use the <code>Software Content Management</code>, or SCM functionality. The <code>SCM</code> is an extension and it requires the <code>Thingworx Utility Core</code> to be installed first.</p>
+<p>So, besides the steps to add eMC, we will also talk about how to add extensions to the deployment and how to control the order when loading the extensions.</p>
+<ol>
+<li>
+<p>Make sure you have built docker images for the 5 extensions. The 5 extensions are:</p>
+<ol>
+<li>(<strong>TUC</strong>)Thingworx Utility Core</li>
+<li>(<strong>SCM</strong>)Software Content Management</li>
+<li>(<strong>CSE</strong>)Connection Service Extension</li>
+<li>(<strong>RAE</strong>)Remote Access Extension</li>
+<li>(<strong>ACE</strong>)Axeda Compatibility Extension</li>
+</ol>
+</li>
+<li>
+<p>Define the name and tag of each image in the <code>common.env</code> file</p>
+<pre><code>EMESSAGE_CSE_EXTENSIONS_IMAGE: thingworx/emc-cse
+EMESSAGE_CSE_EXTENSIONS_IMAGE_TAG: 2.5.0
+EMESSAGE_RAE_EXTENSIONS_IMAGE: thingworx/emc-rae
+EMESSAGE_RAE_EXTENSIONS_IMAGE_TAG: 3.5.0
+EMESSAGE_ACE_EXTENSIONS_IMAGE: thingworx/emc-ace
+EMESSAGE_ACE_EXTENSIONS_IMAGE_TAG: 6.2.3
+EMESSAGE_TUC_EXTENSIONS_IMAGE: thingworx/emc-tuc
+EMESSAGE_TUC_EXTENSIONS_IMAGE_TAG: 9.7.0-b8
+EMESSAGE_SCM_EXTENSIONS_IMAGE: thingworx/emc-scm
+EMESSAGE_SCM_EXTENSIONS_IMAGE_TAG: 9.7.0-b8
+</code></pre>
+</li>
+<li>
+<p>Define the import order of all extensions in the <code>deployment/thingworx.yaml</code> file</p>
+<img src="docs/13-change-database-and-add-emc/image-20250220012344449.png" alt="image-20250220012344449" style="zoom:50%;" />
+</li>
+<li>
+<p>Enable the required components for eMC in the <code>common.yaml</code> file</p>
+<p>Please take a look at the <code>common.yaml</code> file for the following sections:</p>
+<pre><code>${DEPLOYMENT_NAME}-emsg-tls
+${DEPLOYMENT_NAME}-emsg-secrets-provisioning
+${DEPLOYMENT_NAME}-emsg-metrics
+${DEPLOYMENT_NAME}-emsg-entity-provisioning
+${DEPLOYMENT_NAME}-emsg
+</code></pre>
+<p>It’s similar to what we have done when adding the Connection Server</p>
+</li>
+<li>
+<p>Disable the cluster mode in the <code>deployment/emessage/main.yaml</code> file, same as adding the Connection Server</p>
+</li>
+<li>
+<p>Define how many replica count needed for the eMC in <code>common.env</code> and <code>deployment/emessage/main.yaml</code>. Please check variable <strong>EMESSAGE_REPLICA_COUNT</strong></p>
+</li>
+<li>
+<p>Define the ingress for eMC</p>
+<img src="docs/13-change-database-and-add-emc/image-20250220013217659.png" alt="image-20250220013217659" style="zoom:50%;" />
+</li>
+<li>
+<p>Now you can start to deploy:</p>
+<pre><code class="language-shell">../../../tools/check-env.sh . &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; test2 . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+</code></pre>
+<img src="docs/13-change-database-and-add-emc/image-20250220013404129.png" alt="image-20250220013404129" style="zoom:33%;" />
+</li>
+</ol>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="from-standalone-to-high-availability"><a class="header" href="#from-standalone-to-high-availability">From Standalone to High Availability</a></h1>
+<p>In the <code>test1</code> deployment, it’s a <code>standalone</code> Thingworx deployment + <code>Connection Server</code>. In the <code>test2</code> deployment, it’s a <code>standalone</code> Thingworx deployment  + <code>eMC</code>.</p>
+<p>We will discuss how to have a HA deployment for Thingworx. This document will high-light the major changes from <strong>standalone</strong> to <strong>HA</strong>, but it may not exhaust all options.</p>
+<h2 id="node-pools"><a class="header" href="#node-pools">Node pools</a></h2>
+<p>The examples <code>test3</code> and <code>test4</code> place their pods on the node pools in <code>THINGWORX_POOL_NAME</code>, <code>IGNITE_POOL_NAME</code>, <code>ZK_POOL_NAME</code> and <code>EMSG_POOL_NAME</code> in <code>common.env</code>. The default is <code>default</code>, the pool from the <a href="#aks-cluster">AKS Cluster</a> chapter. Replicas of one component must run on different nodes, so each pool needs at least three nodes, or the cluster autoscaler. If a pod stays <code>Pending</code>, check this first.</p>
+<h2 id="adding-zookeeper"><a class="header" href="#adding-zookeeper">Adding ZooKeeper</a></h2>
+<p>ZooKeeper is required in Thingworx HA deployment and the replica count must be odd: 1, 3 or 5. Typically, we choose 3 for non-production deployment and 5 for production deployment.</p>
+<p>As usual, we need to add the related components in the <code>common.yaml</code> file.</p>
+<pre><code>
+  ${DEPLOYMENT_NAME}-zookeeper-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $CERTIFICATE_MANAGER_CHART
+    version: "$CERTIFICATE_MANAGER_CHART_VERSION"
+    description: "Zookeeper Certificates"
+    group: zk
+    priority: -950
+    wait: true
+    timeout: 600
+    valuesFiles:
+      - "deployment/zookeeper-certificate-manager.yaml"
+
+  ${DEPLOYMENT_NAME}-zookeeper-tls-provisioning:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $PROVISION_CHART
+    version: "$PROVISION_CHART_VERSION"
+    description: "Provision Zookeeper Secrets"
+    group: zk
+    priority: -1050
+    wait: true
+    valuesFiles:
+      - "deployment/zookeeper-secrets.yaml"
+
+  ${DEPLOYMENT_NAME}-zookeeper:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: "$ZOOKEEPER_CHART"
+    version: "$ZOOKEEPER_CHART_VERSION"
+    group: zk
+    description: "Zookeeper"
+    priority: -900
+    wait: true
+    timeout: 600
+    valuesFiles:
+      - "deployment/zookeeper.yaml"
+</code></pre>
+<h2 id="adding-ignite"><a class="header" href="#adding-ignite">Adding Ignite</a></h2>
+<p>Ignite is the component for cache management in the Thingworx HA architecture. The replica count normally is 3</p>
+<p>We need to enable all related components in the <code>common.yaml</code> file:</p>
+<pre><code class="language-yaml">  ${DEPLOYMENT_NAME}-ignite-tls:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $CERTIFICATE_MANAGER_CHART
+    version: "$CERTIFICATE_MANAGER_CHART_VERSION"
+    description: "Ignite Certificates"
+    group: ignite
+    timeout: 1200
+    priority: -900
+    wait: true
+    valuesFiles:
+      - "deployment/ignite-certificate-manager.yaml"
+
+  ${DEPLOYMENT_NAME}-ignite:
+    namespace: $DEPLOYMENT_NAMESPACE
+    enabled: true
+    chart: $IGNITE_CHART
+    version: "$IGNITE_CHART_VERSION"
+    group: ignite
+    description: "Apache Ignite"
+    priority: -700
+    wait: true
+    timeout: 1200
+    valuesFiles:
+      - "deployment/ignite.yaml"
+</code></pre>
+<h2 id="enable-cluster-mode-in-thingworx"><a class="header" href="#enable-cluster-mode-in-thingworx">Enable cluster mode in Thingworx</a></h2>
+<img src="docs/14-from-standalone-to-ha/image-20250220020049416.png" alt="image-20250220020049416" style="zoom:50%;" />
+<h2 id="144-enable-cluster-mode-in-emc-and-connection-server"><a class="header" href="#144-enable-cluster-mode-in-emc-and-connection-server">14.4 Enable cluster mode in eMC and Connection Server</a></h2>
+<img src="docs/14-from-standalone-to-ha/image-20250220020401003.png" alt="image-20250220020401003" style="zoom:50%;" />
+<img src="docs/14-from-standalone-to-ha/image-20250220020448533.png" alt="image-20250220020448533" style="zoom:50%;" />
+<h2 id="now-you-can-start-to-deploy"><a class="header" href="#now-you-can-start-to-deploy">Now you can start to deploy</a></h2>
+<pre><code class="language-shell">../../../tools/check-env.sh . &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; &lt;namespace&gt; . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+</code></pre>
+<h2 id="scale-up-and-scale-down-nodes"><a class="header" href="#scale-up-and-scale-down-nodes">Scale up and Scale down nodes</a></h2>
+<p>The “scale” here is to adjust the number of the Thingworx nodes, or replica count.</p>
+<p>When you first time to scale up the replica count of the Thingworx node, you need to include the <code>tls</code> setup too.</p>
+<p>For example, when you change the relica count of Thingworx from 2 to 3:</p>
+<pre><code>THINGWORX_REPLICA_COUNT: 3
+</code></pre>
+<p>You can use this command to redeploy:</p>
+<pre><code>../../../tools/check-env.sh . &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; &lt;namespace&gt; . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply  --group twx-tls --group twx --migrate-context
+</code></pre>
+<p>The above command tells you that:</p>
+<ol>
+<li>it will execute the deployment file defined in the <code>twx-tls</code> group in the <code>common.yaml</code> file</li>
+<li>it will execute the deployment file defined in the <code>twx</code> group too.</li>
+<li>it will only change the thingworx deployment but not zookeeper, Ignite, eMC or connection server.</li>
+</ol>
+<p>if you want to change from 3 to 2, or from 2 to 3 later, you ondly need to include the <code>twx</code> group since the <code>tls</code> has been provisioned already.</p>
+<pre><code class="language-shell">../../../tools/check-env.sh . &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; &lt;namespace&gt; . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply  --group twx --migrate-context
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="additional-deployment-options"><a class="header" href="#additional-deployment-options">Additional Deployment Options</a></h1>
+<h2 id="setup-logback"><a class="header" href="#setup-logback">Setup logback</a></h2>
+<p>You can define your logging logic in a new logback.xml file and deploy it with the helm-charts together.</p>
+<ol>
+<li>
+<p>define your logback.xml file</p>
+</li>
+<li>
+<p>copy and paste the content into <code>deployment/logback_map.xml</code> file, please be careful to handle the ident carefully. The name will be used later.</p>
+<img src="docs/15-additional-situations/image-20250221013639277.png" alt="image-20250221013639277" style="zoom:50%;" />
+</li>
+<li>
+<p>add or enable the <code>configmaps-provisioning</code> section in the <code>common.yaml</code> file</p>
+<img src="docs/15-additional-situations/image-20250221013559323.png" alt="image-20250221013559323" style="zoom:50%;" />
+</li>
+<li>
+<p>enable the logback override config map in the <code>deployment/thingworx.yaml</code> file</p>
+<img src="docs/15-additional-situations/image-20250221013759956.png" alt="image-20250221013759956" style="zoom:50%;" />
+</li>
+<li>
+<p>Redeploy Thingworx Group</p>
+</li>
+</ol>
+<h2 id="adjust-pod-resource"><a class="header" href="#adjust-pod-resource">Adjust pod resource</a></h2>
+<ol>
+<li>
+<p>Thingworx Pod Resource</p>
+<img src="docs/15-additional-situations/image-20250221014811633.png" alt="image-20250221014811633" style="zoom:50%;" />
+<p>The resource is defined in the <code>deployment/thingworx.yaml</code> file. You can add it if it’s not there.</p>
+<p>The value of each varabile is defined in <code>common.env</code> file</p>
+<pre><code>TWX_CPU_REQUEST: 4
+TWX_CPU_LIMIT: 5
+TWX_MEMORY_REQUEST: 16Gi
+TWX_MEMORY_LIMIT: 20Gi
+THINGWORX_CATALINA_OPTS: "-Xmx14G -Xms14G -Dsun.io.useCanonCaches=false -Dsun.io.useCanonPrefixCache=false"
+</code></pre>
+<p>Please make sure to adjust the <code>THINGWORX_CATALINA_OPTS</code> and make sure the <code>-Xms</code> and <code>-Xmx</code> configuration aligned with the your memory  settings.</p>
+</li>
+<li>
+<p>Ignite Pod Resource</p>
+<img src="docs/15-additional-situations/image-20250221015110485.png" alt="image-20250221015110485" style="zoom:50%;" />
+<p>The Ignite pod resource is defined in the <code>deployment/ignite.yaml</code> file.</p>
+<pre><code>IGNITE_CPU_REQUEST: 4
+IGNITE_CPU_LIMIT: 4
+IGNITE_MEMORY_REQUEST: 16Gi
+IGNITE_MEMORY_LIMIT: 20Gi
+</code></pre>
+</li>
+<li>
+<p>ZooKeeper Pod Resource</p>
+<p>The ZooKeeper pod resource is defined in the <code>deployment/zookeeper.yaml</code> file</p>
+<img src="docs/15-additional-situations/image-20250221015306441.png" alt="image-20250221015306441" style="zoom:50%;" />
+<pre><code>ZOOKEEPER_CPU_REQUEST: 1
+ZOOKEEPER_CPU_LIMIT: 1500m
+ZOOKEEPER_MEMORY_REQUEST: 2Gi
+ZOOKEEPER_MEMORY_LIMIT: 3Gi
+</code></pre>
+</li>
+<li>
+<p>Connection Server Pod Resource</p>
+<p>The Connection Server pod resource is defined in <code>deployment/alwayson/main.yaml</code> file</p>
+<img src="docs/15-additional-situations/image-20250221015514061.png" alt="image-20250221015514061" style="zoom:50%;" />
+<pre><code>CXSERVER_CPU_LIMIT: 2
+CXSERVER_MEMORY_LIMIT: 8Gi
+CXSERVER_CPU_REQUEST: 1
+CXSERVER_MEMORY_REQUEST: 3Gi
+</code></pre>
+</li>
+<li>
+<p>eMC Pod Resource</p>
+<p>The eMC Pod Resource is defined in <code>deployment/emessage/main.yaml</code></p>
+<img src="docs/15-additional-situations/image-20250221015720308.png" alt="image-20250221015720308" style="zoom:50%;" />
+<pre><code>EMSG_CPU_LIMIT: 2
+EMSG_MEMORY_LIMIT: 4Gi
+EMSG_CPU_REQUEST: 2
+EMSG_MEMORY_REQUEST: 4Gi
+EMESSAGE_JAVA_OPTS: " -Xms512m -Xmx1536m"
+</code></pre>
+</li>
+</ol>
+<h2 id="setup-secret-for-container-registry-access"><a class="header" href="#setup-secret-for-container-registry-access">Setup secret for container registry access</a></h2>
+<p>If your container registry requires credential to access insider the cluster, you need to create a secret before you deploy.</p>
+<p>For example, if you are going to deploy test4. In the demo, your namespace will be <code>test4</code></p>
+<pre><code class="language-shell"># create namespace manually, replace test4 with your namespace
+kubectl create namespace test4
+kubectl create secret docker-registry acr-secret \
+	--docker-server=$ACR_NAME.azurecr.io \
+	--docker-username=$ACR_NAME \
+	--docker-password="$ACR_PASSWORD" \
+	--docker-email=you@example.com \
+	-n test4
+</code></pre>
+<p>Set <code>ACR_PASSWORD</code> before you run the command, so that the password is not in your notes or scripts:</p>
+<pre><code class="language-shell">read -rs ACR_PASSWORD
+</code></pre>
+<p>You find the password on the container registry page of the portal: Settings -&gt; Access keys -&gt; password. Better, use a token or service principal that can only pull.</p>
+<p>Then go to enable the following two lines in all of the files list below:</p>
+<pre><code>imagePullSecrets:
+  - name: acr-secret
+</code></pre>
+<pre><code>deployment/ignite.yaml
+deployment/zookeeper-certificate-manager.yaml
+deployment/thingworx-certificate-manager.yaml
+deployment/alwayson.yaml
+deployment/alwayson/main.yaml
+deployment/emessage/certificate-manager.yaml
+deployment/alwayson-certificate-manager.yaml
+deployment/alwayson/certificate-manager.yaml
+deployment/emessage/main.yaml
+deployment/keystore.yaml
+deployment/akka-tls/certificate-manager.yaml
+deployment/certificate-manager/main.yaml
+deployment/thingworx.yaml
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="deploying-thingworx-10x"><a class="header" href="#deploying-thingworx-10x">Deploying ThingWorx 10.x</a></h1>
+<p>The earlier chapters explain each part of a deployment with ThingWorx 9.7 examples (<code>test0</code> to <code>test4</code> in <code>project/9.7</code>). For ThingWorx 10, start from the folders <code>project/10.0</code>, <code>project/10.1</code> and <code>project/10.2</code> instead. They were made for ThingWorx 10.0.5, 10.1.3 and 10.2.1 and deployed on AKS. Each has the same four cases:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Folder</th><th>Contents</th></tr>
+</thead>
+<tbody>
+<tr><td><code>case1-postgres</code></td><td>one ThingWorx, PostgreSQL in the cluster</td></tr>
+<tr><td><code>case2-sqlserver</code></td><td>one ThingWorx, SQL Server in the cluster</td></tr>
+<tr><td><code>case3-ha-cx-scm</code></td><td>HA with two ThingWorx, three Ignite and three ZooKeeper, two Connection Servers, SCM, external PostgreSQL</td></tr>
+<tr><td><code>case4-ha-scm-emessage</code></td><td>HA like case 3 with the eMessage Connector. The Connection Server is included, but off</td></tr>
+</tbody>
+</table>
+</div>
+<p>The cases for 10.2 also have AI Assistant. <code>project/10.2</code> has a fifth case, <code>case5-ha-scm-emessage-tls</code>: case 4 with TLS inside the cluster.</p>
+<p><strong>Use case 1 and case 2 for development only.</strong> Their database is one pod. SQL Server runs with the Developer edition, which is not licensed for production.</p>
+<p>This chapter uses <code>project/10.2/case1-postgres</code>. The commands are the same in the other folders, and the README of each folder lists what is different there.</p>
+<h2 id="before-you-start"><a class="header" href="#before-you-start">Before you start</a></h2>
+<p>You need the AKS cluster, monitoring stack, certificate manager, ingress and DNS record from the earlier chapters, and:</p>
+<ul>
+<li><strong>Helm 4 and Helmsman 4.</strong> The samples were tested with Helm v4.3.1, Helmsman v4.0.5 and helm-diff v3.15.16.</li>
+<li><strong>Python 3</strong> for the check script: <code>pip install -r tools/requirements.txt</code>.</li>
+<li><strong>The container images in your own registry.</strong> <code>IMAGES.md</code> in each sample lists the exact names and tags, and the keys that set them. SQL Server needs its own ThingWorx images. The samples use the same repository names below <code>IMAGE_REGISTRY</code>, so keep those names when you push.</li>
+<li><strong>A ThingWorx license file.</strong> An expired license does not stop the deployment. Composer then shows a red banner.</li>
+<li><strong>Names that match your cluster.</strong> The README of each sample lists the cluster issuer, ingress class and storage classes that it expects, and how to check them.</li>
+<li><strong>Nodes that can pull the images</strong> from your registry without a secret.</li>
+</ul>
+<h2 id="fill-in-your-values"><a class="header" href="#fill-in-your-values">Fill in your values</a></h2>
+<pre><code class="language-Shell">cd project/10.2/case1-postgres
+cp customer.env.template customer.env
+</code></pre>
+<p><code>customer.env.template</code> explains every value. Remove the leading <code>#</code> of every key and fill in the value. Each application key shows an example with the minimum length: replace it with your own, for example from <code>uuidgen</code>, or <code>New-Guid</code> in PowerShell. Then check the file in Bash:</p>
+<pre><code class="language-Shell">../../../tools/check-env.sh .
+</code></pre>
+<p>The script names every value that is empty or still an example. Helmsman only stops when a key is missing.</p>
+<p>To encode the license on Linux:</p>
+<pre><code class="language-Shell">base64 -w0 license.bin
+</code></pre>
+<p>On Powershell:</p>
+<pre><code class="language-Powershell">[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\license.bin"))
+</code></pre>
+<p>Three files take part in a deployment:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>File</th><th>Purpose</th><th>Edit it?</th></tr>
+</thead>
+<tbody>
+<tr><td><code>common.yaml</code></td><td>the list of Helm releases and chart versions</td><td>no</td></tr>
+<tr><td><code>common.env</code></td><td>default values for this ThingWorx version</td><td>no, a new version replaces it</td></tr>
+<tr><td><code>customer.env</code></td><td>your values; they override <code>common.env</code></td><td>yes</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Caution</strong>: <code>customer.env</code> holds passwords and the license. Keep it out of version control. The output of <code>--dry-run</code> shows the same values, so do not share it.</p>
+<h2 id="deploy-1"><a class="header" href="#deploy-1">Deploy</a></h2>
+<p>Select the cluster and check it first. <code>DEPLOYMENT_CONTEXT</code> in <code>customer.env</code> is only a name that Helmsman stores with the releases. It does not select the cluster.</p>
+<pre><code class="language-Shell">kubectl config use-context &lt;your context&gt;
+../../../tools/check-target.sh &lt;your context&gt; &lt;namespace&gt;
+</code></pre>
+<pre><code class="language-Shell">helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --dry-run
+</code></pre>
+<p>Then deploy. The two scripts stop the command when the settings, the cluster or the namespace are wrong:</p>
+<pre><code class="language-Shell">../../../tools/check-env.sh . &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; &lt;namespace&gt; . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+</code></pre>
+<p>ThingWorx is then at <code>https://sn-thingworx-&lt;namespace&gt;.&lt;cluster name&gt;.&lt;domain&gt;/Thingworx</code>. For the HA samples the name starts with <code>ha-</code>.</p>
+<h2 id="check-the-result"><a class="header" href="#check-the-result">Check the result</a></h2>
+<pre><code class="language-Shell">kubectl get pods,certificate -n &lt;namespace&gt;
+</code></pre>
+<p>All pods must be <code>Running</code> or <code>Completed</code> and every certificate <code>True</code>. Then log in to Composer as <code>Administrator</code>.</p>
+<p>For the HA samples, also check that the cluster formed. ZooKeeper must have one leader:</p>
+<pre><code class="language-Shell">kubectl exec ha-zookeeper-0 -n &lt;namespace&gt; -c zookeeper -- zkServer.sh status
+</code></pre>
+<p>Ignite must report three servers and two clients, one client for each ThingWorx:</p>
+<pre><code class="language-Shell">kubectl logs ha-ignite-0 -n &lt;namespace&gt; --all-containers | grep -oE 'servers=[0-9]+, clients=[0-9]+' | tail -1
+</code></pre>
+<h2 id="ai-assistant"><a class="header" href="#ai-assistant">AI Assistant</a></h2>
+<p>AI Assistant needs PostgreSQL, also when ThingWorx uses SQL Server. It uses two addresses of ThingWorx:</p>
+<ul>
+<li>the <strong>internal</strong> address of the service in the cluster, for all calls from AI Assistant to ThingWorx. They do not leave the cluster and need no public DNS name or certificate.</li>
+<li>the <strong>external</strong> address, only for the login page in the browser of the user.</li>
+</ul>
+<p>The samples set both in <code>ai_assistant/provisioning.yaml</code>. Users open AI Assistant at <code>https://&lt;ThingWorx host&gt;/Thingworx/Apps/AIAssistant</code> and log in with their ThingWorx account. ThingWorx forwards the requests, so AI Assistant has no ingress.</p>
+<p>It starts without a language model, but it can answer only when <code>LLM_API_BASE</code>, <code>LLM_API_KEY</code> and <code>LLM_MODEL</code> point to a working service. The README of each sample says whether the test covered real answers.</p>
+<h2 id="tls-inside-the-cluster"><a class="header" href="#tls-inside-the-cluster">TLS inside the cluster</a></h2>
+<p>In cases 1 to 4, HTTPS ends at the ingress controller. Behind it, the components talk to each other mostly without TLS. That is enough when you trust the network of the cluster. If your rules ask for encryption there too, use <code>project/10.2/case5-ha-scm-emessage-tls</code>.</p>
+<p>The deployment creates private CAs with cert-manager, so you do not prepare certificates. Read the section “TLS inside the cluster” in its <a href="https://github.com/Velotic-Field/twx-k8s-public/blob/main/project/10.2/case5-ha-scm-emessage-tls/README.md">README</a> before you choose it. It lists which connections use TLS, how each certificate is checked, what still has no TLS, what happens when a certificate is renewed, and which security settings your cluster must allow.</p>
+<p>To move from case 4 to case 5, test it on a copy first: that change was not tested in place.</p>
+<h2 id="helm-4-rejects-unknown-fields"><a class="header" href="#helm-4-rejects-unknown-fields">Helm 4 rejects unknown fields</a></h2>
+<p>Helm 4 sends new releases to the API server with server-side apply. A field that is misspelled or in the wrong place is now an error; Helm 3 ignored it. If you add your own values and see <code>field not declared in schema</code>, test the change against your cluster before you apply it:</p>
+<pre><code class="language-Shell">python tools/check_sample.py project/10.2/case1-postgres -e project/10.2/case1-postgres/customer.env --context &lt;context&gt;
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="upgrading-thingworx"><a class="header" href="#upgrading-thingworx">Upgrading ThingWorx</a></h1>
+<p>This chapter upgrades a standalone deployment that was made from <code>case1-postgres</code>, for example from <code>project/10.1/case1-postgres</code> to <code>project/10.2/case1-postgres</code>. The steps were tested with these two samples, from ThingWorx 10.1.3 to 10.2.1 and back. For another starting version, check the supported upgrade paths in the ThingWorx documentation first. An HA upgrade and an upgrade with an external database were not tested.</p>
+<p>ThingWorx is not available during the upgrade.</p>
+<p><strong>Use Bash for every command in this chapter.</strong> On Windows, open Git Bash or WSL. PowerShell cannot run these commands.</p>
+<p>Run each command only after the one before it succeeded.</p>
+<h2 id="step-1-prepare"><a class="header" href="#step-1-prepare">Step 1: Prepare</a></h2>
+<ul>
+<li>Push the images of the new version to your registry.</li>
+<li>Check that your extensions support the new version.</li>
+<li><strong>Keep the folder of the sample you deployed from</strong>, with its <code>customer.env</code>. You need it to go back.</li>
+<li>Get the sample for the new version in another folder and copy your <code>customer.env</code> into it. Compare it with the new <code>customer.env.template</code>: a new version can need more values. Remove any image tag you set in <code>customer.env</code>, or the old image stays.</li>
+<li><strong>Keep the PostgreSQL version.</strong> Read the tag from the <strong>running</strong> database pod, with the command below, and set it in the new <code>customer.env</code>, for example <code>POSTGRES_IMAGE_TAG=16.6-jammy-bnt-rfcurated</code>. The sample for 10.2 has PostgreSQL 17, and PostgreSQL 17 does not start with the data files of version 16.</li>
+<li>The sample for 10.2 also installs AI Assistant, so <code>customer.env</code> needs its keys: <code>LLM_API_BASE</code>, <code>LLM_API_KEY</code> and those that start with <code>TWX_AI_</code>. The backup in this chapter does not include its database.</li>
+<li>Do not change passwords, <code>DEPLOYMENT_CONTEXT</code>, <code>DEPLOYMENT_NAMESPACE</code>, <code>DEPLOYMENT_NAME</code> or <code>THINGWORX_KEYSTORE_PASSWORD</code> during an upgrade.</li>
+</ul>
+<p>Set these variables for your deployment. <code>NAME</code> is your <code>DEPLOYMENT_NAME</code>; it is <code>sn</code> if you did not change it.</p>
+<pre><code class="language-Shell">CONTEXT="my-cluster"
+NS="my-namespace"
+NAME="sn"
+OLD="/path/to/project/10.1/case1-postgres"
+NEW="/path/to/project/10.2/case1-postgres"
+BACKUP="/path/to/a/folder/that/does/not/exist/yet"
+</code></pre>
+<p>Check that you work on the right cluster and that the deployment is there. All commands must succeed. The last one shows the image of the database; its tag must be <code>POSTGRES_IMAGE_TAG</code> in the new <code>customer.env</code>:</p>
+<pre><code class="language-Shell">"$NEW/../../../tools/check-env.sh" "$NEW"
+"$NEW/../../../tools/check-target.sh" "$CONTEXT" "$NS" "$NEW"
+kubectl --context "$CONTEXT" -n "$NS" get statefulset "$NAME-twx-thingworx"
+kubectl --context "$CONTEXT" -n "$NS" get pod "$NAME-postgres-postgresql-0" -o jsonpath='{.spec.containers[0].image}'
+</code></pre>
+<h2 id="step-2-stop-thingworx-and-back-up"><a class="header" href="#step-2-stop-thingworx-and-back-up">Step 2: Stop ThingWorx and back up</a></h2>
+<p>If you already have a backup procedure for the database and the volumes, for example snapshots, use it instead of the backup commands here, and also to go back. You still have to stop ThingWorx as below. Otherwise save three things: the files on the storage, your sample folder with <code>customer.env</code>, and the database.</p>
+<p>The storage holds the keystore. Without it, the encrypted values in the database cannot be read. Save the files while ThingWorx still runs, at a quiet time:</p>
+<pre><code class="language-Shell">mkdir "$BACKUP" \
+  &amp;&amp; kubectl --context "$CONTEXT" -n "$NS" exec "$NAME-twx-thingworx-0" -c twx -- sh -c 'cd /ThingworxStorage &amp;&amp; tar -czf - .' &gt; "$BACKUP/storage.tgz" \
+  &amp;&amp; cp -R "$OLD" "$BACKUP/sample"
+</code></pre>
+<p>Stop ThingWorx:</p>
+<pre><code class="language-Shell">kubectl --context "$CONTEXT" -n "$NS" scale statefulset "$NAME-twx-thingworx" --replicas=0
+kubectl --context "$CONTEXT" -n "$NS" wait --for=delete "pod/$NAME-twx-thingworx-0" --timeout=300s
+</code></pre>
+<p>Save the database. <code>thingworx</code> is its name if you did not change <code>TWX_DATABASE_SCHEMA</code>:</p>
+<pre><code class="language-Shell">kubectl --context "$CONTEXT" -n "$NS" exec "$NAME-postgres-postgresql-0" -- sh -c 'PGPASSWORD="${POSTGRES_PASSWORD:-$(cat "$POSTGRES_PASSWORD_FILE")}" pg_dump -U postgres -C -Fc thingworx' &gt; "$BACKUP/thingworx.dump"
+</code></pre>
+<p>Check that both files can be read to the end:</p>
+<pre><code class="language-Shell">tar -tzf "$BACKUP/storage.tgz" &gt; "$BACKUP/storage.list" &amp;&amp; grep keystore.pfx "$BACKUP/storage.list"
+kubectl --context "$CONTEXT" -n "$NS" exec -i "$NAME-postgres-postgresql-0" -- sh -c 'pg_restore -f - &gt; /dev/null' &lt; "$BACKUP/thingworx.dump" &amp;&amp; echo "The dump is readable"
+</code></pre>
+<p><strong>Go on only when you see <code>keystore.pfx</code> and <code>The dump is readable</code>.</strong> The backup holds passwords and the license: keep it in a safe place outside the cluster.</p>
+<h2 id="step-3-delete-the-old-database-job"><a class="header" href="#step-3-delete-the-old-database-job">Step 3: Delete the old database job</a></h2>
+<pre><code class="language-Shell">kubectl --context "$CONTEXT" -n "$NS" delete job "$NAME-twxdb-thingworx-database-create-upgrade" --ignore-not-found
+</code></pre>
+<p>Kubernetes removes this job one day after it finished. If you upgrade earlier and skip this step, Helmsman stops with <code>Job.batch ... is invalid: spec.template</code>, because a job cannot be changed.</p>
+<h2 id="step-4-upgrade"><a class="header" href="#step-4-upgrade">Step 4: Upgrade</a></h2>
+<pre><code class="language-Shell">cd "$NEW"
+../../../tools/check-target.sh "$CONTEXT" "$NS" . &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --dry-run
+../../../tools/check-env.sh . &amp;&amp; ../../../tools/check-target.sh "$CONTEXT" "$NS" . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+</code></pre>
+<p>ThingWorx updates its database schema when it starts. This also sets the number of replicas back to its normal value.</p>
+<h2 id="step-5-check"><a class="header" href="#step-5-check">Step 5: Check</a></h2>
+<pre><code class="language-Shell">helm --kube-context "$CONTEXT" -n "$NS" list
+kubectl --context "$CONTEXT" -n "$NS" get statefulset "$NAME-twx-thingworx" -o jsonpath='{.spec.template.spec.containers[0].image}'
+kubectl --context "$CONTEXT" -n "$NS" logs "job/$NAME-twxdb-thingworx-database-create-upgrade" --all-containers | grep -E 'SUCCESS|FAIL|ERROR'
+</code></pre>
+<p>Every release must be <code>deployed</code>, the image must have the new tag, and the job must report <code>SUCCESS</code>. Then log in to Composer and check:</p>
+<ul>
+<li>the version in the About dialog</li>
+<li>a Thing that existed before, with the values of its properties</li>
+<li>a file in a file repository</li>
+<li>the functions that matter to you</li>
+</ul>
+<h2 id="go-back-to-the-old-version"><a class="header" href="#go-back-to-the-old-version">Go back to the old version</a></h2>
+<p>A new ThingWorx version changes the database, so starting the old image is not enough: the database must come from the backup. <strong>Everything that was written to the database since the backup is lost.</strong></p>
+<p>These steps use the backup from step 2. Set the variables from step 1 again, with <code>BACKUP</code> as the folder of that backup.</p>
+<ol>
+<li>
+<p>Check that the backup can still be read and that its sample is for this namespace. Make sure yourself that it is the backup of this deployment:</p>
+<pre><code class="language-Shell">"$NEW/../../../tools/check-env.sh" "$BACKUP/sample" \
+  &amp;&amp; "$NEW/../../../tools/check-target.sh" "$CONTEXT" "$NS" "$BACKUP/sample" \
+  &amp;&amp; kubectl --context "$CONTEXT" -n "$NS" exec -i "$NAME-postgres-postgresql-0" -- sh -c 'pg_restore -f - &gt; /dev/null' &lt; "$BACKUP/thingworx.dump" \
+  &amp;&amp; echo "The backup can be used"
+</code></pre>
+<p><strong>Go on only when you see <code>The backup can be used</code>.</strong> The next steps delete the current database, and a damaged backup cannot replace it.</p>
+</li>
+<li>
+<p>Stop ThingWorx with the two commands in step 2, and delete the job (step 3).</p>
+</li>
+<li>
+<p>Restore the database. The command deletes the current database and creates it again from the backup. If it fails, correct the cause and run it again:</p>
+<pre><code class="language-Shell">kubectl --context "$CONTEXT" -n "$NS" exec -i "$NAME-postgres-postgresql-0" -- sh -c 'PGPASSWORD="${POSTGRES_PASSWORD:-$(cat "$POSTGRES_PASSWORD_FILE")}" pg_restore -U postgres -d postgres --clean --if-exists --create --exit-on-error' &lt; "$BACKUP/thingworx.dump"
+</code></pre>
+</li>
+<li>
+<p>Deploy the old version:</p>
+<pre><code class="language-Shell">cd "$BACKUP/sample"
+"$NEW/../../../tools/check-env.sh" . &amp;&amp; "$NEW/../../../tools/check-target.sh" "$CONTEXT" "$NS" . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+</code></pre>
+<p>Helmsman uninstalls the releases that the old sample does not have. Coming from 10.2, that is AI Assistant. Its database <code>twx_ai_assistant</code> stays in PostgreSQL, and a later upgrade uses it again if you keep the same <code>TWX_AI_</code> values.</p>
+</li>
+<li>
+<p>Check the deployment as in step 5 of the upgrade.</p>
+</li>
+</ol>
+<p>The files on the storage stay as they are, so changes to files after the backup are not undone. The way back does not need <code>storage.tgz</code>. Keep it in case the volume is lost or damaged. That case was not tested.</p>
+<h2 id="thingworx-9x-deployments"><a class="header" href="#thingworx-9x-deployments">ThingWorx 9.x deployments</a></h2>
+<p>A deployment made from the <code>test0</code> to <code>test4</code> examples has other release names and chart versions. Do not apply a 10.2 sample over it. Deploy the new version in a new namespace and move the data as described in the ThingWorx documentation. This path was not tested here.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="license"><a class="header" href="#license">License</a></h1>
+<h2 id="disclaimer-1"><a class="header" href="#disclaimer-1">Disclaimer</a></h2>
+<p>This sample code is not a Velotic product, is not supported by Velotic, and has not been reviewed for security. Velotic will not accept support cases for it and has no obligation to maintain, update or fix it. It was written for specific product versions at a specific point in time and may not work with other versions. You assume all risk of using it, including security risk.</p>
+<h2 id="license-1"><a class="header" href="#license-1">License</a></h2>
+<p>MIT License</p>
+<p>Copyright (c) 2026 InnovatePro Management USA LLC d/b/a Velotic</p>
+<p>Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:</p>
+<p>The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.</p>
+<p>THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+        <script>
+        window.addEventListener('load', function() {
+            window.setTimeout(window.print, 100);
+        });
+        </script>
+
+
+    </div>
+    </body>
+</html>
