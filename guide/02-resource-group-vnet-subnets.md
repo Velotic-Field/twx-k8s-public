@@ -1,6 +1,8 @@
 <a id="preparation"></a>
 
-# Resource group, virtual network and subnets
+<a id="resource-group-virtual-network-and-subnets"></a>
+
+# Azure networking
 
 **Caution**: many companies  require you create resources with proper tags. For each command here, you can add tags as you wish.
 
@@ -53,7 +55,8 @@ To validate:
 
 ```Powershell
 # Verify environment variables are set
-Get-ChildItem Env: | Where-Object { $_.Name -match 'RESOURCE_GROUP|LOCATION|VNET_NAME' }
+Get-ChildItem Env: `
+  | Where-Object { $_.Name -match 'RESOURCE_GROUP|LOCATION|VNET_NAME' }
 ```
 
 

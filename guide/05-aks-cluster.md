@@ -1,4 +1,4 @@
-# AKS Cluster
+# AKS cluster
 
 
 
@@ -184,7 +184,8 @@ For those who prefer using the command line, the Azure CLI provides a powerful w
    On Linux/Mac:
    
    ```Shell
-   export SUBNET_ID=$(az network vnet show -g $RESOURCE_GROUP -n $VNET_NAME --query "subnets[0].id" -o tsv)
+   export SUBNET_ID=$(az network vnet show -g $RESOURCE_GROUP -n $VNET_NAME \
+     --query "subnets[0].id" -o tsv)
    
    export MY_PUBLIC_IP=$(curl -s https://ipinfo.io/ip)
    
@@ -217,10 +218,12 @@ For those who prefer using the command line, the Azure CLI provides a powerful w
    
    ```
    # Get subnet ID
-   $SUBNET_ID = az network vnet show -g $env:RESOURCE_GROUP -n $env:VNET_NAME --query "subnets[0].id" -o tsv
+   $SUBNET_ID = az network vnet show -g $env:RESOURCE_GROUP -n $env:VNET_NAME `
+     --query "subnets[0].id" -o tsv
    
    # Get public IP
-   $MY_PUBLIC_IP = (Invoke-WebRequest -Uri "https://ipinfo.io/ip" -UseBasicParsing).Content.Trim()
+   $MY_PUBLIC_IP = (Invoke-WebRequest -Uri "https://ipinfo.io/ip" `
+     -UseBasicParsing).Content.Trim()
    
    # Create AKS cluster
    az aks create `
@@ -264,9 +267,9 @@ For those who prefer using the command line, the Azure CLI provides a powerful w
    
    ```
    az aks update `
-       --resource-group $RESOURCE_GROUP `
-       --name $CLUSTER_NAME `
-       --attach-acr $ACR_NAME
+       --resource-group $env:RESOURCE_GROUP `
+       --name $env:CLUSTER_NAME `
+       --attach-acr $env:ACR_NAME
    ```
 
 3. Use k9s to check (same as last chapter)

@@ -1,4 +1,6 @@
-# Helm-Chart Repository
+<a id="helm-chart-repository"></a>
+
+# Helm repository
 
 All Helm charts that the deployments in this guide use are in one public repository, [Velotic-Field/thingworx-charts](https://github.com/Velotic-Field/thingworx-charts). It needs no user name or token.
 
@@ -11,10 +13,18 @@ helm repo add thingworx-charts https://velotic-field.github.io/thingworx-charts/
 helm repo update
 ```
 
-If you added `thingworx-charts` from another address before, replace it:
+If you added `thingworx-charts` from another address before, replace it with the following command in Bash:
 
 ```shell
-helm repo add thingworx-charts https://velotic-field.github.io/thingworx-charts/ --force-update
+helm repo add thingworx-charts \
+  https://velotic-field.github.io/thingworx-charts/ --force-update
+```
+
+In PowerShell, use a backtick for continuation.
+
+```powershell
+helm repo add thingworx-charts `
+  https://velotic-field.github.io/thingworx-charts/ --force-update
 ```
 
 ## Update and check

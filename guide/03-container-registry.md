@@ -1,4 +1,6 @@
-# Docker Image and Container Registry
+<a id="docker-image-and-container-registry"></a>
+
+# Container registry
 
 
 
@@ -33,7 +35,8 @@ To validate:
 
 ```Powershell
 # Verify environment variables are set
-Get-ChildItem Env: | Where-Object { $_.Name -match 'RESOURCE_GROUP|LOCATION|VNET_NAME' }
+Get-ChildItem Env: `
+  | Where-Object { $_.Name -match 'RESOURCE_GROUP|LOCATION|VNET_NAME' }
 ```
 
 
@@ -63,7 +66,9 @@ az account show
 ```
 
 
-## Docker Image and Container Registry
+<a id="docker-image-and-container-registry-1"></a>
+
+## Working with container images
 
 **Docker Images**: Docker images are lightweight, standalone, and executable packages that bundle your application code with its runtime, system tools, libraries, and configurations. In the Kubernetes ecosystem, these images serve as blueprints for containers. Every container deployed in a Kubernetes cluster is instantiated from a Docker image, ensuring consistency, portability, and ease of scaling across different environments (development, testing, and production).
 
@@ -93,7 +98,8 @@ az acr create -g $RESOURCE_GROUP -n $ACR_NAME --sku Standard -l $LOCATION
 On Powershell:
 
 ```Powershell
-az acr create -g $env:RESOURCE_GROUP -n $env:ACR_NAME --sku Standard -l $env:LOCATION
+az acr create -g $env:RESOURCE_GROUP -n $env:ACR_NAME `
+  --sku Standard -l $env:LOCATION
 ```
 
 The output looks like:
@@ -115,7 +121,7 @@ In this guide, `dxudemocr.azurecr.io` is the **login server** name of the regist
 In this project, there are four key categories of Docker images that you need to build:
 
 1. **PTC Products Docker Images**  
-   These images run the core PTC products (such as the Thingworx platform and Connection Server).  
+   These images run the core PTC products (such as the ThingWorx platform and Connection Server).
    - **Acquisition:** PTC does not provide pre-built Docker images. Instead, the Dockerfiles for these products are available on the PTC product download web pages.
    - **Action Required:** Follow the official guidance provided on these pages to build the Docker images from the supplied Dockerfiles.
 
@@ -128,7 +134,7 @@ In this project, there are four key categories of Docker images that you need to
    - **Action Required:** Build these Docker images locally from the supplied Dockerfiles.
 
 3. **Docker Images for Extensions**  
-   Extensions are an important part of building a Thingworx solution, and they can originate from PTC, customers, or third parties.  
+   Extensions are an important part of building a ThingWorx solution, and they can originate from PTC, customers, or third parties.
    - **Purpose:** Packaging extensions as Docker images makes them easier to manage and deploy.
    - **Action Required:** Create Docker images for each extension following a general build process. This approach simplifies the integration, version control, and deployment of these components.
 
@@ -154,8 +160,8 @@ The above example shows the link to the thingworx platform dockerfile, Security 
 | ------------------------------------ | -------------------- | --------- | ---- |
 | thingworx/cxserver-twx               | connection server    | 9.3.0.4   |      |
 | thingworx/ignite-twx                 | Ignite               | 3.22.1    |      |
-| thingworx/postgresql-init-twx        | Thingworx Foundation | 9.7.0     |      |
-| thingworx/platform-postgres          | Thingworx Foundation | 9.7.0     |      |
+| thingworx/postgresql-init-twx        | ThingWorx Foundation | 9.7.0     |      |
+| thingworx/platform-postgres          | ThingWorx Foundation | 9.7.0     |      |
 | thingworx/security-tool              | Security Tool        | 1.5.2.149 |      |
 
 How to build the above docker images will be out of the scope of this document. You need to tag each image and push all of them to the container registry you just created above.
@@ -163,7 +169,8 @@ How to build the above docker images will be out of the scope of this document. 
 For example, you may build a docker image for thingworx/security-tool:1.5.2.149, what you need to do:
 ```Shell
 az acr login -n $ACR_NAME
-docker image tag thingworx/security-tool:1.5.2.149 $ACR_NAME.azurecr.io/thingworx/security-tool:1.5.2.149
+docker image tag thingworx/security-tool:1.5.2.149 \
+  $ACR_NAME.azurecr.io/thingworx/security-tool:1.5.2.149
 docker push $ACR_NAME.azurecr.io/thingworx/security-tool:1.5.2.149
 ```
 
@@ -185,8 +192,10 @@ Go to `msa-docker-keystore-creator` folder, and run: `build.sh`
 It will create a docker image with tag: `thingworx/msa-tools-keystore-creator:3d8db0e`, then please tag it and push it to your container registry:
 
 ```Shell
-docker image tag thingworx/msa-tools-keystore-creator:3d8db0e $ACR_NAME.azurecr.io/thingworx/msa-tools-keystore-creator:3d8db0e
-docker push $ACR_NAME.azurecr.io/thingworx/msa-tools-keystore-creator:3d8db0e
+docker image tag thingworx/msa-tools-keystore-creator:3d8db0e \
+  $ACR_NAME.azurecr.io/thingworx/msa-tools-keystore-creator:3d8db0e
+docker push \
+  $ACR_NAME.azurecr.io/thingworx/msa-tools-keystore-creator:3d8db0e
 ```
 
 Go to `twx-docker-python` folder, and run: `build.sh`
@@ -194,7 +203,8 @@ Go to `twx-docker-python` folder, and run: `build.sh`
 It will create a docker image with tag: `thingworx/twx-docker-python:1.0.0`, then please tag it and push it to your container registry:
 
 ```shell
-docker image tag thingworx/twx-docker-python:1.0.0 $ACR_NAME.azurecr.io/thingworx/twx-docker-python:1.0.0
+docker image tag thingworx/twx-docker-python:1.0.0 \
+  $ACR_NAME.azurecr.io/thingworx/twx-docker-python:1.0.0
 docker push $ACR_NAME.azurecr.io/thingworx/twx-docker-python:1.0.0
 ```
 
@@ -212,7 +222,7 @@ The following extensions need docker images:
 | thingworx/emc-cse | Axeda compatability package extension: `cse` | 2.5.0 |      |
 | thingworx/emc-rae | Axeda compatability package extension: `rae` | 3.5.0 |      |
 | thingworx/emc-scm | Software content manager                     | 9.7.0 |      |
-| thingworx/emc-tuc | Thingworx Utility Core                       | 9.7.0 |      |
+| thingworx/emc-tuc | ThingWorx Utility Core                       | 9.7.0 |      |
 
 <img src="_images/image-20250213001741756.png" style="zoom:50%;" />
 
@@ -240,7 +250,8 @@ Using `scm` as an example:
 7. tag it:
 
    ```
-   docker image tag thingworx/emc-scm:9.7.0 $ACR_NAME.azurecr.io/thingworx/emc-scm:9.7.0
+   docker image tag thingworx/emc-scm:9.7.0 \
+     $ACR_NAME.azurecr.io/thingworx/emc-scm:9.7.0
    ```
 
 8. push it to the CR:
@@ -276,7 +287,8 @@ Please repeat the above steps for all extensions.
 4. tag it: 
 
    ```Shell
-   docker image tag thingworx/emc-twx:2.6.0.5 $ACR_NAME.azurecr.io/thingworx/emc-twx:2.6.0.5
+   docker image tag thingworx/emc-twx:2.6.0.5 \
+     $ACR_NAME.azurecr.io/thingworx/emc-twx:2.6.0.5
    ```
 
 5. push it to CR:

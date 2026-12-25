@@ -2,6 +2,8 @@
 
 Guidance and sample deployments for running ThingWorx on Kubernetes. It is written for readers who already know Kubernetes and have deployed applications on it.
 
+[Read online](https://velotic-field.github.io/twx-k8s-public/) · [Download the PDF](https://velotic-field.github.io/twx-k8s-public/field-guides.pdf) · [Releases](https://github.com/Velotic-Field/twx-k8s-public/releases)
+
 | Folder | Content |
 |--------|---------|
 | [`guide/`](guide/SUMMARY.md) | the guide, from the Azure resources to upgrades. It is easier to read [as a web site](https://velotic-field.github.io/twx-k8s-public/) |

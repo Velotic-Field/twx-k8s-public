@@ -1,4 +1,6 @@
-# Introduction
+<a id="introduction"></a>
+
+# Overview
 
 <div class="chapter-preface">
 
@@ -6,48 +8,30 @@ Deploy ThingWorx on Azure Kubernetes Service with Helm, from a standalone instan
 
 By Desheng Xu · Unofficial guide
 
-Velotic does not support this sample code. It is not a Velotic product and has not been reviewed for security. See the full disclaimer at the end of this chapter.
+> Velotic does not support this sample code. It is not a Velotic product and has not been reviewed for security. See the [full disclaimer](#disclaimer) at the end of this chapter.
 
 </div>
 
 ## Scope
 
-### Audience
+<a id="audience"></a>
 
-This series of articles is tailored for professionals who are already familiar with **Kubernetes** and have experience deploying applications within a Kubernetes environment. If you have successfully utilized Kubernetes to manage and deploy applications and are looking to expand your expertise by integrating the ThingWorx platform, this series is for you.
+### Who this guide is for
 
-### What You Will Learn
+This guide assumes experience deploying applications on Kubernetes. It covers Azure services only as needed for ThingWorx. Adapt security, networking, database and storage settings to your production requirements.
 
-Throughout these articles, you will learn how to deploy ThingWorx on Kubernetes using Helm charts, specifically within the Azure cloud environment. The series will guide you through:
+<a id="what-you-will-learn"></a>
+<a id="focus-of-the-series"></a>
 
-- Adding the Helm repository that holds the charts.
-- Preparing your Azure environment, including resource groups, virtual networks, and container registries.
-- Creating and managing content repositories for Docker images.
-- Deploying and configuring Azure Kubernetes Service (AKS) clusters.
-- Implementing essential supporting components such as Monitoring Stacks, Certificate Managers, Ingress Controllers, Azure PostgreSQL Databases, and Storage Accounts to facilitate ThingWorx deployment.
-- Detailed steps to deploy ThingWorx in various configurations, including **standalone**, **high availability (HA)**, and with eMessage Connector (eMC).
-- Procedures for upgrading ThingWorx deployments.
+### Choose a task
 
-### Focus of the Series
-
-The primary focus of this series is the deployment of ThingWorx on Kubernetes. To support this deployment, we will introduce and configure several ancillary components:
-
-- **Monitoring Stack:** Ensures the health and performance of your ThingWorx deployment.
-- **Certificate Manager:** Manages SSL/TLS certificates for secure communications.
-- **Ingress Controller:** Manages external access to the services deployed in your Kubernetes cluster.
-- **Azure PostgreSQL Database:** Provides a robust and scalable database solution for ThingWorx.
-- **Storage Account:** Facilitates persistent storage needs for your applications.
-
-Please note that while these components are essential for deploying ThingWorx, **the series will cover their configuration only to the extent necessary for ThingWorx deployment**. We will not delve deeply into their underlying principles or comprehensive configurations. In a production environment, these components should be configured and managed according to your organization's specific requirements and security practices. Enterprises may need to adjust configurations such as Azure Cluster settings, PostgreSQL Database parameters, and Storage Account options based on their unique infrastructure and operational needs.
+- [Prepare Azure networking](02-resource-group-vnet-subnets.md), then follow chapters 3–10 for the registry, Helm repository, AKS and supporting services.
+- [Deploy a standalone instance](12-deploying-first-standalone-thingworx.md) with the 9.7 examples, then explore database changes, eMC and [high availability](14-from-standalone-to-ha.md).
+- [Deploy ThingWorx 10.x](17-deploying-thingworx-10.md) or [upgrade an existing deployment](16-upgrading-thingworx.md).
 
 ## Deployment Diagram
 
-(The number of **pod**  is for illustration only)
-
 <img src="docs/01-introduction/image-20250224001420194.png" alt="Azure resources, ingress and services in the ThingWorx deployment" style="zoom:50%;" />
-
-
-
 
 In the above diagram, the number of pods is for illustration purposes only. Except for the ZooKeeper nodes, which need to be in odd numbers (1, 3, 5, etc.), all other nodes can be one or more. We will discuss this further in a later chapter.
 
@@ -184,7 +168,7 @@ KUBERNETES_VERSION="1.30.7"
 NODE_COUNT=1
 NODE_VM_SIZE="Standard_D8s_v3"
 
-# DNS Configuration, you don't need to change this two settings if you are using the same subscription as the one used in the book
+# DNS configuration for the subscription used in this guide
 DNS_ZONE_RESOURCE_GROUP="<your-dns-zone-resource-group>"
 DNS_ZONE_NAME="demo.edc.devops.twx.velotic.io"
 
@@ -213,22 +197,24 @@ STORAGE_CLASS_NAME_SMB="twxfilereposmb"
 
 
 
-For the`TENANT_ID`, you can login to your subscription on Azure and then follow the below screenshot to get the both values.
+Sign in to Azure and find `TENANT_ID` in the subscription details shown below.
 
 <img src="docs/01-introduction/image-20250205110605547.png" alt="image-20250205110605547" style="zoom:50%;" />
 
-To find out the `SUBSCRIPTION_NAME`, you can use the following command, make sure to replace `<your-tenanet-id>` with your real tenant ID value.
+To find `SUBSCRIPTION_NAME`, replace `<your-tenant-id>` with your tenant ID and run the command for your shell.
 
 On Linux/Mac:
 
 ```Shell
-az account list --query "[?tenantId=='<your-tenant-id>'].[name]" --output table
+az account list \
+  --query "[?tenantId=='<your-tenant-id>'].[name]" --output table
 ```
 
 On Powershell:
 
 ```Powershell
-Get-AzSubscription | Where-Object { $_.TenantId -eq "<your-tenant-id>" } | Select-Object Name
+Get-AzSubscription `
+  | Where-Object { $_.TenantId -eq "<your-tenant-id>" } | Select-Object Name
 ```
 
 <img src="docs/01-introduction/image-20250221110540929.png" alt="image-20250221110540929" style="zoom:50%;" />

@@ -12,11 +12,11 @@ Prepare the files for your first ThingWorx instance on AKS. This example uses th
 
 ```
 test0
-├── deployment      values files of all components
-├── common.env      values of the variables
-├── common.yaml     list of the components to deploy
-├── IMAGES.md       container images that the deployment needs
-└── README.md       settings, commands and the ThingWorx URL
+├── deployment — values files of all components
+├── common.env — values of the variables
+├── common.yaml — list of the components to deploy
+├── IMAGES.md — container images that the deployment needs
+└── README.md — settings, commands and the ThingWorx URL
 ```
 
 The `deployment` folder holds the values files of all components:
@@ -47,7 +47,7 @@ The variables used in the `common.yaml` file are defined in the `common.env` fil
 
 ### Configure infrastructure dependencies
 
-We know the Thingworx deployment has depedencies, like the storage, ingress and database. 
+We know the ThingWorx deployment has dependencies, like the storage, ingress and database.
 
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218235914909.png" alt="image-20250218235914909" style="zoom:50%;" />
 
@@ -89,7 +89,7 @@ PROVISION_CHART_VERSION: 1.0.11
 
 ## Prepare a license before your test
 
-Please get a Thingworx license file and make sure it includes the support of HA if you want to test HA later.
+Please get a ThingWorx license file and make sure it includes the support of HA if you want to test HA later.
 
 Then please use the following command to convert it to a base64 encoded string.
 
@@ -147,13 +147,15 @@ The script shows the API server and what is already in the namespace. It fails w
 ### Dry-run
 
 ```
-helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --dry-run
+helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --dry-run
 ```
 
 The `helmsman` command receives both YAML files (`-f`) and environment files (`-e`) as the input. You can provide multiple files:
 
 ```
-helmsman -subst-env-values -f yaml1.yaml -f yaml2.yaml -e env1.env -e env2.env -e env3.env --dry-run
+helmsman -subst-env-values -f yaml1.yaml -f yaml2.yaml -e env1.env \
+  -e env2.env -e env3.env --dry-run
 ```
 
 When multiple files are provided, the later one will overwrite the earlier one for the same key.
@@ -165,11 +167,13 @@ At the end, the output looks like:
 ### Deploy
 
 ```shell
-../../../tools/check-env.sh . && ../../../tools/check-target.sh <your context> test0 . \
-  && helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+../../../tools/check-env.sh . \
+  && ../../../tools/check-target.sh <your context> test0 . \
+  && helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --apply
 ```
 
-The above command will start to deploy a Thingworx instance. The server name generated will be in the pattern `${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${DOMAIN}`, which is defined in the `thingworx.yaml` file under the `deployment` folder.
+The above command will start to deploy a ThingWorx instance. The server name generated will be in the pattern `${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${DOMAIN}`, which is defined in the `thingworx.yaml` file under the `deployment` folder.
 
  <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219013458590.png" alt="image-20250219013458590" style="zoom:50%;" />
 
@@ -186,5 +190,6 @@ The above command will start to deploy a Thingworx instance. The server name gen
 ### Destroy a deployment
 
 ```
-helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --destroy
+helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --destroy
 ```

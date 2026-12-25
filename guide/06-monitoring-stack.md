@@ -1,4 +1,6 @@
-# Monitoring Stack
+<a id="monitoring-stack"></a>
+
+# Monitoring
 
 
 
@@ -8,7 +10,7 @@
 
 ### Using Environment Variables in Kubernetes
 
-During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the **.env** file every time.
+Start each session in the working directory and load the variables from `.env`.
 
 On Linux/Mac:
 
@@ -16,7 +18,7 @@ On Linux/Mac:
 . ./helper/load-envfile.sh
 ```
 
-On Windows Powershell:
+In PowerShell:
 
 ```Powershell
 helper\Load-EnvFile.ps1
@@ -28,10 +30,22 @@ helper\Load-EnvFile.ps1
 
 A Monitoring Stack is essential for observing and managing the health and performance of your applications and infrastructure. It provides insights into system performance, resource utilization, and application behavior, enabling proactive issue resolution and optimization.
 
-You need to add the **Prometheus Community Charts** to your local helm repository:
+Add the **Prometheus Community Charts** repository using the example for your shell.
 
-```Shell
-helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+Bash:
+
+```bash
+helm repo add prometheus-community \
+  https://prometheus-community.github.io/helm-charts
+
+helm repo update
+```
+
+PowerShell:
+
+```powershell
+helm repo add prometheus-community `
+  https://prometheus-community.github.io/helm-charts
 
 helm repo update
 ```
@@ -43,16 +57,52 @@ helm repo update
 Custom Resource Definitions (CRDs) extend Kubernetes capabilities by allowing you to define custom resources. To set up a monitoring stack, you need to install the necessary CRDs:
 
 1. **Install CRDs**:
-   - Use the following command to apply CRDs for your monitoring stack:
+   - Apply all eight definitions with the block for your shell.
+
+     Bash:
+
      ```bash
-     kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_alertmanagerconfigs.yaml
-     kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_alertmanagers.yaml
-     kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_podmonitors.yaml
-     kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_probes.yaml
-     kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_prometheuses.yaml
-     kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_prometheusrules.yaml
-     kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_servicemonitors.yaml
-     kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_thanosrulers.yaml
+     base=https://raw.githubusercontent.com/prometheus-operator
+     crds="$base/prometheus-operator/v0.55.0/example/prometheus-operator-crd"
+     kubectl apply --server-side -f \
+       "$crds/monitoring.coreos.com_alertmanagerconfigs.yaml"
+     kubectl apply --server-side -f \
+       "$crds/monitoring.coreos.com_alertmanagers.yaml"
+     kubectl apply --server-side -f \
+       "$crds/monitoring.coreos.com_podmonitors.yaml"
+     kubectl apply --server-side -f \
+       "$crds/monitoring.coreos.com_probes.yaml"
+     kubectl apply --server-side -f \
+       "$crds/monitoring.coreos.com_prometheuses.yaml"
+     kubectl apply --server-side -f \
+       "$crds/monitoring.coreos.com_prometheusrules.yaml"
+     kubectl apply --server-side -f \
+       "$crds/monitoring.coreos.com_servicemonitors.yaml"
+     kubectl apply --server-side -f \
+       "$crds/monitoring.coreos.com_thanosrulers.yaml"
+     ```
+
+     PowerShell:
+
+     ```powershell
+     $base = 'https://raw.githubusercontent.com/prometheus-operator'
+     $crds = "$base/prometheus-operator/v0.55.0/example/prometheus-operator-crd"
+     kubectl apply --server-side -f `
+       "$crds/monitoring.coreos.com_alertmanagerconfigs.yaml"
+     kubectl apply --server-side -f `
+       "$crds/monitoring.coreos.com_alertmanagers.yaml"
+     kubectl apply --server-side -f `
+       "$crds/monitoring.coreos.com_podmonitors.yaml"
+     kubectl apply --server-side -f `
+       "$crds/monitoring.coreos.com_probes.yaml"
+     kubectl apply --server-side -f `
+       "$crds/monitoring.coreos.com_prometheuses.yaml"
+     kubectl apply --server-side -f `
+       "$crds/monitoring.coreos.com_prometheusrules.yaml"
+     kubectl apply --server-side -f `
+       "$crds/monitoring.coreos.com_servicemonitors.yaml"
+     kubectl apply --server-side -f `
+       "$crds/monitoring.coreos.com_thanosrulers.yaml"
      ```
    
    
@@ -62,11 +112,7 @@ Custom Resource Definitions (CRDs) extend Kubernetes capabilities by allowing yo
 Helm is a package manager for Kubernetes that simplifies the deployment of applications. Follow these steps to install a monitoring stack using Helm:
 
 1. **Add Helm Repository**:
-   - Add the Helm repository containing the monitoring stack charts:
-     ```bash
-     helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-     helm repo update
-     ```
+   - If you skipped the [repository setup](#introduction-to-the-monitoring-stack), complete it now.
 
 2. **Prepare values.yaml file**
 
@@ -75,7 +121,8 @@ Helm is a package manager for Kubernetes that simplifies the deployment of appli
    On Linux/Mac:
 
    ```
-   envsubst < templates/prometheus-operator-values.tpl.yaml > cluster/prometheus-operator-values.yaml
+   envsubst < templates/prometheus-operator-values.tpl.yaml \
+     > cluster/prometheus-operator-values.yaml
    ```
 
    
@@ -97,7 +144,7 @@ Helm is a package manager for Kubernetes that simplifies the deployment of appli
          --create-namespace
      ```
      
-     On Powershell:
+     In PowerShell:
      ```Powershell
      helm upgrade --install stable-prometheus-operator `
          -f cluster/prometheus-operator-values.yaml `
@@ -117,8 +164,18 @@ Helm is a package manager for Kubernetes that simplifies the deployment of appli
    
    5. Validate the installation of `Prometheus`
    
-      ```Shell
-      kubectl port-forward --namespace=monitoring svc/stable-prometheus-operator-prometheus 9090:9090
+      Bash:
+
+      ```bash
+      kubectl port-forward --namespace=monitoring \
+        svc/stable-prometheus-operator-prometheus 9090:9090
+      ```
+
+      PowerShell:
+
+      ```powershell
+      kubectl port-forward --namespace=monitoring `
+        svc/stable-prometheus-operator-prometheus 9090:9090
       ```
    
       <img src="docs/06-monitoring-stack/image-20250208023337507.png" alt="image-20250208023337507" style="zoom:50%;" />
@@ -127,14 +184,24 @@ Helm is a package manager for Kubernetes that simplifies the deployment of appli
    
       <img src="docs/06-monitoring-stack/image-20250208023507172.png" alt="image-20250208023507172" style="zoom:50%;" />
    
-      Press **CtrolC** to stop the port forward
+      Press **Ctrl+C** to stop the port forward
    
    
    
    4. Validate the installation of `Grafana`
    
-      ```Shell
-      kubectl port-forward --namespace=monitoring svc/stable-prometheus-operator-grafana 8080:80
+      Bash:
+
+      ```bash
+      kubectl port-forward --namespace=monitoring \
+        svc/stable-prometheus-operator-grafana 8080:80
+      ```
+
+      PowerShell:
+
+      ```powershell
+      kubectl port-forward --namespace=monitoring `
+        svc/stable-prometheus-operator-grafana 8080:80
       ```
    
       <img src="docs/06-monitoring-stack/image-20250208023708768.png" alt="image-20250208023708768" style="zoom:50%;" />
@@ -155,7 +222,7 @@ On Linux/Mac:
 helper/label-dashboards.sh ./dashboards/
 ```
 
-On Powershell:
+In PowerShell:
 
 ```Powershell
 helper\Label-Dashboards.sh .\dashboards\

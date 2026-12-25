@@ -1,4 +1,6 @@
-# Change Database, Add eMC and more
+<a id="change-database-add-emc-and-more"></a>
+
+# Database and eMC
 
 In this chapter, I will explain how to change the database from a pod to a Azure Postgresql Flexible Server and how to add the `eMessage Connector` to the deployment.
 
@@ -97,22 +99,26 @@ In order to change the database from a pod deployed Postgresql to a Azure Postgr
    Please make sure you are in the `test1` folder:
 
    ```shell
-   ../../../tools/check-env.sh . && ../../../tools/check-target.sh <your context> test1 . \
-     && helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+   ../../../tools/check-env.sh . \
+     && ../../../tools/check-target.sh <your context> test1 . \
+     && helmsman -subst-env-values -f common.yaml -e common.env \
+       -e customer.env --apply
    ```
 
    
 
 5. Destroy
 
-   when you use the destroy command to detroy a deployment, the database inside the Azure Postgresql Flexible Server will not be deleted. The database is the one in `TWX_DATABASE_SCHEMA`. You need to delete it manually from Azure Portal or from the Azure CLI. (https://learn.microsoft.com/en-us/cli/azure/postgres/flexible-server/db?view=azure-cli-latest#az-postgres-flexible-server-db-delete)
+   Destroying the deployment leaves the database named in `TWX_DATABASE_SCHEMA` on Azure Database for PostgreSQL Flexible Server. If you also want to remove the database, use the Azure portal or the [Azure CLI database delete command](https://learn.microsoft.com/en-us/cli/azure/postgres/flexible-server/db?view=azure-cli-latest#az-postgres-flexible-server-db-delete).
 
    ```shell
-   helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --destroy
+   helmsman -subst-env-values -f common.yaml -e common.env \
+       -e customer.env --destroy
    ```
    
    ```shell
-   az postgres flexible-server db delete --database-name <TWX_DATABASE_SCHEMA> -g $RESOURCE_GROUP --server-name $DB_SERVER_NAME
+   az postgres flexible-server db delete --database-name <TWX_DATABASE_SCHEMA> \
+     -g $RESOURCE_GROUP --server-name $DB_SERVER_NAME
    ```
    
    
@@ -140,7 +146,7 @@ In the `test1` case, the `InfluxDB` has been added for demo purposes. The `influ
          - "deployment/influx.yaml"
    ```
 
-2. Setup persistent provider in Thingworx for the InfluxDB
+2. Setup persistent provider in ThingWorx for the InfluxDB
 
    <img src="docs/13-change-database-and-add-emc/image-20250219174325065.png" alt="image-20250219174325065" style="zoom:50%;" />
 
@@ -148,15 +154,15 @@ In the `test1` case, the `InfluxDB` has been added for demo purposes. The `influ
 
 ## Add Connection Server
 
-**Caution**: You can configue to have more than 1 connection server even the Thingwox is configured as `standalone`.
+**Caution**: You can configure to have more than 1 connection server even the ThingWorx is configured as `standalone`.
 
 1. Enable multiple components in the `common.yaml` file:
 
-   1. Connection server needs certificates when talking with Thingworx.
+   1. Connection server needs certificates when talking with ThingWorx.
 
       <img src="docs/13-change-database-and-add-emc/image-20250219174722615.png" alt="image-20250219174722615" style="zoom:50%;" />
 
-   2. Connection Server needs a `AppKey` to talk with Thingworx, so, we need to provision it as Kubernetes secret.
+   2. Connection Server needs a `AppKey` to talk with ThingWorx, so, we need to provision it as Kubernetes secret.
 
       <img src="docs/13-change-database-and-add-emc/image-20250219175053112.png" alt="image-20250219175053112" style="zoom:50%;" />
 
@@ -164,7 +170,7 @@ In the `test1` case, the `InfluxDB` has been added for demo purposes. The `influ
 
       <img src="docs/13-change-database-and-add-emc/image-20250219174835007.png" alt="image-20250219174835007" style="zoom:50%;" />
 
-   4. We need to provision the connection server entities inside Thingworx
+   4. We need to provision the connection server entities inside ThingWorx
 
       <img src="docs/13-change-database-and-add-emc/image-20250219174935011.png" alt="image-20250219174935011" style="zoom:50%;" />
 
@@ -194,13 +200,13 @@ In the `test1` case, the `InfluxDB` has been added for demo purposes. The `influ
 
 Let's go to the folder `project/9.7/test2`
 
-Adding eMC will be similar to adding the Connection Server. However, eMC needs 3 extra extensions to be loaded on the Thingworx side to work correctly. In the meantime, eMC customers normally will use the `Software Content Management`, or SCM functionality. The `SCM` is an extension and it requires the `Thingworx Utility Core` to be installed first.
+Adding eMC will be similar to adding the Connection Server. However, eMC needs 3 extra extensions to be loaded on the ThingWorx side to work correctly. In the meantime, eMC customers normally will use the `Software Content Management`, or SCM functionality. The `SCM` is an extension and it requires the `Thingworx Utility Core` to be installed first.
 
 So, besides the steps to add eMC, we will also talk about how to add extensions to the deployment and how to control the order when loading the extensions.
 
 1. Make sure you have built docker images for the 5 extensions. The 5 extensions are:
 
-   1. (**TUC**)Thingworx Utility Core
+   1. (**TUC**)ThingWorx Utility Core
    2. (**SCM**)Software Content Management
    3. (**CSE**)Connection Service Extension
    4. (**RAE**)Remote Access Extension
@@ -250,8 +256,10 @@ So, besides the steps to add eMC, we will also talk about how to add extensions 
 8. Now you can start to deploy:
 
    ```shell
-   ../../../tools/check-env.sh . && ../../../tools/check-target.sh <your context> test2 . \
-     && helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+   ../../../tools/check-env.sh . \
+     && ../../../tools/check-target.sh <your context> test2 . \
+     && helmsman -subst-env-values -f common.yaml -e common.env \
+       -e customer.env --apply
    ```
 
    <img src="docs/13-change-database-and-add-emc/image-20250220013404129.png" alt="image-20250220013404129" style="zoom:33%;" />

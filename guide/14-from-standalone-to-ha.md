@@ -1,8 +1,10 @@
-# From Standalone to High Availability
+<a id="from-standalone-to-high-availability"></a>
 
-In the `test1` deployment, it's a `standalone` Thingworx deployment + `Connection Server`. In the `test2` deployment, it's a `standalone` Thingworx deployment  + `eMC`.
+# High availability
 
-We will discuss how to have a HA deployment for Thingworx. This document will high-light the major changes from **standalone** to **HA**, but it may not exhaust all options.
+In the `test1` deployment, it's a `standalone` ThingWorx deployment + `Connection Server`. In the `test2` deployment, it's a `standalone` ThingWorx deployment  + `eMC`.
+
+We will discuss how to have a HA deployment for ThingWorx. This document will high-light the major changes from **standalone** to **HA**, but it may not exhaust all options.
 
 
 
@@ -12,7 +14,7 @@ The examples `test3` and `test4` place their pods on the node pools in `THINGWOR
 
 ## Adding ZooKeeper
 
-ZooKeeper is required in Thingworx HA deployment and the replica count must be odd: 1, 3 or 5. Typically, we choose 3 for non-production deployment and 5 for production deployment.
+ZooKeeper is required in ThingWorx HA deployment and the replica count must be odd: 1, 3 or 5. Typically, we choose 3 for non-production deployment and 5 for production deployment.
 
 As usual, we need to add the related components in the `common.yaml` file.
 
@@ -61,7 +63,7 @@ As usual, we need to add the related components in the `common.yaml` file.
 
 ## Adding Ignite
 
-Ignite is the component for cache management in the Thingworx HA architecture. The replica count normally is 3
+Ignite is the component for cache management in the ThingWorx HA architecture. The replica count normally is 3
 
 We need to enable all related components in the `common.yaml` file:
 
@@ -95,7 +97,7 @@ We need to enable all related components in the `common.yaml` file:
 
 
 
-## Enable cluster mode in Thingworx
+## Enable cluster mode in ThingWorx
 
 <img src="docs/14-from-standalone-to-ha/image-20250220020049416.png" alt="image-20250220020049416" style="zoom:50%;" />
 
@@ -110,19 +112,21 @@ We need to enable all related components in the `common.yaml` file:
 ## Now you can start to deploy
 
 ```shell
-../../../tools/check-env.sh . && ../../../tools/check-target.sh <your context> <namespace> . \
-  && helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+../../../tools/check-env.sh . \
+  && ../../../tools/check-target.sh <your context> <namespace> . \
+  && helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --apply
 ```
 
 
 
 ## Scale up and Scale down nodes
 
-The "scale" here is to adjust the number of the Thingworx nodes, or replica count.
+The "scale" here is to adjust the number of the ThingWorx nodes, or replica count.
 
-When you first time to scale up the replica count of the Thingworx node, you need to include the `tls` setup too.
+When you first time to scale up the replica count of the ThingWorx node, you need to include the `tls` setup too.
 
-For example, when you change the relica count of Thingworx from 2 to 3:
+For example, when you change the replica count of ThingWorx from 2 to 3:
 
 ```
 THINGWORX_REPLICA_COUNT: 3
@@ -131,8 +135,11 @@ THINGWORX_REPLICA_COUNT: 3
 You can use this command to redeploy:
 
 ```
-../../../tools/check-env.sh . && ../../../tools/check-target.sh <your context> <namespace> . \
-  && helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply  --group twx-tls --group twx --migrate-context
+../../../tools/check-env.sh . \
+  && ../../../tools/check-target.sh <your context> <namespace> . \
+  && helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --apply \
+    --group twx-tls --group twx --migrate-context
 ```
 
 The above command tells you that:
@@ -143,10 +150,13 @@ The above command tells you that:
 
 
 
-if you want to change from 3 to 2, or from 2 to 3 later, you ondly need to include the `twx` group since the `tls` has been provisioned already.
+if you want to change from 3 to 2, or from 2 to 3 later, you only need to include the `twx` group since the `tls` has been provisioned already.
 
 ```shell
-../../../tools/check-env.sh . && ../../../tools/check-target.sh <your context> <namespace> . \
-  && helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply  --group twx --migrate-context
+../../../tools/check-env.sh . \
+  && ../../../tools/check-target.sh <your context> <namespace> . \
+  && helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --apply \
+    --group twx --migrate-context
 ```
 

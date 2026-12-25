@@ -1,4 +1,6 @@
-# Additional Deployment Options
+<a id="additional-deployment-options"></a>
+
+# Deployment options
 
 
 
@@ -20,21 +22,21 @@ You can define your logging logic in a new logback.xml file and deploy it with t
 
    <img src="docs/15-additional-situations/image-20250221013759956.png" alt="image-20250221013759956" style="zoom:50%;" />
 
-5. Redeploy Thingworx Group
+5. Redeploy ThingWorx Group
 
 
 
 ## Adjust pod resource
 
-1. Thingworx Pod Resource
+1. ThingWorx Pod Resource
 
    <img src="docs/15-additional-situations/image-20250221014811633.png" alt="image-20250221014811633" style="zoom:50%;" />
 
    The resource is defined in the `deployment/thingworx.yaml` file. You can add it if it's not there.
 
-   The value of each varabile is defined in `common.env` file
+   Set these values in `common.env`. Keep `THINGWORX_CATALINA_OPTS` on one line.
 
-   ```
+   ```text
    TWX_CPU_REQUEST: 4
    TWX_CPU_LIMIT: 5
    TWX_MEMORY_REQUEST: 16Gi
@@ -42,7 +44,7 @@ You can define your logging logic in a new logback.xml file and deploy it with t
    THINGWORX_CATALINA_OPTS: "-Xmx14G -Xms14G -Dsun.io.useCanonCaches=false -Dsun.io.useCanonPrefixCache=false"
    ```
 
-   Please make sure to adjust the `THINGWORX_CATALINA_OPTS` and make sure the `-Xms` and `-Xmx` configuration aligned with the your memory  settings.
+   Match `-Xms` and `-Xmx` to the memory available to the pod.
 
    
 
@@ -109,7 +111,7 @@ You can define your logging logic in a new logback.xml file and deploy it with t
 
 ## Setup secret for container registry access
 
-If your container registry requires credential to access insider the cluster, you need to create a secret before you deploy.
+If the cluster needs credentials to pull images from your registry, create a secret before deploying.
 
 For example, if you are going to deploy test4. In the demo, your namespace will be `test4`
 
@@ -141,16 +143,18 @@ imagePullSecrets:
 
 
 
-    deployment/ignite.yaml
-    deployment/zookeeper-certificate-manager.yaml
-    deployment/thingworx-certificate-manager.yaml
-    deployment/alwayson.yaml
-    deployment/alwayson/main.yaml
-    deployment/emessage/certificate-manager.yaml
-    deployment/alwayson-certificate-manager.yaml
-    deployment/alwayson/certificate-manager.yaml
-    deployment/emessage/main.yaml
-    deployment/keystore.yaml
-    deployment/akka-tls/certificate-manager.yaml
-    deployment/certificate-manager/main.yaml
-    deployment/thingworx.yaml
+```text
+deployment/ignite.yaml
+deployment/zookeeper-certificate-manager.yaml
+deployment/thingworx-certificate-manager.yaml
+deployment/alwayson.yaml
+deployment/alwayson/main.yaml
+deployment/emessage/certificate-manager.yaml
+deployment/alwayson-certificate-manager.yaml
+deployment/alwayson/certificate-manager.yaml
+deployment/emessage/main.yaml
+deployment/keystore.yaml
+deployment/akka-tls/certificate-manager.yaml
+deployment/certificate-manager/main.yaml
+deployment/thingworx.yaml
+```

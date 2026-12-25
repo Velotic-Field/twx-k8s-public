@@ -1,12 +1,14 @@
-# How Helm Chart Helps Thingworx Deployment
+<a id="how-helm-chart-helps-thingworx-deployment"></a>
 
-## Overview of Thingworx Platform Deployment
+# Helm charts
 
-Thingworx platform deployment on Azure Kubernetes Service (AKS) involves multiple components that work together to ensure a scalable, reliable, and high-performance system. The deployment can be either Standalone (single node) or High Availability (HA) with multiple nodes. Let's explore the architecture and relationships between these components.
+## Overview of ThingWorx Platform Deployment
+
+ThingWorx platform deployment on Azure Kubernetes Service (AKS) involves multiple components that work together to ensure a scalable, reliable, and high-performance system. The deployment can be either Standalone (single node) or High Availability (HA) with multiple nodes. Let's explore the architecture and relationships between these components.
 
 ### High-Level Architecture
 
-Below is a comprehensive architecture diagram showing the relationships between all components in a Thingworx HA deployment:
+Below is a comprehensive architecture diagram showing the relationships between all components in a ThingWorx HA deployment:
 
 <img src="docs/11-helm-chart-and-twx-deployment/image-20250217181038482.png" alt="image-20250217181038482" style="zoom:50%;" />
 
@@ -21,7 +23,7 @@ For a Standalone deployment, the architecture would be simpler as it doesn't req
 
 ### Deployment dependencies
 
-The deployment of Thingworx involves several layers of dependencies:
+The deployment of ThingWorx involves several layers of dependencies:
 
 <img src="docs/11-helm-chart-and-twx-deployment/image-20250224003212676.png" alt="image-20250224003212676" style="zoom:50%;" />
 
@@ -32,15 +34,15 @@ The deployment of Thingworx involves several layers of dependencies:
 1. **Azure (Cloud Platform)**: The underlying cloud infrastructure that provides compute, storage, and networking resources.
 2. **Kubernetes**: The container orchestration platform that manages the deployment, scaling, and operation of application containers.
 3. **AKS (Azure Kubernetes Service)**: A managed Kubernetes service provided by Azure, simplifying cluster management.
-4. **Azure Storage**: Provides persistent storage for Thingworx shared file repositories.
-5. **Azure PostgreSQL Flexible Server**: The database service used by Thingworx Foundation for storing application data.
-6. **Thingworx HA (High Availability)**: A deployment configuration that ensures the Thingworx platform remains available even if one or more nodes fail.
-   - **ZooKeeper**: Coordinates and manages the state of the Thingworx HA cluster.
-   - **Ignite**: Provides in-memory data grid capabilities for caching and distributed computing. Maintains bi-directional communication with Thingworx Foundation for data synchronization and state management.
-   - **Connection Server**: Manages AlwaysOn device connections to the Thingworx platform.
-   - **eMessage Connector**: Facilitates Axeda device communication to the Thingworx platform..
-   - **Thingworx Foundation**: The core platform that provides the runtime environment for Thingworx applications.
-   - **PostgreSQL Database for Thingworx Application**: The database used by Thingworx Foundation.
+4. **Azure Storage**: Provides persistent storage for ThingWorx shared file repositories.
+5. **Azure PostgreSQL Flexible Server**: The database service used by ThingWorx Foundation for storing application data.
+6. **ThingWorx HA (High Availability)**: A deployment configuration that ensures the ThingWorx platform remains available even if one or more nodes fail.
+   - **ZooKeeper**: Coordinates and manages the state of the ThingWorx HA cluster.
+   - **Ignite**: Provides in-memory data grid capabilities for caching and distributed computing. Maintains bi-directional communication with ThingWorx Foundation for data synchronization and state management.
+   - **Connection Server**: Manages AlwaysOn device connections to the ThingWorx platform.
+   - **eMessage Connector**: Facilitates Axeda device communication to the ThingWorx platform..
+   - **ThingWorx Foundation**: The core platform that provides the runtime environment for ThingWorx applications.
+   - **PostgreSQL Database for ThingWorx Application**: The database used by ThingWorx Foundation.
    - **Shared File Repo based on Azure Storage**: A shared file repository for storing platform-related files.
 7. **Helm Chart**: A package manager for Kubernetes that simplifies the deployment and management of applications.
 8. **Deployment Files**: YAML files that define the configuration and resources required for deploying each component.
@@ -48,7 +50,7 @@ The deployment of Thingworx involves several layers of dependencies:
 10. **Cert Manager**: Automates the management and issuance of TLS certificates.
 11. **Ingress Nginx**: Acts as a load balancer and manages external access to the services within the cluster.
 12. **Monitoring Stack**: Provides monitoring and observability for the deployed applications.
-13. **Public IP**: An Azure resource that provides the entry point for external users and devices to access the Thingworx platform through the Ingress controller.
+13. **Public IP**: An Azure resource that provides the entry point for external users and devices to access the ThingWorx platform through the Ingress controller.
 
 <a id="helm-chart-in-thingworx-deployment"></a>
 
@@ -172,7 +174,7 @@ apps:
 
 ## Summary
 
-Deploying Thingworx on AKS involves a combination of Helm Charts, deployment files, and configuration management tools like Helmsman. Understanding the relationships between these components and how they interact is crucial for a successful deployment. Whether you're deploying a standalone Thingworx instance or a high-availability cluster, Helm Charts provide a consistent and repeatable way to manage the deployment process.
+Deploying ThingWorx on AKS involves a combination of Helm Charts, deployment files, and configuration management tools like Helmsman. Understanding the relationships between these components and how they interact is crucial for a successful deployment. Whether you're deploying a standalone ThingWorx instance or a high-availability cluster, Helm Charts provide a consistent and repeatable way to manage the deployment process.
 
 <a id="112-next-steps"></a>
 
@@ -180,7 +182,7 @@ Deploying Thingworx on AKS involves a combination of Helm Charts, deployment fil
 
 In the following chapters, we will explore different deployment configurations in detail:
 - Pod-based Database vs Azure PostgreSQL Flexible Server
-- Thingworx Standalone vs HA Deployment
+- ThingWorx Standalone vs HA Deployment
 - Connection Server vs eMessage Connector
 
 Each configuration will build upon the architectural foundations discussed in this chapter while maintaining the same basic relationships between components.

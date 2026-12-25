@@ -1,4 +1,6 @@
-# Azure PostgreSQL Flexible Server
+<a id="azure-postgresql-flexible-server"></a>
+
+# PostgreSQL
 
 <a id="load-os-variables-every-time-when-you-open-a-new-console"></a>
 
@@ -99,7 +101,10 @@ nslookup $DB_SERVER_NAME.postgres.database.azure.com
 Use the server name and password from your `.env` file:
 
 ```
-kubectl run -it --rm pg-client --image=postgres --restart=Never --env="PGPASSWORD=${DB_ADMIN_PASSWORD}" -- psql -h ${DB_SERVER_NAME}.postgres.database.azure.com -U ${DB_ADMIN_USER} -d postgres
+kubectl run -it --rm pg-client --image=postgres --restart=Never \
+  --env="PGPASSWORD=${DB_ADMIN_PASSWORD}" -- psql \
+  -h ${DB_SERVER_NAME}.postgres.database.azure.com \
+  -U ${DB_ADMIN_USER} -d postgres
 ```
 
 <img src="docs/09-azure-postgresql-flexible-server/image-20250210223553879.png" alt="image-20250210223553879" style="zoom:50%;" />

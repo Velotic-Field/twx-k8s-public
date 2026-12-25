@@ -1,6 +1,8 @@
 <a id="dns-zone-and-public-ip"></a>
 
-# Ingress, DNS and public IP
+<a id="ingress-dns-and-public-ip"></a>
+
+# Ingress, DNS and TLS
 
 
 
@@ -31,11 +33,11 @@ helper\Load-EnvFile.ps1
 
 A DNS Zone is a distinct part of the domain namespace that is managed by a particular organization or administrator. It contains DNS records for a domain, which map domain names to IP addresses, enabling users to access resources using human-readable names instead of numeric IP addresses.
 
-### DNS Configuration in Thingworx Deployments
+### DNS Configuration in ThingWorx Deployments
 
-In each Thingworx deployment, two or three unique access endpoints are created:
+In each ThingWorx deployment, two or three unique access endpoints are created:
 
-1. **User Access:** A dedicated Thingworx URL for end-user interactions.
+1. **User Access:** A dedicated ThingWorx URL for end-user interactions.
 2. **AlwaysOn Devices:** An endpoint for devices that communicate using the AlwaysOn protocol (via WebSocket).
 3. **Axeda Devices:** An endpoint for devices using the Axeda protocol.
 
@@ -86,9 +88,11 @@ For the purposes of this guide, we assume that you have access to and can manage
 ### Create a public IP
 
 ```Shell
-export MC_RESOURCE_GROUP=$(az aks show -g $RESOURCE_GROUP -n $CLUSTER_NAME --query nodeResourceGroup  -o tsv)
+export MC_RESOURCE_GROUP=$(az aks show -g $RESOURCE_GROUP -n $CLUSTER_NAME \
+  --query nodeResourceGroup -o tsv)
 
-az network public-ip create -g $MC_RESOURCE_GROUP --name $IP_NAME --sku Standard --allocation-method static
+az network public-ip create -g $MC_RESOURCE_GROUP --name $IP_NAME \
+  --sku Standard --allocation-method static
 ```
 
 <img src="docs/08-dns-zone-public-ip/image-20250208181935129.png" alt="image-20250208181935129" style="zoom:50%;" />
@@ -100,9 +104,11 @@ az network public-ip create -g $MC_RESOURCE_GROUP --name $IP_NAME --sku Standard
 ### Add a DNS record
 
 ```Shell
-export IP_ADDRESS=$(az network public-ip show -g $MC_RESOURCE_GROUP -n $IP_NAME --query "{address: ipAddress}" -o tsv)
+export IP_ADDRESS=$(az network public-ip show -g $MC_RESOURCE_GROUP \
+  -n $IP_NAME --query "{address: ipAddress}" -o tsv)
 
-az network dns record-set a add-record --resource-group $DNS_ZONE_RESOURCE_GROUP \
+az network dns record-set a add-record \
+  --resource-group $DNS_ZONE_RESOURCE_GROUP \
     --zone-name $DNS_ZONE_NAME \
     --record-set-name "*.$CLUSTER_NAME" \
     --ipv4-address $IP_ADDRESS
@@ -133,7 +139,8 @@ host test-app.${CLUSTER_NAME}.${DNS_ZONE_NAME}
 ### Create an RBAC service principal
 
 ```
-export ZONE_ID=$(az network dns zone show --name $DNS_ZONE_NAME --resource-group $DNS_ZONE_RESOURCE_GROUP  --query id -o tsv)
+export ZONE_ID=$(az network dns zone show --name $DNS_ZONE_NAME \
+  --resource-group $DNS_ZONE_RESOURCE_GROUP --query id -o tsv)
 
 export SP_NAME=${CLUSTER_NAME}-cert-manager
 
@@ -163,13 +170,15 @@ az ad sp list --display-name $SP_NAME
 export SP_ID=$(awk 'NR==1{print $1}' cluster/sp_credentials.txt)
 export SP_PASSWORD=$(awk 'NR==2{print $1}' cluster/sp_credentials.txt)
 
-export SUBSCRIPTION_ID=$(az account show --name $SUBSCRIPTION_NAME --query id -o tsv)
+export SUBSCRIPTION_ID=$(az account show --name $SUBSCRIPTION_NAME \
+  --query id -o tsv)
 
 #export SECRET_NAME=cert-manager-azuredns-secret
 #export CLUSTER_ISSUER_NAME=letsencrypt-cluster-issuer
 export EMAIL_ID=<your-email>
 
-kubectl create secret generic $SECRET_NAME --namespace cert-manager --from-literal=CLIENT_SECRET=$SP_PASSWORD
+kubectl create secret generic $SECRET_NAME --namespace cert-manager \
+  --from-literal=CLIENT_SECRET=$SP_PASSWORD
 ```
 
 
@@ -251,7 +260,8 @@ helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
 
 
 ```
-envsubst < templates/sample-deployment.tpl.yaml > cluster/sample-deployment.yaml
+envsubst < templates/sample-deployment.tpl.yaml \
+  > cluster/sample-deployment.yaml
 ```
 
 ```

@@ -1,4 +1,6 @@
-# Upgrading ThingWorx
+<a id="upgrading-thingworx"></a>
+
+# Upgrades
 
 This chapter upgrades a standalone deployment that was made from `case1-postgres`, for example from `project/10.1/case1-postgres` to `project/10.2/case1-postgres`. The steps were tested with these two samples, from ThingWorx 10.1.3 to 10.2.1 and back. For another starting version, check the supported upgrade paths in the ThingWorx documentation first. An HA upgrade and an upgrade with an external database were not tested.
 
@@ -35,7 +37,8 @@ Check that you work on the right cluster and that the deployment is there. All c
 "$NEW/../../../tools/check-env.sh" "$NEW"
 "$NEW/../../../tools/check-target.sh" "$CONTEXT" "$NS" "$NEW"
 kubectl --context "$CONTEXT" -n "$NS" get statefulset "$NAME-twx-thingworx"
-kubectl --context "$CONTEXT" -n "$NS" get pod "$NAME-postgres-postgresql-0" -o jsonpath='{.spec.containers[0].image}'
+kubectl --context "$CONTEXT" -n "$NS" get pod \
+    "$NAME-postgres-postgresql-0" -o jsonpath='{.spec.containers[0].image}'
 ```
 
 ## Step 2: Stop ThingWorx and back up
@@ -46,36 +49,47 @@ The storage holds the keystore. Without it, the encrypted values in the database
 
 ```Shell
 mkdir "$BACKUP" \
-  && kubectl --context "$CONTEXT" -n "$NS" exec "$NAME-twx-thingworx-0" -c twx -- sh -c 'cd /ThingworxStorage && tar -czf - .' > "$BACKUP/storage.tgz" \
+  && kubectl --context "$CONTEXT" -n "$NS" exec "$NAME-twx-thingworx-0" \
+    -c twx -- sh -c 'cd /ThingworxStorage && tar -czf - .' \
+    > "$BACKUP/storage.tgz" \
   && cp -R "$OLD" "$BACKUP/sample"
 ```
 
 Stop ThingWorx:
 
 ```Shell
-kubectl --context "$CONTEXT" -n "$NS" scale statefulset "$NAME-twx-thingworx" --replicas=0
-kubectl --context "$CONTEXT" -n "$NS" wait --for=delete "pod/$NAME-twx-thingworx-0" --timeout=300s
+kubectl --context "$CONTEXT" -n "$NS" scale statefulset \
+    "$NAME-twx-thingworx" --replicas=0
+kubectl --context "$CONTEXT" \
+    -n "$NS" wait --for=delete "pod/$NAME-twx-thingworx-0" --timeout=300s
 ```
 
 Save the database. `thingworx` is its name if you did not change `TWX_DATABASE_SCHEMA`:
 
 ```Shell
-kubectl --context "$CONTEXT" -n "$NS" exec "$NAME-postgres-postgresql-0" -- sh -c 'PGPASSWORD="${POSTGRES_PASSWORD:-$(cat "$POSTGRES_PASSWORD_FILE")}" pg_dump -U postgres -C -Fc thingworx' > "$BACKUP/thingworx.dump"
+kubectl --context "$CONTEXT" -n "$NS" exec "$NAME-postgres-postgresql-0" \
+    -- sh -c \
+    'PGPASSWORD="${POSTGRES_PASSWORD:-$(cat "$POSTGRES_PASSWORD_FILE")}" \
+    pg_dump -U postgres -C -Fc thingworx' > "$BACKUP/thingworx.dump"
 ```
 
 Check that both files can be read to the end:
 
 ```Shell
-tar -tzf "$BACKUP/storage.tgz" > "$BACKUP/storage.list" && grep keystore.pfx "$BACKUP/storage.list"
-kubectl --context "$CONTEXT" -n "$NS" exec -i "$NAME-postgres-postgresql-0" -- sh -c 'pg_restore -f - > /dev/null' < "$BACKUP/thingworx.dump" && echo "The dump is readable"
+tar -tzf "$BACKUP/storage.tgz" > "$BACKUP/storage.list" \
+  && grep keystore.pfx "$BACKUP/storage.list"
+kubectl --context "$CONTEXT" -n "$NS" exec -i \
+    "$NAME-postgres-postgresql-0" -- sh -c 'pg_restore -f - > /dev/null' \
+    < "$BACKUP/thingworx.dump" && echo "The dump is readable"
 ```
 
-**Go on only when you see `keystore.pfx` and `The dump is readable`.** The backup holds passwords and the license: keep it in a safe place outside the cluster.
+> **Go on only when you see `keystore.pfx` and `The dump is readable`.** The backup holds passwords and the license: keep it in a safe place outside the cluster.
 
 ## Step 3: Delete the old database job
 
 ```Shell
-kubectl --context "$CONTEXT" -n "$NS" delete job "$NAME-twxdb-thingworx-database-create-upgrade" --ignore-not-found
+kubectl --context "$CONTEXT" -n "$NS" delete job \
+    "$NAME-twxdb-thingworx-database-create-upgrade" --ignore-not-found
 ```
 
 Kubernetes removes this job one day after it finished. If you upgrade earlier and skip this step, Helmsman stops with `Job.batch ... is invalid: spec.template`, because a job cannot be changed.
@@ -84,9 +98,13 @@ Kubernetes removes this job one day after it finished. If you upgrade earlier an
 
 ```Shell
 cd "$NEW"
-../../../tools/check-target.sh "$CONTEXT" "$NS" . && helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --dry-run
-../../../tools/check-env.sh . && ../../../tools/check-target.sh "$CONTEXT" "$NS" . \
-  && helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+../../../tools/check-target.sh "$CONTEXT" "$NS" . \
+  && helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --dry-run
+../../../tools/check-env.sh . \
+  && ../../../tools/check-target.sh "$CONTEXT" "$NS" . \
+  && helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --apply
 ```
 
 ThingWorx updates its database schema when it starts. This also sets the number of replicas back to its normal value.
@@ -95,8 +113,12 @@ ThingWorx updates its database schema when it starts. This also sets the number 
 
 ```Shell
 helm --kube-context "$CONTEXT" -n "$NS" list
-kubectl --context "$CONTEXT" -n "$NS" get statefulset "$NAME-twx-thingworx" -o jsonpath='{.spec.template.spec.containers[0].image}'
-kubectl --context "$CONTEXT" -n "$NS" logs "job/$NAME-twxdb-thingworx-database-create-upgrade" --all-containers | grep -E 'SUCCESS|FAIL|ERROR'
+kubectl --context "$CONTEXT" -n "$NS" get statefulset \
+    "$NAME-twx-thingworx" \
+    -o jsonpath='{.spec.template.spec.containers[0].image}'
+kubectl --context "$CONTEXT" -n "$NS" logs \
+    "job/$NAME-twxdb-thingworx-database-create-upgrade" --all-containers \
+    | grep -E 'SUCCESS|FAIL|ERROR'
 ```
 
 Every release must be `deployed`, the image must have the new tag, and the job must report `SUCCESS`. Then log in to Composer and check:
@@ -116,27 +138,36 @@ These steps use the backup from step 2. Set the variables from step 1 again, wit
 
    ```Shell
    "$NEW/../../../tools/check-env.sh" "$BACKUP/sample" \
-     && "$NEW/../../../tools/check-target.sh" "$CONTEXT" "$NS" "$BACKUP/sample" \
-     && kubectl --context "$CONTEXT" -n "$NS" exec -i "$NAME-postgres-postgresql-0" -- sh -c 'pg_restore -f - > /dev/null' < "$BACKUP/thingworx.dump" \
+     && "$NEW/../../../tools/check-target.sh" "$CONTEXT" "$NS" \
+       "$BACKUP/sample" \
+     && kubectl --context "$CONTEXT" -n "$NS" exec -i \
+       "$NAME-postgres-postgresql-0" -- sh -c 'pg_restore -f - > /dev/null' \
+       < "$BACKUP/thingworx.dump" \
      && echo "The backup can be used"
    ```
 
-   **Go on only when you see `The backup can be used`.** The next steps delete the current database, and a damaged backup cannot replace it.
+   > **Go on only when you see `The backup can be used`.** The next steps delete the current database, and a damaged backup cannot replace it.
 
 2. Stop ThingWorx with the two commands in step 2, and delete the job (step 3).
 
 3. Restore the database. The command deletes the current database and creates it again from the backup. If it fails, correct the cause and run it again:
 
    ```Shell
-   kubectl --context "$CONTEXT" -n "$NS" exec -i "$NAME-postgres-postgresql-0" -- sh -c 'PGPASSWORD="${POSTGRES_PASSWORD:-$(cat "$POSTGRES_PASSWORD_FILE")}" pg_restore -U postgres -d postgres --clean --if-exists --create --exit-on-error' < "$BACKUP/thingworx.dump"
+   kubectl --context "$CONTEXT" -n "$NS" exec -i \
+       "$NAME-postgres-postgresql-0" -- sh -c \
+       'PGPASSWORD="${POSTGRES_PASSWORD:-$(cat "$POSTGRES_PASSWORD_FILE")}" \
+       pg_restore -U postgres -d postgres --clean --if-exists \
+       --create --exit-on-error' < "$BACKUP/thingworx.dump"
    ```
 
 4. Deploy the old version:
 
    ```Shell
    cd "$BACKUP/sample"
-   "$NEW/../../../tools/check-env.sh" . && "$NEW/../../../tools/check-target.sh" "$CONTEXT" "$NS" . \
-     && helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+   "$NEW/../../../tools/check-env.sh" . \
+     && "$NEW/../../../tools/check-target.sh" "$CONTEXT" "$NS" . \
+     && helmsman -subst-env-values -f common.yaml -e common.env \
+       -e customer.env --apply
    ```
 
    Helmsman uninstalls the releases that the old sample does not have. Coming from 10.2, that is AI Assistant. Its database `twx_ai_assistant` stays in PostgreSQL, and a later upgrade uses it again if you keep the same `TWX_AI_` values.

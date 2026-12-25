@@ -8,7 +8,7 @@
 
 ### Using Environment Variables in Kubernetes
 
-During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the **.env** file every time.
+Start each session in the working directory and load the variables from `.env`.
 
 On Linux/Mac:
 
@@ -16,7 +16,7 @@ On Linux/Mac:
 . ./helper/load-envfile.sh
 ```
 
-On Windows Powershell:
+In PowerShell:
 
 ```Powershell
 helper\Load-EnvFile.ps1
@@ -78,8 +78,19 @@ Helm is a package manager for Kubernetes that simplifies the deployment of appli
    cp templates/cert-manager-validation-ca.yaml cluster/
    ```
 
-   ```Shell
-   kubectl apply -n cert-manager-validation -f cluster/cert-manager-validation-ca.yaml
+   Bash:
+
+   ```bash
+   kubectl apply -n cert-manager-validation \
+     -f cluster/cert-manager-validation-ca.yaml
+   ```
+
+   PowerShell:
+
+   ```powershell
+   Copy-Item templates/cert-manager-validation-ca.yaml cluster/
+   kubectl apply -n cert-manager-validation `
+     -f cluster/cert-manager-validation-ca.yaml
    ```
 
    <img src="docs/07-certificate-manager/image-20250208024751894.png" alt="image-20250208024751894" style="zoom:50%;" />
@@ -94,8 +105,19 @@ Helm is a package manager for Kubernetes that simplifies the deployment of appli
    cp templates/cert-manager-validation-issuer.yaml cluster/
    ```
 
-   ```Shell
-   kubectl apply -n cert-manager-validation -f cluster/cert-manager-validation-issuer.yaml
+   Bash:
+
+   ```bash
+   kubectl apply -n cert-manager-validation \
+     -f cluster/cert-manager-validation-issuer.yaml
+   ```
+
+   PowerShell:
+
+   ```powershell
+   Copy-Item templates/cert-manager-validation-issuer.yaml cluster/
+   kubectl apply -n cert-manager-validation `
+     -f cluster/cert-manager-validation-issuer.yaml
    ```
 
    <img src="docs/07-certificate-manager/image-20250208025009605.png" alt="image-20250208025009605" style="zoom:50%;" />
@@ -110,8 +132,19 @@ Helm is a package manager for Kubernetes that simplifies the deployment of appli
    cp templates/cert-manager-validation-cert.yaml cluster/
    ```
 
-   ```Shell
-   kubectl apply -n cert-manager-validation -f cluster/cert-manager-validation-cert.yaml
+   Bash:
+
+   ```bash
+   kubectl apply -n cert-manager-validation \
+     -f cluster/cert-manager-validation-cert.yaml
+   ```
+
+   PowerShell:
+
+   ```powershell
+   Copy-Item templates/cert-manager-validation-cert.yaml cluster/
+   kubectl apply -n cert-manager-validation `
+     -f cluster/cert-manager-validation-cert.yaml
    ```
 
    <img src="docs/07-certificate-manager/image-20250208025205439.png" alt="image-20250208025205439" style="zoom:50%;" />
@@ -124,10 +157,11 @@ Helm is a package manager for Kubernetes that simplifies the deployment of appli
    kubectl get -A certs,certificaterequests | grep -C5 --color 'True\|False'
    ```
 
-   On Powershell:
+   In PowerShell:
 
    ```Powershell
-   kubectl get -A certs,certificaterequests | Select-String -Pattern 'True|False' -Context 5,5
+   kubectl get -A certs,certificaterequests `
+     | Select-String -Pattern 'True|False' -Context 5,5
    ```
 
    <img src="docs/07-certificate-manager/image-20250208025429121.png" alt="image-20250208025429121" style="zoom:50%;" />

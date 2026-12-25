@@ -1,4 +1,6 @@
-# Storage Account
+<a id="storage-account"></a>
+
+# Storage
 
 <a id="load-os-variables-every-time-when-you-open-a-new-console"></a>
 
@@ -87,7 +89,8 @@ helper\Load-EnvFile.ps1
 We will create two storage classes here, one is for `nfs` protocol and one is for `smb` protocol.
 
 ```Shell
-export MC_RESOURCE_GROUP=$(az aks show -g $RESOURCE_GROUP -n $CLUSTER_NAME --query nodeResourceGroup  -o tsv)
+export MC_RESOURCE_GROUP=$(az aks show -g $RESOURCE_GROUP -n $CLUSTER_NAME \
+  --query nodeResourceGroup -o tsv)
 envsubst < templates/storage-nfs.tpl.yaml>cluster/storage-nfs.yaml
 envsubst < templates/storage-smb.tpl.yaml>cluster/storage-smb.yaml
 ```
@@ -117,6 +120,8 @@ kubectl run -it --rm debug --image=busybox --restart=Never -- sh
 nslookup $STORAGE_ACCOUNT_NAME.privatelink.file.core.windows.net
 ```
 
+Check that the two IP addresses match.
+
 <img src="docs/10-storage-account/image-20250210174614227.png" alt="image-20250210174614227" style="zoom:50%;" />
 
 
@@ -126,5 +131,3 @@ nslookup $STORAGE_ACCOUNT_NAME.privatelink.file.core.windows.net
 
 
 <img src="docs/10-storage-account/image-20250210174734897.png" alt="image-20250210174734897" style="zoom:30%;" />
-
-Please make sure that the two IP addresses are the same.

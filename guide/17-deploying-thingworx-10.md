@@ -1,17 +1,19 @@
-# Deploying ThingWorx 10.x
+<a id="deploying-thingworx-10x"></a>
+
+# ThingWorx 10.x
 
 The earlier chapters explain each part of a deployment with ThingWorx 9.7 examples (`test0` to `test4` in `project/9.7`). For ThingWorx 10, start from the folders `project/10.0`, `project/10.1` and `project/10.2` instead. They were made for ThingWorx 10.0.5, 10.1.3 and 10.2.1 and deployed on AKS. Each has the same four cases:
 
 | Folder | Contents |
 |--------|----------|
-| `case1-postgres` | one ThingWorx, PostgreSQL in the cluster |
-| `case2-sqlserver` | one ThingWorx, SQL Server in the cluster |
+| `case1-postgres` | **Development only** — one ThingWorx, PostgreSQL in the cluster |
+| `case2-sqlserver` | **Development only** — one ThingWorx, SQL Server in the cluster |
 | `case3-ha-cx-scm` | HA with two ThingWorx, three Ignite and three ZooKeeper, two Connection Servers, SCM, external PostgreSQL |
 | `case4-ha-scm-emessage` | HA like case 3 with the eMessage Connector. The Connection Server is included, but off |
 
 The cases for 10.2 also have AI Assistant. `project/10.2` has a fifth case, `case5-ha-scm-emessage-tls`: case 4 with TLS inside the cluster.
 
-**Use case 1 and case 2 for development only.** Their database is one pod. SQL Server runs with the Developer edition, which is not licensed for production.
+> **Use case 1 and case 2 for development only.** Their database is one pod. SQL Server runs with the Developer edition, which is not licensed for production.
 
 This chapter uses `project/10.2/case1-postgres`. The commands are the same in the other folders, and the README of each folder lists what is different there.
 
@@ -73,14 +75,17 @@ kubectl config use-context <your context>
 ```
 
 ```Shell
-helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --dry-run
+helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --dry-run
 ```
 
 Then deploy. The two scripts stop the command when the settings, the cluster or the namespace are wrong:
 
 ```Shell
-../../../tools/check-env.sh . && ../../../tools/check-target.sh <your context> <namespace> . \
-  && helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+../../../tools/check-env.sh . \
+  && ../../../tools/check-target.sh <your context> <namespace> . \
+  && helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --apply
 ```
 
 ThingWorx is then at `https://sn-thingworx-<namespace>.<cluster name>.<domain>/Thingworx`. For the HA samples the name starts with `ha-`.
@@ -96,13 +101,15 @@ All pods must be `Running` or `Completed` and every certificate `True`. Then log
 For the HA samples, also check that the cluster formed. ZooKeeper must have one leader:
 
 ```Shell
-kubectl exec ha-zookeeper-0 -n <namespace> -c zookeeper -- zkServer.sh status
+kubectl exec ha-zookeeper-0 -n <namespace> \
+    -c zookeeper -- zkServer.sh status
 ```
 
 Ignite must report three servers and two clients, one client for each ThingWorx:
 
 ```Shell
-kubectl logs ha-ignite-0 -n <namespace> --all-containers | grep -oE 'servers=[0-9]+, clients=[0-9]+' | tail -1
+kubectl logs ha-ignite-0 -n <namespace> --all-containers \
+    | grep -oE 'servers=[0-9]+, clients=[0-9]+' | tail -1
 ```
 
 ## AI Assistant
@@ -129,5 +136,6 @@ To move from case 4 to case 5, test it on a copy first: that change was not test
 Helm 4 sends new releases to the API server with server-side apply. A field that is misspelled or in the wrong place is now an error; Helm 3 ignored it. If you add your own values and see `field not declared in schema`, test the change against your cluster before you apply it:
 
 ```Shell
-python tools/check_sample.py project/10.2/case1-postgres -e project/10.2/case1-postgres/customer.env --context <context>
+python tools/check_sample.py project/10.2/case1-postgres \
+    -e project/10.2/case1-postgres/customer.env --context <context>
 ```
