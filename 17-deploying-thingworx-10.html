@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -167,7 +167,8 @@
             <div id="mdbook-page-wrapper" class="reading">
                 <div id="mdbook-content">
                     <div class="kicker"><a href="index.html">ThingWorx Containerization Guide</a> / Chapter 16. ThingWorx 10.x</div>
-                    <main><h1 id="deploying-thingworx-10x"><a class="header" href="#deploying-thingworx-10x">Deploying ThingWorx 10.x</a></h1>
+                    <main><p><a id="deploying-thingworx-10x"></a></p>
+<h1 id="thingworx-10x"><a class="header" href="#thingworx-10x">ThingWorx 10.x</a></h1>
 <p>The earlier chapters explain each part of a deployment with ThingWorx 9.7 examples (<code>test0</code> to <code>test4</code> in <code>project/9.7</code>). For ThingWorx 10, start from the folders <code>project/10.0</code>, <code>project/10.1</code> and <code>project/10.2</code> instead. They were made for ThingWorx 10.0.5, 10.1.3 and 10.2.1 and deployed on AKS. Each has the same four cases:</p>
 <div class="table-wrapper">
 <table>
@@ -175,15 +176,17 @@
 <tr><th>Folder</th><th>Contents</th></tr>
 </thead>
 <tbody>
-<tr><td><code>case1-postgres</code></td><td>one ThingWorx, PostgreSQL in the cluster</td></tr>
-<tr><td><code>case2-sqlserver</code></td><td>one ThingWorx, SQL Server in the cluster</td></tr>
+<tr><td><code>case1-postgres</code></td><td><strong>Development only</strong> — one ThingWorx, PostgreSQL in the cluster</td></tr>
+<tr><td><code>case2-sqlserver</code></td><td><strong>Development only</strong> — one ThingWorx, SQL Server in the cluster</td></tr>
 <tr><td><code>case3-ha-cx-scm</code></td><td>HA with two ThingWorx, three Ignite and three ZooKeeper, two Connection Servers, SCM, external PostgreSQL</td></tr>
 <tr><td><code>case4-ha-scm-emessage</code></td><td>HA like case 3 with the eMessage Connector. The Connection Server is included, but off</td></tr>
 </tbody>
 </table>
 </div>
 <p>The cases for 10.2 also have AI Assistant. <code>project/10.2</code> has a fifth case, <code>case5-ha-scm-emessage-tls</code>: case 4 with TLS inside the cluster.</p>
+<blockquote>
 <p><strong>Use case 1 and case 2 for development only.</strong> Their database is one pod. SQL Server runs with the Developer edition, which is not licensed for production.</p>
+</blockquote>
 <p>This chapter uses <code>project/10.2/case1-postgres</code>. The commands are the same in the other folders, and the README of each folder lists what is different there.</p>
 <h2 id="before-you-start"><a class="header" href="#before-you-start">Before you start</a></h2>
 <p>You need the AKS cluster, monitoring stack, certificate manager, ingress and DNS record from the earlier chapters, and:</p>
@@ -228,11 +231,14 @@ cp customer.env.template customer.env
 <pre><code class="language-Shell">kubectl config use-context &lt;your context&gt;
 ../../../tools/check-target.sh &lt;your context&gt; &lt;namespace&gt;
 </code></pre>
-<pre><code class="language-Shell">helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --dry-run
+<pre><code class="language-Shell">helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --dry-run
 </code></pre>
 <p>Then deploy. The two scripts stop the command when the settings, the cluster or the namespace are wrong:</p>
-<pre><code class="language-Shell">../../../tools/check-env.sh . &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; &lt;namespace&gt; . \
-  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+<pre><code class="language-Shell">../../../tools/check-env.sh . \
+  &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; &lt;namespace&gt; . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --apply
 </code></pre>
 <p>ThingWorx is then at <code>https://sn-thingworx-&lt;namespace&gt;.&lt;cluster name&gt;.&lt;domain&gt;/Thingworx</code>. For the HA samples the name starts with <code>ha-</code>.</p>
 <h2 id="check-the-result"><a class="header" href="#check-the-result">Check the result</a></h2>
@@ -240,10 +246,12 @@ cp customer.env.template customer.env
 </code></pre>
 <p>All pods must be <code>Running</code> or <code>Completed</code> and every certificate <code>True</code>. Then log in to Composer as <code>Administrator</code>.</p>
 <p>For the HA samples, also check that the cluster formed. ZooKeeper must have one leader:</p>
-<pre><code class="language-Shell">kubectl exec ha-zookeeper-0 -n &lt;namespace&gt; -c zookeeper -- zkServer.sh status
+<pre><code class="language-Shell">kubectl exec ha-zookeeper-0 -n &lt;namespace&gt; \
+    -c zookeeper -- zkServer.sh status
 </code></pre>
 <p>Ignite must report three servers and two clients, one client for each ThingWorx:</p>
-<pre><code class="language-Shell">kubectl logs ha-ignite-0 -n &lt;namespace&gt; --all-containers | grep -oE 'servers=[0-9]+, clients=[0-9]+' | tail -1
+<pre><code class="language-Shell">kubectl logs ha-ignite-0 -n &lt;namespace&gt; --all-containers \
+    | grep -oE 'servers=[0-9]+, clients=[0-9]+' | tail -1
 </code></pre>
 <h2 id="ai-assistant"><a class="header" href="#ai-assistant">AI Assistant</a></h2>
 <p>AI Assistant needs PostgreSQL, also when ThingWorx uses SQL Server. It uses two addresses of ThingWorx:</p>
@@ -259,7 +267,8 @@ cp customer.env.template customer.env
 <p>To move from case 4 to case 5, test it on a copy first: that change was not tested in place.</p>
 <h2 id="helm-4-rejects-unknown-fields"><a class="header" href="#helm-4-rejects-unknown-fields">Helm 4 rejects unknown fields</a></h2>
 <p>Helm 4 sends new releases to the API server with server-side apply. A field that is misspelled or in the wrong place is now an error; Helm 3 ignored it. If you add your own values and see <code>field not declared in schema</code>, test the change against your cluster before you apply it:</p>
-<pre><code class="language-Shell">python tools/check_sample.py project/10.2/case1-postgres -e project/10.2/case1-postgres/customer.env --context &lt;context&gt;
+<pre><code class="language-Shell">python tools/check_sample.py project/10.2/case1-postgres \
+    -e project/10.2/case1-postgres/customer.env --context &lt;context&gt;
 </code></pre>
 </main>
                     <nav class="turn" aria-label="Page navigation">

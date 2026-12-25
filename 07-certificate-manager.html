@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -171,11 +171,11 @@
 <p><a id="load-os-variables-every-time-when-you-open-a-new-console"></a></p>
 <h2 id="load-os-variables-every-time-you-open-a-console"><a class="header" href="#load-os-variables-every-time-you-open-a-console">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes"><a class="header" href="#using-environment-variables-in-kubernetes">Using Environment Variables in Kubernetes</a></h3>
-<p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
+<p>Start each session in the working directory and load the variables from <code>.env</code>.</p>
 <p>On Linux/Mac:</p>
 <pre><code class="language-shell">. ./helper/load-envfile.sh
 </code></pre>
-<p>On Windows Powershell:</p>
+<p>In PowerShell:</p>
 <pre><code class="language-Powershell">helper\Load-EnvFile.ps1
 </code></pre>
 <h2 id="introduction-to-the-role-of-certificate-manager"><a class="header" href="#introduction-to-the-role-of-certificate-manager">Introduction to the Role of Certificate Manager</a></h2>
@@ -225,7 +225,14 @@ helm repo update
 <p>On Linux/Mac:</p>
 <pre><code>cp templates/cert-manager-validation-ca.yaml cluster/
 </code></pre>
-<pre><code class="language-Shell">kubectl apply -n cert-manager-validation -f cluster/cert-manager-validation-ca.yaml
+<p>Bash:</p>
+<pre><code class="language-bash">kubectl apply -n cert-manager-validation \
+  -f cluster/cert-manager-validation-ca.yaml
+</code></pre>
+<p>PowerShell:</p>
+<pre><code class="language-powershell">Copy-Item templates/cert-manager-validation-ca.yaml cluster/
+kubectl apply -n cert-manager-validation `
+  -f cluster/cert-manager-validation-ca.yaml
 </code></pre>
 <img src="docs/07-certificate-manager/image-20250208024751894.png" alt="image-20250208024751894" style="zoom:50%;" />
 </li>
@@ -235,7 +242,14 @@ helm repo update
 <p>On Linux/Mac:</p>
 <pre><code>cp templates/cert-manager-validation-issuer.yaml cluster/
 </code></pre>
-<pre><code class="language-Shell">kubectl apply -n cert-manager-validation -f cluster/cert-manager-validation-issuer.yaml
+<p>Bash:</p>
+<pre><code class="language-bash">kubectl apply -n cert-manager-validation \
+  -f cluster/cert-manager-validation-issuer.yaml
+</code></pre>
+<p>PowerShell:</p>
+<pre><code class="language-powershell">Copy-Item templates/cert-manager-validation-issuer.yaml cluster/
+kubectl apply -n cert-manager-validation `
+  -f cluster/cert-manager-validation-issuer.yaml
 </code></pre>
 <img src="docs/07-certificate-manager/image-20250208025009605.png" alt="image-20250208025009605" style="zoom:50%;" />
 </li>
@@ -245,7 +259,14 @@ helm repo update
 <p>On Linux/Mac:</p>
 <pre><code>cp templates/cert-manager-validation-cert.yaml cluster/
 </code></pre>
-<pre><code class="language-Shell">kubectl apply -n cert-manager-validation -f cluster/cert-manager-validation-cert.yaml
+<p>Bash:</p>
+<pre><code class="language-bash">kubectl apply -n cert-manager-validation \
+  -f cluster/cert-manager-validation-cert.yaml
+</code></pre>
+<p>PowerShell:</p>
+<pre><code class="language-powershell">Copy-Item templates/cert-manager-validation-cert.yaml cluster/
+kubectl apply -n cert-manager-validation `
+  -f cluster/cert-manager-validation-cert.yaml
 </code></pre>
 <img src="docs/07-certificate-manager/image-20250208025205439.png" alt="image-20250208025205439" style="zoom:50%;" />
 </li>
@@ -254,8 +275,9 @@ helm repo update
 <p>On Linux/Mac:</p>
 <pre><code>kubectl get -A certs,certificaterequests | grep -C5 --color 'True\|False'
 </code></pre>
-<p>On Powershell:</p>
-<pre><code class="language-Powershell">kubectl get -A certs,certificaterequests | Select-String -Pattern 'True|False' -Context 5,5
+<p>In PowerShell:</p>
+<pre><code class="language-Powershell">kubectl get -A certs,certificaterequests `
+  | Select-String -Pattern 'True|False' -Context 5,5
 </code></pre>
 <img src="docs/07-certificate-manager/image-20250208025429121.png" alt="image-20250208025429121" style="zoom:50%;" />
 </li>

@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -167,15 +167,21 @@
             <div id="mdbook-page-wrapper" class="reading">
                 <div id="mdbook-content">
                     <div class="kicker"><a href="index.html">ThingWorx Containerization Guide</a> / Chapter 4. Helm repository</div>
-                    <main><h1 id="helm-chart-repository"><a class="header" href="#helm-chart-repository">Helm-Chart Repository</a></h1>
+                    <main><p><a id="helm-chart-repository"></a></p>
+<h1 id="helm-repository"><a class="header" href="#helm-repository">Helm repository</a></h1>
 <p>All Helm charts that the deployments in this guide use are in one public repository, <a href="https://github.com/Velotic-Field/thingworx-charts">Velotic-Field/thingworx-charts</a>. It needs no user name or token.</p>
 <h2 id="add-the-repository"><a class="header" href="#add-the-repository">Add the repository</a></h2>
 <p>The commands are the same on Linux, Mac and PowerShell:</p>
 <pre><code class="language-shell">helm repo add thingworx-charts https://velotic-field.github.io/thingworx-charts/
 helm repo update
 </code></pre>
-<p>If you added <code>thingworx-charts</code> from another address before, replace it:</p>
-<pre><code class="language-shell">helm repo add thingworx-charts https://velotic-field.github.io/thingworx-charts/ --force-update
+<p>If you added <code>thingworx-charts</code> from another address before, replace it with the following command in Bash:</p>
+<pre><code class="language-shell">helm repo add thingworx-charts \
+  https://velotic-field.github.io/thingworx-charts/ --force-update
+</code></pre>
+<p>In PowerShell, use a backtick for continuation.</p>
+<pre><code class="language-powershell">helm repo add thingworx-charts `
+  https://velotic-field.github.io/thingworx-charts/ --force-update
 </code></pre>
 <h2 id="update-and-check"><a class="header" href="#update-and-check">Update and check</a></h2>
 <p>Run this command to get new chart versions:</p>

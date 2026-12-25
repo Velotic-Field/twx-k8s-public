@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -167,7 +167,8 @@
             <div id="mdbook-page-wrapper" class="reading">
                 <div id="mdbook-content">
                     <div class="kicker"><a href="index.html">ThingWorx Containerization Guide</a> / Chapter 15. Deployment options</div>
-                    <main><h1 id="additional-deployment-options"><a class="header" href="#additional-deployment-options">Additional Deployment Options</a></h1>
+                    <main><p><a id="additional-deployment-options"></a></p>
+<h1 id="deployment-options"><a class="header" href="#deployment-options">Deployment options</a></h1>
 <h2 id="setup-logback"><a class="header" href="#setup-logback">Setup logback</a></h2>
 <p>You can define your logging logic in a new logback.xml file and deploy it with the helm-charts together.</p>
 <ol>
@@ -187,23 +188,23 @@
 <img src="docs/15-additional-situations/image-20250221013759956.png" alt="image-20250221013759956" style="zoom:50%;" />
 </li>
 <li>
-<p>Redeploy Thingworx Group</p>
+<p>Redeploy ThingWorx Group</p>
 </li>
 </ol>
 <h2 id="adjust-pod-resource"><a class="header" href="#adjust-pod-resource">Adjust pod resource</a></h2>
 <ol>
 <li>
-<p>Thingworx Pod Resource</p>
+<p>ThingWorx Pod Resource</p>
 <img src="docs/15-additional-situations/image-20250221014811633.png" alt="image-20250221014811633" style="zoom:50%;" />
 <p>The resource is defined in the <code>deployment/thingworx.yaml</code> file. You can add it if it’s not there.</p>
-<p>The value of each varabile is defined in <code>common.env</code> file</p>
-<pre><code>TWX_CPU_REQUEST: 4
+<p>Set these values in <code>common.env</code>. Keep <code>THINGWORX_CATALINA_OPTS</code> on one line.</p>
+<pre><code class="language-text">TWX_CPU_REQUEST: 4
 TWX_CPU_LIMIT: 5
 TWX_MEMORY_REQUEST: 16Gi
 TWX_MEMORY_LIMIT: 20Gi
 THINGWORX_CATALINA_OPTS: "-Xmx14G -Xms14G -Dsun.io.useCanonCaches=false -Dsun.io.useCanonPrefixCache=false"
 </code></pre>
-<p>Please make sure to adjust the <code>THINGWORX_CATALINA_OPTS</code> and make sure the <code>-Xms</code> and <code>-Xmx</code> configuration aligned with the your memory  settings.</p>
+<p>Match <code>-Xms</code> and <code>-Xmx</code> to the memory available to the pod.</p>
 </li>
 <li>
 <p>Ignite Pod Resource</p>
@@ -248,7 +249,7 @@ EMESSAGE_JAVA_OPTS: " -Xms512m -Xmx1536m"
 </li>
 </ol>
 <h2 id="setup-secret-for-container-registry-access"><a class="header" href="#setup-secret-for-container-registry-access">Setup secret for container registry access</a></h2>
-<p>If your container registry requires credential to access insider the cluster, you need to create a secret before you deploy.</p>
+<p>If the cluster needs credentials to pull images from your registry, create a secret before deploying.</p>
 <p>For example, if you are going to deploy test4. In the demo, your namespace will be <code>test4</code></p>
 <pre><code class="language-shell"># create namespace manually, replace test4 with your namespace
 kubectl create namespace test4
@@ -267,7 +268,7 @@ kubectl create secret docker-registry acr-secret \
 <pre><code>imagePullSecrets:
   - name: acr-secret
 </code></pre>
-<pre><code>deployment/ignite.yaml
+<pre><code class="language-text">deployment/ignite.yaml
 deployment/zookeeper-certificate-manager.yaml
 deployment/thingworx-certificate-manager.yaml
 deployment/alwayson.yaml

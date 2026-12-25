@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -167,7 +167,8 @@
             <div id="mdbook-page-wrapper" class="reading">
                 <div id="mdbook-content">
                     <div class="kicker"><a href="index.html">ThingWorx Containerization Guide</a> / Chapter 10. Storage</div>
-                    <main><h1 id="storage-account"><a class="header" href="#storage-account">Storage Account</a></h1>
+                    <main><p><a id="storage-account"></a></p>
+<h1 id="storage"><a class="header" href="#storage">Storage</a></h1>
 <p><a id="load-os-variables-every-time-when-you-open-a-new-console"></a></p>
 <h2 id="load-os-variables-every-time-you-open-a-console"><a class="header" href="#load-os-variables-every-time-you-open-a-console">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes"><a class="header" href="#using-environment-variables-in-kubernetes">Using Environment Variables in Kubernetes</a></h3>
@@ -235,7 +236,8 @@
 <img src="docs/10-storage-account/image-20250209015125268.png" alt="image-20250209015125268" style="zoom:40%;" />
 <h2 id="create-storage-class"><a class="header" href="#create-storage-class">Create Storage Class</a></h2>
 <p>We will create two storage classes here, one is for <code>nfs</code> protocol and one is for <code>smb</code> protocol.</p>
-<pre><code class="language-Shell">export MC_RESOURCE_GROUP=$(az aks show -g $RESOURCE_GROUP -n $CLUSTER_NAME --query nodeResourceGroup  -o tsv)
+<pre><code class="language-Shell">export MC_RESOURCE_GROUP=$(az aks show -g $RESOURCE_GROUP -n $CLUSTER_NAME \
+  --query nodeResourceGroup -o tsv)
 envsubst &lt; templates/storage-nfs.tpl.yaml&gt;cluster/storage-nfs.yaml
 envsubst &lt; templates/storage-smb.tpl.yaml&gt;cluster/storage-smb.yaml
 </code></pre>
@@ -249,10 +251,10 @@ kubectl apply -f cluster/storage-smb.yaml
 </code></pre>
 <pre><code class="language-Shell">nslookup $STORAGE_ACCOUNT_NAME.privatelink.file.core.windows.net
 </code></pre>
+<p>Check that the two IP addresses match.</p>
 <img src="docs/10-storage-account/image-20250210174614227.png" alt="image-20250210174614227" style="zoom:50%;" />
 <img src="docs/10-storage-account/image-20250210174650326.png" alt="image-20250210174650326" style="zoom:40%;" />
 <img src="docs/10-storage-account/image-20250210174734897.png" alt="image-20250210174734897" style="zoom:30%;" />
-<p>Please make sure that the two IP addresses are the same.</p>
 </main>
                     <nav class="turn" aria-label="Page navigation">
                         <a class="nav-chapters previous" rel="prev" href="09-azure-postgresql-flexible-server.html">← PostgreSQL</a>

@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -167,33 +167,34 @@
             <div id="mdbook-page-wrapper" class="reading">
                 <div id="mdbook-content">
                     <div class="kicker"><a href="index.html">ThingWorx Containerization Guide</a> / Chapter 11. Helm charts</div>
-                    <main><h1 id="how-helm-chart-helps-thingworx-deployment"><a class="header" href="#how-helm-chart-helps-thingworx-deployment">How Helm Chart Helps Thingworx Deployment</a></h1>
-<h2 id="overview-of-thingworx-platform-deployment"><a class="header" href="#overview-of-thingworx-platform-deployment">Overview of Thingworx Platform Deployment</a></h2>
-<p>Thingworx platform deployment on Azure Kubernetes Service (AKS) involves multiple components that work together to ensure a scalable, reliable, and high-performance system. The deployment can be either Standalone (single node) or High Availability (HA) with multiple nodes. Let’s explore the architecture and relationships between these components.</p>
+                    <main><p><a id="how-helm-chart-helps-thingworx-deployment"></a></p>
+<h1 id="helm-charts"><a class="header" href="#helm-charts">Helm charts</a></h1>
+<h2 id="overview-of-thingworx-platform-deployment"><a class="header" href="#overview-of-thingworx-platform-deployment">Overview of ThingWorx Platform Deployment</a></h2>
+<p>ThingWorx platform deployment on Azure Kubernetes Service (AKS) involves multiple components that work together to ensure a scalable, reliable, and high-performance system. The deployment can be either Standalone (single node) or High Availability (HA) with multiple nodes. Let’s explore the architecture and relationships between these components.</p>
 <h3 id="high-level-architecture"><a class="header" href="#high-level-architecture">High-Level Architecture</a></h3>
-<p>Below is a comprehensive architecture diagram showing the relationships between all components in a Thingworx HA deployment:</p>
+<p>Below is a comprehensive architecture diagram showing the relationships between all components in a ThingWorx HA deployment:</p>
 <img src="docs/11-helm-chart-and-twx-deployment/image-20250217181038482.png" alt="image-20250217181038482" style="zoom:50%;" />
 <p>For a Standalone deployment, the architecture would be simpler as it doesn’t require ZooKeeper and Ignite:</p>
 <img src="docs/11-helm-chart-and-twx-deployment/image-20250224001630219.png" alt="image-20250224001630219" style="zoom:50%;" />
 <p><a id="1112-deployment-dependencies-and-relationships"></a></p>
 <h3 id="deployment-dependencies"><a class="header" href="#deployment-dependencies">Deployment dependencies</a></h3>
-<p>The deployment of Thingworx involves several layers of dependencies:</p>
+<p>The deployment of ThingWorx involves several layers of dependencies:</p>
 <img src="docs/11-helm-chart-and-twx-deployment/image-20250224003212676.png" alt="image-20250224003212676" style="zoom:50%;" />
 <h3 id="key-components-and-their-roles"><a class="header" href="#key-components-and-their-roles">Key Components and Their Roles</a></h3>
 <ol>
 <li><strong>Azure (Cloud Platform)</strong>: The underlying cloud infrastructure that provides compute, storage, and networking resources.</li>
 <li><strong>Kubernetes</strong>: The container orchestration platform that manages the deployment, scaling, and operation of application containers.</li>
 <li><strong>AKS (Azure Kubernetes Service)</strong>: A managed Kubernetes service provided by Azure, simplifying cluster management.</li>
-<li><strong>Azure Storage</strong>: Provides persistent storage for Thingworx shared file repositories.</li>
-<li><strong>Azure PostgreSQL Flexible Server</strong>: The database service used by Thingworx Foundation for storing application data.</li>
-<li><strong>Thingworx HA (High Availability)</strong>: A deployment configuration that ensures the Thingworx platform remains available even if one or more nodes fail.
+<li><strong>Azure Storage</strong>: Provides persistent storage for ThingWorx shared file repositories.</li>
+<li><strong>Azure PostgreSQL Flexible Server</strong>: The database service used by ThingWorx Foundation for storing application data.</li>
+<li><strong>ThingWorx HA (High Availability)</strong>: A deployment configuration that ensures the ThingWorx platform remains available even if one or more nodes fail.
 <ul>
-<li><strong>ZooKeeper</strong>: Coordinates and manages the state of the Thingworx HA cluster.</li>
-<li><strong>Ignite</strong>: Provides in-memory data grid capabilities for caching and distributed computing. Maintains bi-directional communication with Thingworx Foundation for data synchronization and state management.</li>
-<li><strong>Connection Server</strong>: Manages AlwaysOn device connections to the Thingworx platform.</li>
-<li><strong>eMessage Connector</strong>: Facilitates Axeda device communication to the Thingworx platform..</li>
-<li><strong>Thingworx Foundation</strong>: The core platform that provides the runtime environment for Thingworx applications.</li>
-<li><strong>PostgreSQL Database for Thingworx Application</strong>: The database used by Thingworx Foundation.</li>
+<li><strong>ZooKeeper</strong>: Coordinates and manages the state of the ThingWorx HA cluster.</li>
+<li><strong>Ignite</strong>: Provides in-memory data grid capabilities for caching and distributed computing. Maintains bi-directional communication with ThingWorx Foundation for data synchronization and state management.</li>
+<li><strong>Connection Server</strong>: Manages AlwaysOn device connections to the ThingWorx platform.</li>
+<li><strong>eMessage Connector</strong>: Facilitates Axeda device communication to the ThingWorx platform..</li>
+<li><strong>ThingWorx Foundation</strong>: The core platform that provides the runtime environment for ThingWorx applications.</li>
+<li><strong>PostgreSQL Database for ThingWorx Application</strong>: The database used by ThingWorx Foundation.</li>
 <li><strong>Shared File Repo based on Azure Storage</strong>: A shared file repository for storing platform-related files.</li>
 </ul>
 </li>
@@ -203,7 +204,7 @@
 <li><strong>Cert Manager</strong>: Automates the management and issuance of TLS certificates.</li>
 <li><strong>Ingress Nginx</strong>: Acts as a load balancer and manages external access to the services within the cluster.</li>
 <li><strong>Monitoring Stack</strong>: Provides monitoring and observability for the deployed applications.</li>
-<li><strong>Public IP</strong>: An Azure resource that provides the entry point for external users and devices to access the Thingworx platform through the Ingress controller.</li>
+<li><strong>Public IP</strong>: An Azure resource that provides the entry point for external users and devices to access the ThingWorx platform through the Ingress controller.</li>
 </ol>
 <p><a id="helm-chart-in-thingworx-deployment"></a></p>
 <h2 id="helm-charts-and-component-dependencies"><a class="header" href="#helm-charts-and-component-dependencies">Helm charts and component dependencies</a></h2>
@@ -301,13 +302,13 @@ THINGWORX_IMAGE_TAG: java21.0.5-tomcat9.0.95-platform9.7.0-b34
       - "deployment/postgres.yaml"
 </code></pre>
 <h2 id="summary"><a class="header" href="#summary">Summary</a></h2>
-<p>Deploying Thingworx on AKS involves a combination of Helm Charts, deployment files, and configuration management tools like Helmsman. Understanding the relationships between these components and how they interact is crucial for a successful deployment. Whether you’re deploying a standalone Thingworx instance or a high-availability cluster, Helm Charts provide a consistent and repeatable way to manage the deployment process.</p>
+<p>Deploying ThingWorx on AKS involves a combination of Helm Charts, deployment files, and configuration management tools like Helmsman. Understanding the relationships between these components and how they interact is crucial for a successful deployment. Whether you’re deploying a standalone ThingWorx instance or a high-availability cluster, Helm Charts provide a consistent and repeatable way to manage the deployment process.</p>
 <p><a id="112-next-steps"></a></p>
 <h2 id="next-steps"><a class="header" href="#next-steps">Next steps</a></h2>
 <p>In the following chapters, we will explore different deployment configurations in detail:</p>
 <ul>
 <li>Pod-based Database vs Azure PostgreSQL Flexible Server</li>
-<li>Thingworx Standalone vs HA Deployment</li>
+<li>ThingWorx Standalone vs HA Deployment</li>
 <li>Connection Server vs eMessage Connector</li>
 </ul>
 <p>Each configuration will build upon the architectural foundations discussed in this chapter while maintaining the same basic relationships between components.</p>

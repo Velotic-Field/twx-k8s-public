@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -167,7 +167,8 @@
             <div id="mdbook-page-wrapper" class="reading">
                 <div id="mdbook-content">
                     <div class="kicker"><a href="index.html">ThingWorx Containerization Guide</a> / Chapter 9. PostgreSQL</div>
-                    <main><h1 id="azure-postgresql-flexible-server"><a class="header" href="#azure-postgresql-flexible-server">Azure PostgreSQL Flexible Server</a></h1>
+                    <main><p><a id="azure-postgresql-flexible-server"></a></p>
+<h1 id="postgresql"><a class="header" href="#postgresql">PostgreSQL</a></h1>
 <p><a id="load-os-variables-every-time-when-you-open-a-new-console"></a></p>
 <h2 id="load-os-variables-every-time-you-open-a-console"><a class="header" href="#load-os-variables-every-time-you-open-a-console">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes"><a class="header" href="#using-environment-variables-in-kubernetes">Using Environment Variables in Kubernetes</a></h3>
@@ -240,7 +241,10 @@
 <img src="docs/09-azure-postgresql-flexible-server/image-20250210222551334.png" alt="image-20250210222551334" style="zoom:50%;" />
 <h2 id="how-to-validate-the-database-connectivity"><a class="header" href="#how-to-validate-the-database-connectivity">How to validate the database connectivity:</a></h2>
 <p>Use the server name and password from your <code>.env</code> file:</p>
-<pre><code>kubectl run -it --rm pg-client --image=postgres --restart=Never --env="PGPASSWORD=${DB_ADMIN_PASSWORD}" -- psql -h ${DB_SERVER_NAME}.postgres.database.azure.com -U ${DB_ADMIN_USER} -d postgres
+<pre><code>kubectl run -it --rm pg-client --image=postgres --restart=Never \
+  --env="PGPASSWORD=${DB_ADMIN_PASSWORD}" -- psql \
+  -h ${DB_SERVER_NAME}.postgres.database.azure.com \
+  -U ${DB_ADMIN_USER} -d postgres
 </code></pre>
 <img src="docs/09-azure-postgresql-flexible-server/image-20250210223553879.png" alt="image-20250210223553879" style="zoom:50%;" />
 <p>Type <code>\l</code> to list the current databases.</p>

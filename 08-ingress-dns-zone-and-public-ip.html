@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -168,7 +168,8 @@
                 <div id="mdbook-content">
                     <div class="kicker"><a href="index.html">ThingWorx Containerization Guide</a> / Chapter 8. Ingress, DNS and TLS</div>
                     <main><p><a id="dns-zone-and-public-ip"></a></p>
-<h1 id="ingress-dns-and-public-ip"><a class="header" href="#ingress-dns-and-public-ip">Ingress, DNS and public IP</a></h1>
+<p><a id="ingress-dns-and-public-ip"></a></p>
+<h1 id="ingress-dns-and-tls"><a class="header" href="#ingress-dns-and-tls">Ingress, DNS and TLS</a></h1>
 <p><a id="load-os-variables-every-time-when-you-open-a-new-console"></a></p>
 <h2 id="load-os-variables-every-time-you-open-a-console"><a class="header" href="#load-os-variables-every-time-you-open-a-console">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes"><a class="header" href="#using-environment-variables-in-kubernetes">Using Environment Variables in Kubernetes</a></h3>
@@ -181,10 +182,10 @@
 </code></pre>
 <h2 id="introduction-to-the-role-of-dns-zone"><a class="header" href="#introduction-to-the-role-of-dns-zone">Introduction to the Role of DNS Zone</a></h2>
 <p>A DNS Zone is a distinct part of the domain namespace that is managed by a particular organization or administrator. It contains DNS records for a domain, which map domain names to IP addresses, enabling users to access resources using human-readable names instead of numeric IP addresses.</p>
-<h3 id="dns-configuration-in-thingworx-deployments"><a class="header" href="#dns-configuration-in-thingworx-deployments">DNS Configuration in Thingworx Deployments</a></h3>
-<p>In each Thingworx deployment, two or three unique access endpoints are created:</p>
+<h3 id="dns-configuration-in-thingworx-deployments"><a class="header" href="#dns-configuration-in-thingworx-deployments">DNS Configuration in ThingWorx Deployments</a></h3>
+<p>In each ThingWorx deployment, two or three unique access endpoints are created:</p>
 <ol>
-<li><strong>User Access:</strong> A dedicated Thingworx URL for end-user interactions.</li>
+<li><strong>User Access:</strong> A dedicated ThingWorx URL for end-user interactions.</li>
 <li><strong>AlwaysOn Devices:</strong> An endpoint for devices that communicate using the AlwaysOn protocol (via WebSocket).</li>
 <li><strong>Axeda Devices:</strong> An endpoint for devices using the Axeda protocol.</li>
 </ol>
@@ -214,16 +215,20 @@
 <h2 id="public-ip-and-dns-records"><a class="header" href="#public-ip-and-dns-records">Public IP and DNS records</a></h2>
 <p><a id="1-create-a-public-ip"></a></p>
 <h3 id="create-a-public-ip"><a class="header" href="#create-a-public-ip">Create a public IP</a></h3>
-<pre><code class="language-Shell">export MC_RESOURCE_GROUP=$(az aks show -g $RESOURCE_GROUP -n $CLUSTER_NAME --query nodeResourceGroup  -o tsv)
+<pre><code class="language-Shell">export MC_RESOURCE_GROUP=$(az aks show -g $RESOURCE_GROUP -n $CLUSTER_NAME \
+  --query nodeResourceGroup -o tsv)
 
-az network public-ip create -g $MC_RESOURCE_GROUP --name $IP_NAME --sku Standard --allocation-method static
+az network public-ip create -g $MC_RESOURCE_GROUP --name $IP_NAME \
+  --sku Standard --allocation-method static
 </code></pre>
 <img src="docs/08-dns-zone-public-ip/image-20250208181935129.png" alt="image-20250208181935129" style="zoom:50%;" />
 <p><a id="2-add-dns-record-for-the-public-ip"></a></p>
 <h3 id="add-a-dns-record"><a class="header" href="#add-a-dns-record">Add a DNS record</a></h3>
-<pre><code class="language-Shell">export IP_ADDRESS=$(az network public-ip show -g $MC_RESOURCE_GROUP -n $IP_NAME --query "{address: ipAddress}" -o tsv)
+<pre><code class="language-Shell">export IP_ADDRESS=$(az network public-ip show -g $MC_RESOURCE_GROUP \
+  -n $IP_NAME --query "{address: ipAddress}" -o tsv)
 
-az network dns record-set a add-record --resource-group $DNS_ZONE_RESOURCE_GROUP \
+az network dns record-set a add-record \
+  --resource-group $DNS_ZONE_RESOURCE_GROUP \
     --zone-name $DNS_ZONE_NAME \
     --record-set-name "*.$CLUSTER_NAME" \
     --ipv4-address $IP_ADDRESS
@@ -239,7 +244,8 @@ az network dns record-set a add-record --resource-group $DNS_ZONE_RESOURCE_GROUP
 <h2 id="certificate-issuer-and-credentials"><a class="header" href="#certificate-issuer-and-credentials">Certificate issuer and credentials</a></h2>
 <p><a id="4-create-rbac-service-principal"></a></p>
 <h3 id="create-an-rbac-service-principal"><a class="header" href="#create-an-rbac-service-principal">Create an RBAC service principal</a></h3>
-<pre><code>export ZONE_ID=$(az network dns zone show --name $DNS_ZONE_NAME --resource-group $DNS_ZONE_RESOURCE_GROUP  --query id -o tsv)
+<pre><code>export ZONE_ID=$(az network dns zone show --name $DNS_ZONE_NAME \
+  --resource-group $DNS_ZONE_RESOURCE_GROUP --query id -o tsv)
 
 export SP_NAME=${CLUSTER_NAME}-cert-manager
 
@@ -259,13 +265,15 @@ az ad sp create-for-rbac --name $SP_NAME \
 <pre><code class="language-Shell">export SP_ID=$(awk 'NR==1{print $1}' cluster/sp_credentials.txt)
 export SP_PASSWORD=$(awk 'NR==2{print $1}' cluster/sp_credentials.txt)
 
-export SUBSCRIPTION_ID=$(az account show --name $SUBSCRIPTION_NAME --query id -o tsv)
+export SUBSCRIPTION_ID=$(az account show --name $SUBSCRIPTION_NAME \
+  --query id -o tsv)
 
 #export SECRET_NAME=cert-manager-azuredns-secret
 #export CLUSTER_ISSUER_NAME=letsencrypt-cluster-issuer
 export EMAIL_ID=&lt;your-email&gt;
 
-kubectl create secret generic $SECRET_NAME --namespace cert-manager --from-literal=CLIENT_SECRET=$SP_PASSWORD
+kubectl create secret generic $SECRET_NAME --namespace cert-manager \
+  --from-literal=CLIENT_SECRET=$SP_PASSWORD
 </code></pre>
 <p><a id="6-create-cluster-issuer"></a></p>
 <h3 id="create-a-cluster-issuer"><a class="header" href="#create-a-cluster-issuer">Create a cluster issuer</a></h3>
@@ -301,7 +309,8 @@ kubectl create secret generic $SECRET_NAME --namespace cert-manager --from-liter
 </code></pre>
 <img src="docs/08-dns-zone-public-ip/image-20250208190529667.png" alt="image-20250208190529667" style="zoom:50%;" />
 <h2 id="validate-the-ingress-and-certificate-issuer"><a class="header" href="#validate-the-ingress-and-certificate-issuer">Validate the ingress and certificate issuer</a></h2>
-<pre><code>envsubst &lt; templates/sample-deployment.tpl.yaml &gt; cluster/sample-deployment.yaml
+<pre><code>envsubst &lt; templates/sample-deployment.tpl.yaml \
+  &gt; cluster/sample-deployment.yaml
 </code></pre>
 <pre><code>kubectl apply -f cluster/sample-deployment.yaml 
 </code></pre>

@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -167,7 +167,8 @@
             <div id="mdbook-page-wrapper" class="reading">
                 <div id="mdbook-content">
                     <div class="kicker"><a href="index.html">ThingWorx Containerization Guide</a> / Chapter 13. Database and eMC</div>
-                    <main><h1 id="change-database-add-emc-and-more"><a class="header" href="#change-database-add-emc-and-more">Change Database, Add eMC and more</a></h1>
+                    <main><p><a id="change-database-add-emc-and-more"></a></p>
+<h1 id="database-and-emc"><a class="header" href="#database-and-emc">Database and eMC</a></h1>
 <p>In this chapter, I will explain how to change the database from a pod to a Azure Postgresql Flexible Server and how to add the <code>eMessage Connector</code> to the deployment.</p>
 <h2 id="change-database"><a class="header" href="#change-database">Change Database</a></h2>
 <h3 id="the-current-database-setting"><a class="header" href="#the-current-database-setting">The current database setting</a></h3>
@@ -246,16 +247,20 @@ primary:
 <li>
 <p>Now you can start to deploy a new one.</p>
 <p>Please make sure you are in the <code>test1</code> folder:</p>
-<pre><code class="language-shell">../../../tools/check-env.sh . &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; test1 . \
-  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+<pre><code class="language-shell">../../../tools/check-env.sh . \
+  &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; test1 . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --apply
 </code></pre>
 </li>
 <li>
 <p>Destroy</p>
-<p>when you use the destroy command to detroy a deployment, the database inside the Azure Postgresql Flexible Server will not be deleted. The database is the one in <code>TWX_DATABASE_SCHEMA</code>. You need to delete it manually from Azure Portal or from the Azure CLI. (https://learn.microsoft.com/en-us/cli/azure/postgres/flexible-server/db?view=azure-cli-latest#az-postgres-flexible-server-db-delete)</p>
-<pre><code class="language-shell">helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --destroy
+<p>Destroying the deployment leaves the database named in <code>TWX_DATABASE_SCHEMA</code> on Azure Database for PostgreSQL Flexible Server. If you also want to remove the database, use the Azure portal or the <a href="https://learn.microsoft.com/en-us/cli/azure/postgres/flexible-server/db?view=azure-cli-latest#az-postgres-flexible-server-db-delete">Azure CLI database delete command</a>.</p>
+<pre><code class="language-shell">helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --destroy
 </code></pre>
-<pre><code class="language-shell">az postgres flexible-server db delete --database-name &lt;TWX_DATABASE_SCHEMA&gt; -g $RESOURCE_GROUP --server-name $DB_SERVER_NAME
+<pre><code class="language-shell">az postgres flexible-server db delete --database-name &lt;TWX_DATABASE_SCHEMA&gt; \
+  -g $RESOURCE_GROUP --server-name $DB_SERVER_NAME
 </code></pre>
 </li>
 </ol>
@@ -279,22 +284,22 @@ primary:
 </code></pre>
 </li>
 <li>
-<p>Setup persistent provider in Thingworx for the InfluxDB</p>
+<p>Setup persistent provider in ThingWorx for the InfluxDB</p>
 <img src="docs/13-change-database-and-add-emc/image-20250219174325065.png" alt="image-20250219174325065" style="zoom:50%;" />
 </li>
 </ol>
 <h2 id="add-connection-server"><a class="header" href="#add-connection-server">Add Connection Server</a></h2>
-<p><strong>Caution</strong>: You can configue to have more than 1 connection server even the Thingwox is configured as <code>standalone</code>.</p>
+<p><strong>Caution</strong>: You can configure to have more than 1 connection server even the ThingWorx is configured as <code>standalone</code>.</p>
 <ol>
 <li>
 <p>Enable multiple components in the <code>common.yaml</code> file:</p>
 <ol>
 <li>
-<p>Connection server needs certificates when talking with Thingworx.</p>
+<p>Connection server needs certificates when talking with ThingWorx.</p>
 <img src="docs/13-change-database-and-add-emc/image-20250219174722615.png" alt="image-20250219174722615" style="zoom:50%;" />
 </li>
 <li>
-<p>Connection Server needs a <code>AppKey</code> to talk with Thingworx, so, we need to provision it as Kubernetes secret.</p>
+<p>Connection Server needs a <code>AppKey</code> to talk with ThingWorx, so, we need to provision it as Kubernetes secret.</p>
 <img src="docs/13-change-database-and-add-emc/image-20250219175053112.png" alt="image-20250219175053112" style="zoom:50%;" />
 </li>
 <li>
@@ -302,7 +307,7 @@ primary:
 <img src="docs/13-change-database-and-add-emc/image-20250219174835007.png" alt="image-20250219174835007" style="zoom:50%;" />
 </li>
 <li>
-<p>We need to provision the connection server entities inside Thingworx</p>
+<p>We need to provision the connection server entities inside ThingWorx</p>
 <img src="docs/13-change-database-and-add-emc/image-20250219174935011.png" alt="image-20250219174935011" style="zoom:50%;" />
 </li>
 <li>
@@ -327,13 +332,13 @@ primary:
 <p><a id="add-ememssage-connector-emc"></a></p>
 <h2 id="add-emessage-connector-emc"><a class="header" href="#add-emessage-connector-emc">Add eMessage Connector (eMC)</a></h2>
 <p>Let’s go to the folder <code>project/9.7/test2</code></p>
-<p>Adding eMC will be similar to adding the Connection Server. However, eMC needs 3 extra extensions to be loaded on the Thingworx side to work correctly. In the meantime, eMC customers normally will use the <code>Software Content Management</code>, or SCM functionality. The <code>SCM</code> is an extension and it requires the <code>Thingworx Utility Core</code> to be installed first.</p>
+<p>Adding eMC will be similar to adding the Connection Server. However, eMC needs 3 extra extensions to be loaded on the ThingWorx side to work correctly. In the meantime, eMC customers normally will use the <code>Software Content Management</code>, or SCM functionality. The <code>SCM</code> is an extension and it requires the <code>Thingworx Utility Core</code> to be installed first.</p>
 <p>So, besides the steps to add eMC, we will also talk about how to add extensions to the deployment and how to control the order when loading the extensions.</p>
 <ol>
 <li>
 <p>Make sure you have built docker images for the 5 extensions. The 5 extensions are:</p>
 <ol>
-<li>(<strong>TUC</strong>)Thingworx Utility Core</li>
+<li>(<strong>TUC</strong>)ThingWorx Utility Core</li>
 <li>(<strong>SCM</strong>)Software Content Management</li>
 <li>(<strong>CSE</strong>)Connection Service Extension</li>
 <li>(<strong>RAE</strong>)Remote Access Extension</li>
@@ -381,8 +386,10 @@ ${DEPLOYMENT_NAME}-emsg
 </li>
 <li>
 <p>Now you can start to deploy:</p>
-<pre><code class="language-shell">../../../tools/check-env.sh . &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; test2 . \
-  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+<pre><code class="language-shell">../../../tools/check-env.sh . \
+  &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; test2 . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --apply
 </code></pre>
 <img src="docs/13-change-database-and-add-emc/image-20250220013404129.png" alt="image-20250220013404129" style="zoom:33%;" />
 </li>

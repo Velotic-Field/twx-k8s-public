@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -167,21 +167,30 @@
             <div id="mdbook-page-wrapper" class="reading">
                 <div id="mdbook-content">
                     <div class="kicker"><a href="index.html">ThingWorx Containerization Guide</a> / Chapter 6. Monitoring</div>
-                    <main><h1 id="monitoring-stack"><a class="header" href="#monitoring-stack">Monitoring Stack</a></h1>
+                    <main><p><a id="monitoring-stack"></a></p>
+<h1 id="monitoring"><a class="header" href="#monitoring">Monitoring</a></h1>
 <p><a id="load-os-variables-every-time-when-you-open-a-new-console"></a></p>
 <h2 id="load-os-variables-every-time-you-open-a-console"><a class="header" href="#load-os-variables-every-time-you-open-a-console">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes"><a class="header" href="#using-environment-variables-in-kubernetes">Using Environment Variables in Kubernetes</a></h3>
-<p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
+<p>Start each session in the working directory and load the variables from <code>.env</code>.</p>
 <p>On Linux/Mac:</p>
 <pre><code class="language-shell">. ./helper/load-envfile.sh
 </code></pre>
-<p>On Windows Powershell:</p>
+<p>In PowerShell:</p>
 <pre><code class="language-Powershell">helper\Load-EnvFile.ps1
 </code></pre>
 <h2 id="introduction-to-the-monitoring-stack"><a class="header" href="#introduction-to-the-monitoring-stack">Introduction to the Monitoring Stack</a></h2>
 <p>A Monitoring Stack is essential for observing and managing the health and performance of your applications and infrastructure. It provides insights into system performance, resource utilization, and application behavior, enabling proactive issue resolution and optimization.</p>
-<p>You need to add the <strong>Prometheus Community Charts</strong> to your local helm repository:</p>
-<pre><code class="language-Shell">helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+<p>Add the <strong>Prometheus Community Charts</strong> repository using the example for your shell.</p>
+<p>Bash:</p>
+<pre><code class="language-bash">helm repo add prometheus-community \
+  https://prometheus-community.github.io/helm-charts
+
+helm repo update
+</code></pre>
+<p>PowerShell:</p>
+<pre><code class="language-powershell">helm repo add prometheus-community `
+  https://prometheus-community.github.io/helm-charts
 
 helm repo update
 </code></pre>
@@ -190,15 +199,47 @@ helm repo update
 <ol>
 <li><strong>Install CRDs</strong>:
 <ul>
-<li>Use the following command to apply CRDs for your monitoring stack:
-<pre><code class="language-bash">kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_alertmanagerconfigs.yaml
-kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_alertmanagers.yaml
-kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_podmonitors.yaml
-kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_probes.yaml
-kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_prometheuses.yaml
-kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_prometheusrules.yaml
-kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_servicemonitors.yaml
-kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.55.0/example/prometheus-operator-crd/monitoring.coreos.com_thanosrulers.yaml
+<li>
+<p>Apply all eight definitions with the block for your shell.</p>
+<p>Bash:</p>
+<pre><code class="language-bash">base=https://raw.githubusercontent.com/prometheus-operator
+crds="$base/prometheus-operator/v0.55.0/example/prometheus-operator-crd"
+kubectl apply --server-side -f \
+  "$crds/monitoring.coreos.com_alertmanagerconfigs.yaml"
+kubectl apply --server-side -f \
+  "$crds/monitoring.coreos.com_alertmanagers.yaml"
+kubectl apply --server-side -f \
+  "$crds/monitoring.coreos.com_podmonitors.yaml"
+kubectl apply --server-side -f \
+  "$crds/monitoring.coreos.com_probes.yaml"
+kubectl apply --server-side -f \
+  "$crds/monitoring.coreos.com_prometheuses.yaml"
+kubectl apply --server-side -f \
+  "$crds/monitoring.coreos.com_prometheusrules.yaml"
+kubectl apply --server-side -f \
+  "$crds/monitoring.coreos.com_servicemonitors.yaml"
+kubectl apply --server-side -f \
+  "$crds/monitoring.coreos.com_thanosrulers.yaml"
+</code></pre>
+<p>PowerShell:</p>
+<pre><code class="language-powershell">$base = 'https://raw.githubusercontent.com/prometheus-operator'
+$crds = "$base/prometheus-operator/v0.55.0/example/prometheus-operator-crd"
+kubectl apply --server-side -f `
+  "$crds/monitoring.coreos.com_alertmanagerconfigs.yaml"
+kubectl apply --server-side -f `
+  "$crds/monitoring.coreos.com_alertmanagers.yaml"
+kubectl apply --server-side -f `
+  "$crds/monitoring.coreos.com_podmonitors.yaml"
+kubectl apply --server-side -f `
+  "$crds/monitoring.coreos.com_probes.yaml"
+kubectl apply --server-side -f `
+  "$crds/monitoring.coreos.com_prometheuses.yaml"
+kubectl apply --server-side -f `
+  "$crds/monitoring.coreos.com_prometheusrules.yaml"
+kubectl apply --server-side -f `
+  "$crds/monitoring.coreos.com_servicemonitors.yaml"
+kubectl apply --server-side -f `
+  "$crds/monitoring.coreos.com_thanosrulers.yaml"
 </code></pre>
 </li>
 </ul>
@@ -210,18 +251,15 @@ kubectl apply --server-side -f https://raw.githubusercontent.com/prometheus-oper
 <li>
 <p><strong>Add Helm Repository</strong>:</p>
 <ul>
-<li>Add the Helm repository containing the monitoring stack charts:
-<pre><code class="language-bash">helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-helm repo update
-</code></pre>
-</li>
+<li>If you skipped the <a href="#introduction-to-the-monitoring-stack">repository setup</a>, complete it now.</li>
 </ul>
 </li>
 <li>
 <p><strong>Prepare values.yaml file</strong></p>
 <p>Copy the <code>stable-prometheus-operator-values.yaml</code> file from the templates folder to the cluster subfolder and modify the <code>adminPassword: thingworx</code> to what you need.</p>
 <p>On Linux/Mac:</p>
-<pre><code>envsubst &lt; templates/prometheus-operator-values.tpl.yaml &gt; cluster/prometheus-operator-values.yaml
+<pre><code>envsubst &lt; templates/prometheus-operator-values.tpl.yaml \
+  &gt; cluster/prometheus-operator-values.yaml
 </code></pre>
 </li>
 <li>
@@ -237,7 +275,7 @@ helm repo update
     --namespace monitoring \
     --create-namespace
 </code></pre>
-<p>On Powershell:</p>
+<p>In PowerShell:</p>
 <pre><code class="language-Powershell">helm upgrade --install stable-prometheus-operator `
     -f cluster/prometheus-operator-values.yaml `
     prometheus-community/kube-prometheus-stack `
@@ -256,16 +294,28 @@ helm repo update
 </li>
 <li>
 <p>Validate the installation of <code>Prometheus</code></p>
-<pre><code class="language-Shell">kubectl port-forward --namespace=monitoring svc/stable-prometheus-operator-prometheus 9090:9090
+<p>Bash:</p>
+<pre><code class="language-bash">kubectl port-forward --namespace=monitoring \
+  svc/stable-prometheus-operator-prometheus 9090:9090
+</code></pre>
+<p>PowerShell:</p>
+<pre><code class="language-powershell">kubectl port-forward --namespace=monitoring `
+  svc/stable-prometheus-operator-prometheus 9090:9090
 </code></pre>
 <img src="docs/06-monitoring-stack/image-20250208023337507.png" alt="image-20250208023337507" style="zoom:50%;" />
 <p>You can access the <strong>Prometheus</strong> user interface at: <strong>http://localhost:9090/</strong></p>
 <img src="docs/06-monitoring-stack/image-20250208023507172.png" alt="image-20250208023507172" style="zoom:50%;" />
-<p>Press <strong>CtrolC</strong> to stop the port forward</p>
+<p>Press <strong>Ctrl+C</strong> to stop the port forward</p>
 </li>
 <li>
 <p>Validate the installation of <code>Grafana</code></p>
-<pre><code class="language-Shell">kubectl port-forward --namespace=monitoring svc/stable-prometheus-operator-grafana 8080:80
+<p>Bash:</p>
+<pre><code class="language-bash">kubectl port-forward --namespace=monitoring \
+  svc/stable-prometheus-operator-grafana 8080:80
+</code></pre>
+<p>PowerShell:</p>
+<pre><code class="language-powershell">kubectl port-forward --namespace=monitoring `
+  svc/stable-prometheus-operator-grafana 8080:80
 </code></pre>
 <img src="docs/06-monitoring-stack/image-20250208023708768.png" alt="image-20250208023708768" style="zoom:50%;" />
 <p>You can access the interface at: http://localhost:8080/ ; the default credential is: <strong>admin/thingworx</strong></p>
@@ -279,7 +329,7 @@ helm repo update
 <p>On Linux/Mac:</p>
 <pre><code class="language-Shell">helper/label-dashboards.sh ./dashboards/
 </code></pre>
-<p>On Powershell:</p>
+<p>In PowerShell:</p>
 <pre><code class="language-Powershell">helper\Label-Dashboards.sh .\dashboards\
 </code></pre>
 <p>You will see new loaded dashboards in Grafana:</p>

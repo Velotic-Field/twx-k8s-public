@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -176,11 +176,11 @@
 </blockquote>
 <h2 id="understand-the-folder-structure"><a class="header" href="#understand-the-folder-structure">Understand the folder structure</a></h2>
 <pre><code>test0
-├── deployment      values files of all components
-├── common.env      values of the variables
-├── common.yaml     list of the components to deploy
-├── IMAGES.md       container images that the deployment needs
-└── README.md       settings, commands and the ThingWorx URL
+├── deployment — values files of all components
+├── common.env — values of the variables
+├── common.yaml — list of the components to deploy
+├── IMAGES.md — container images that the deployment needs
+└── README.md — settings, commands and the ThingWorx URL
 </code></pre>
 <p>The <code>deployment</code> folder holds the values files of all components:</p>
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218234615241.png" alt="Deployment folder with one YAML values file per component" style="zoom:50%;" />
@@ -195,7 +195,7 @@
 <p>The variables used in the <code>common.yaml</code> file are defined in the <code>common.env</code> file.</p>
 <p><a id="where-the-dependency-to-the-infrastructure-are-defined"></a></p>
 <h3 id="configure-infrastructure-dependencies"><a class="header" href="#configure-infrastructure-dependencies">Configure infrastructure dependencies</a></h3>
-<p>We know the Thingworx deployment has depedencies, like the storage, ingress and database.</p>
+<p>We know the ThingWorx deployment has dependencies, like the storage, ingress and database.</p>
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218235914909.png" alt="image-20250218235914909" style="zoom:50%;" />
 <p>The dependency to the <code>ingress</code> is defined in the <code>thingworx.yaml</code> file under the <code>deployment</code> folder.</p>
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219000018795.png" alt="image-20250219000018795" style="zoom:50%;" />
@@ -218,7 +218,7 @@
 PROVISION_CHART_VERSION: 1.0.11
 </code></pre>
 <h2 id="prepare-a-license-before-your-test"><a class="header" href="#prepare-a-license-before-your-test">Prepare a license before your test</a></h2>
-<p>Please get a Thingworx license file and make sure it includes the support of HA if you want to test HA later.</p>
+<p>Please get a ThingWorx license file and make sure it includes the support of HA if you want to test HA later.</p>
 <p>Then please use the following command to convert it to a base64 encoded string.</p>
 <p>On Linux:</p>
 <pre><code>base64 -w 0 license.bin
@@ -246,26 +246,31 @@ PROVISION_CHART_VERSION: 1.0.11
 </code></pre>
 <p>The script shows the API server and what is already in the namespace. It fails when another cluster is selected. Run it again in every new console.</p>
 <h3 id="dry-run"><a class="header" href="#dry-run">Dry-run</a></h3>
-<pre><code>helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --dry-run
+<pre><code>helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --dry-run
 </code></pre>
 <p>The <code>helmsman</code> command receives both YAML files (<code>-f</code>) and environment files (<code>-e</code>) as the input. You can provide multiple files:</p>
-<pre><code>helmsman -subst-env-values -f yaml1.yaml -f yaml2.yaml -e env1.env -e env2.env -e env3.env --dry-run
+<pre><code>helmsman -subst-env-values -f yaml1.yaml -f yaml2.yaml -e env1.env \
+  -e env2.env -e env3.env --dry-run
 </code></pre>
 <p>When multiple files are provided, the later one will overwrite the earlier one for the same key.</p>
 <p>At the end, the output looks like:</p>
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219005214040.png" alt="image-20250219005214040" style="zoom:50%;" />
 <h3 id="deploy"><a class="header" href="#deploy">Deploy</a></h3>
-<pre><code class="language-shell">../../../tools/check-env.sh . &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; test0 . \
-  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --apply
+<pre><code class="language-shell">../../../tools/check-env.sh . \
+  &amp;&amp; ../../../tools/check-target.sh &lt;your context&gt; test0 . \
+  &amp;&amp; helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --apply
 </code></pre>
-<p>The above command will start to deploy a Thingworx instance. The server name generated will be in the pattern <code>${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${DOMAIN}</code>, which is defined in the <code>thingworx.yaml</code> file under the <code>deployment</code> folder.</p>
+<p>The above command will start to deploy a ThingWorx instance. The server name generated will be in the pattern <code>${DEPLOYMENT_NAME}-thingworx-${DEPLOYMENT_NAMESPACE}.${DOMAIN}</code>, which is defined in the <code>thingworx.yaml</code> file under the <code>deployment</code> folder.</p>
  <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219013458590.png" alt="image-20250219013458590" style="zoom:50%;" />
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219011446070.png" alt="image-20250219011446070" style="zoom:50%;" />
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219011535164.png" alt="image-20250219011535164" style="zoom:50%;" />
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219011629564.png" alt="image-20250219011629564" style="zoom:50%;" />
 <p><a id="detroy-a-deployment"></a></p>
 <h3 id="destroy-a-deployment"><a class="header" href="#destroy-a-deployment">Destroy a deployment</a></h3>
-<pre><code>helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --destroy
+<pre><code>helmsman -subst-env-values -f common.yaml -e common.env \
+    -e customer.env --destroy
 </code></pre>
 </main>
                     <nav class="turn" aria-label="Page navigation">

@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -167,7 +167,8 @@
             <div id="mdbook-page-wrapper" class="reading">
                 <div id="mdbook-content">
                     <div class="kicker"><a href="index.html">ThingWorx Containerization Guide</a> / Chapter 3. Container registry</div>
-                    <main><h1 id="docker-image-and-container-registry"><a class="header" href="#docker-image-and-container-registry">Docker Image and Container Registry</a></h1>
+                    <main><p><a id="docker-image-and-container-registry"></a></p>
+<h1 id="container-registry"><a class="header" href="#container-registry">Container registry</a></h1>
 <p><a id="load-os-variables-every-time-when-you-open-a-new-console"></a></p>
 <h2 id="load-os-variables-every-time-you-open-a-console"><a class="header" href="#load-os-variables-every-time-you-open-a-console">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes"><a class="header" href="#using-environment-variables-in-kubernetes">Using Environment Variables in Kubernetes</a></h3>
@@ -184,7 +185,8 @@ printenv | grep -E 'RESOURCE_GROUP|LOCATION|VNET_NAME'
 </code></pre>
 <p>To validate:</p>
 <pre><code class="language-Powershell"># Verify environment variables are set
-Get-ChildItem Env: | Where-Object { $_.Name -match 'RESOURCE_GROUP|LOCATION|VNET_NAME' }
+Get-ChildItem Env: `
+  | Where-Object { $_.Name -match 'RESOURCE_GROUP|LOCATION|VNET_NAME' }
 </code></pre>
 <h3 id="make-sure-you-have-authenticated-with-azure"><a class="header" href="#make-sure-you-have-authenticated-with-azure">Make sure you have authenticated with Azure:</a></h3>
 <p>On Linux/Mac:</p>
@@ -198,7 +200,8 @@ az login --tenant $env:TENANT_ID
 <p>Verify on Linux/Mac/Powershell:</p>
 <pre><code class="language-shell">az account show
 </code></pre>
-<h2 id="docker-image-and-container-registry-1"><a class="header" href="#docker-image-and-container-registry-1">Docker Image and Container Registry</a></h2>
+<p><a id="docker-image-and-container-registry-1"></a></p>
+<h2 id="working-with-container-images"><a class="header" href="#working-with-container-images">Working with container images</a></h2>
 <p><strong>Docker Images</strong>: Docker images are lightweight, standalone, and executable packages that bundle your application code with its runtime, system tools, libraries, and configurations. In the Kubernetes ecosystem, these images serve as blueprints for containers. Every container deployed in a Kubernetes cluster is instantiated from a Docker image, ensuring consistency, portability, and ease of scaling across different environments (development, testing, and production).</p>
 <p><strong>Container Registry</strong>: A container registry is a centralized repository that stores and manages Docker images. It facilitates the efficient distribution, version control, and secure access to container images. By using a container registry, teams can seamlessly share and deploy application images to container orchestration platforms like Kubernetes, ensuring secure and consistent deployments.</p>
 <p><strong>Azure Container Registry (ACR)</strong>: In this series, we are using Azure Container Registry—a managed, private Docker registry service provided by Microsoft Azure. ACR offers a secure, scalable, and reliable environment for storing and managing Docker images. It integrates tightly with Azure services, such as Azure Kubernetes Service (AKS), streamlining the workflow of building, testing, and deploying containerized applications in the cloud.</p>
@@ -216,7 +219,8 @@ az login --tenant $env:TENANT_ID
 <pre><code class="language-Shell">az acr create -g $RESOURCE_GROUP -n $ACR_NAME --sku Standard -l $LOCATION
 </code></pre>
 <p>On Powershell:</p>
-<pre><code class="language-Powershell">az acr create -g $env:RESOURCE_GROUP -n $env:ACR_NAME --sku Standard -l $env:LOCATION
+<pre><code class="language-Powershell">az acr create -g $env:RESOURCE_GROUP -n $env:ACR_NAME `
+  --sku Standard -l $env:LOCATION
 </code></pre>
 <p>The output looks like:</p>
 <img src="docs/03-container-registry/image-20250206002508624.png" alt="image-20250206002508624" style="zoom:50%;" />
@@ -228,7 +232,7 @@ az login --tenant $env:TENANT_ID
 <p>In this project, there are four key categories of Docker images that you need to build:</p>
 <ol>
 <li>
-<p><strong>PTC Products Docker Images</strong><br>These images run the core PTC products (such as the Thingworx platform and Connection Server).</p>
+<p><strong>PTC Products Docker Images</strong><br>These images run the core PTC products (such as the ThingWorx platform and Connection Server).</p>
 <ul>
 <li><strong>Acquisition:</strong> PTC does not provide pre-built Docker images. Instead, the Dockerfiles for these products are available on the PTC product download web pages.</li>
 <li><strong>Action Required:</strong> Follow the official guidance provided on these pages to build the Docker images from the supplied Dockerfiles.</li>
@@ -248,7 +252,7 @@ az login --tenant $env:TENANT_ID
 </ul>
 </li>
 <li>
-<p><strong>Docker Images for Extensions</strong><br>Extensions are an important part of building a Thingworx solution, and they can originate from PTC, customers, or third parties.</p>
+<p><strong>Docker Images for Extensions</strong><br>Extensions are an important part of building a ThingWorx solution, and they can originate from PTC, customers, or third parties.</p>
 <ul>
 <li><strong>Purpose:</strong> Packaging extensions as Docker images makes them easier to manage and deploy.</li>
 <li><strong>Action Required:</strong> Create Docker images for each extension following a general build process. This approach simplifies the integration, version control, and deployment of these components.</li>
@@ -277,8 +281,8 @@ az login --tenant $env:TENANT_ID
 <tbody>
 <tr><td>thingworx/cxserver-twx</td><td>connection server</td><td>9.3.0.4</td><td></td></tr>
 <tr><td>thingworx/ignite-twx</td><td>Ignite</td><td>3.22.1</td><td></td></tr>
-<tr><td>thingworx/postgresql-init-twx</td><td>Thingworx Foundation</td><td>9.7.0</td><td></td></tr>
-<tr><td>thingworx/platform-postgres</td><td>Thingworx Foundation</td><td>9.7.0</td><td></td></tr>
+<tr><td>thingworx/postgresql-init-twx</td><td>ThingWorx Foundation</td><td>9.7.0</td><td></td></tr>
+<tr><td>thingworx/platform-postgres</td><td>ThingWorx Foundation</td><td>9.7.0</td><td></td></tr>
 <tr><td>thingworx/security-tool</td><td>Security Tool</td><td>1.5.2.149</td><td></td></tr>
 </tbody>
 </table>
@@ -286,7 +290,8 @@ az login --tenant $env:TENANT_ID
 <p>How to build the above docker images will be out of the scope of this document. You need to tag each image and push all of them to the container registry you just created above.</p>
 <p>For example, you may build a docker image for thingworx/security-tool:1.5.2.149, what you need to do:</p>
 <pre><code class="language-Shell">az acr login -n $ACR_NAME
-docker image tag thingworx/security-tool:1.5.2.149 $ACR_NAME.azurecr.io/thingworx/security-tool:1.5.2.149
+docker image tag thingworx/security-tool:1.5.2.149 \
+  $ACR_NAME.azurecr.io/thingworx/security-tool:1.5.2.149
 docker push $ACR_NAME.azurecr.io/thingworx/security-tool:1.5.2.149
 </code></pre>
 <h3 id="build-keystore-creator-and-twx-python-images"><a class="header" href="#build-keystore-creator-and-twx-python-images">Build keystore-creator and twx-python images</a></h3>
@@ -304,12 +309,15 @@ docker push $ACR_NAME.azurecr.io/thingworx/security-tool:1.5.2.149
 <img src="_images/image-20250213001055226.png" alt="image-20250213001055226" style="zoom:50%;" />
 <p>Go to <code>msa-docker-keystore-creator</code> folder, and run: <code>build.sh</code></p>
 <p>It will create a docker image with tag: <code>thingworx/msa-tools-keystore-creator:3d8db0e</code>, then please tag it and push it to your container registry:</p>
-<pre><code class="language-Shell">docker image tag thingworx/msa-tools-keystore-creator:3d8db0e $ACR_NAME.azurecr.io/thingworx/msa-tools-keystore-creator:3d8db0e
-docker push $ACR_NAME.azurecr.io/thingworx/msa-tools-keystore-creator:3d8db0e
+<pre><code class="language-Shell">docker image tag thingworx/msa-tools-keystore-creator:3d8db0e \
+  $ACR_NAME.azurecr.io/thingworx/msa-tools-keystore-creator:3d8db0e
+docker push \
+  $ACR_NAME.azurecr.io/thingworx/msa-tools-keystore-creator:3d8db0e
 </code></pre>
 <p>Go to <code>twx-docker-python</code> folder, and run: <code>build.sh</code></p>
 <p>It will create a docker image with tag: <code>thingworx/twx-docker-python:1.0.0</code>, then please tag it and push it to your container registry:</p>
-<pre><code class="language-shell">docker image tag thingworx/twx-docker-python:1.0.0 $ACR_NAME.azurecr.io/thingworx/twx-docker-python:1.0.0
+<pre><code class="language-shell">docker image tag thingworx/twx-docker-python:1.0.0 \
+  $ACR_NAME.azurecr.io/thingworx/twx-docker-python:1.0.0
 docker push $ACR_NAME.azurecr.io/thingworx/twx-docker-python:1.0.0
 </code></pre>
 <h3 id="build-docker-image-for-extensions"><a class="header" href="#build-docker-image-for-extensions">Build Docker Image for extensions</a></h3>
@@ -324,7 +332,7 @@ docker push $ACR_NAME.azurecr.io/thingworx/twx-docker-python:1.0.0
 <tr><td>thingworx/emc-cse</td><td>Axeda compatability package extension: <code>cse</code></td><td>2.5.0</td><td></td></tr>
 <tr><td>thingworx/emc-rae</td><td>Axeda compatability package extension: <code>rae</code></td><td>3.5.0</td><td></td></tr>
 <tr><td>thingworx/emc-scm</td><td>Software content manager</td><td>9.7.0</td><td></td></tr>
-<tr><td>thingworx/emc-tuc</td><td>Thingworx Utility Core</td><td>9.7.0</td><td></td></tr>
+<tr><td>thingworx/emc-tuc</td><td>ThingWorx Utility Core</td><td>9.7.0</td><td></td></tr>
 </tbody>
 </table>
 </div>
@@ -357,7 +365,8 @@ docker push $ACR_NAME.azurecr.io/thingworx/twx-docker-python:1.0.0
 </li>
 <li>
 <p>tag it:</p>
-<pre><code>docker image tag thingworx/emc-scm:9.7.0 $ACR_NAME.azurecr.io/thingworx/emc-scm:9.7.0
+<pre><code>docker image tag thingworx/emc-scm:9.7.0 \
+  $ACR_NAME.azurecr.io/thingworx/emc-scm:9.7.0
 </code></pre>
 </li>
 <li>
@@ -400,7 +409,8 @@ docker push $ACR_NAME.azurecr.io/thingworx/twx-docker-python:1.0.0
 </li>
 <li>
 <p>tag it:</p>
-<pre><code class="language-Shell">docker image tag thingworx/emc-twx:2.6.0.5 $ACR_NAME.azurecr.io/thingworx/emc-twx:2.6.0.5
+<pre><code class="language-Shell">docker image tag thingworx/emc-twx:2.6.0.5 \
+  $ACR_NAME.azurecr.io/thingworx/emc-twx:2.6.0.5
 </code></pre>
 </li>
 <li>

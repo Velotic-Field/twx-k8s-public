@@ -8,7 +8,7 @@
 
         <!-- Custom HTML head -->
 
-        <meta name="description" content="A guide to containerize Thingworx applications on AKS.">
+        <meta name="description" content="A guide to containerize ThingWorx applications on AKS.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
@@ -28,7 +28,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-94244bdb.css">
+        <link rel="stylesheet" href="theme/guide-37edf74a.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-70325d74.js";
+            window.path_to_searchindex_js = "searchindex-5c93a3de.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-e7820400.js"></script>
@@ -168,7 +168,8 @@
                 <div id="mdbook-content">
                     <div class="kicker"><a href="index.html">ThingWorx Containerization Guide</a> / Chapter 2. Azure networking</div>
                     <main><p><a id="preparation"></a></p>
-<h1 id="resource-group-virtual-network-and-subnets"><a class="header" href="#resource-group-virtual-network-and-subnets">Resource group, virtual network and subnets</a></h1>
+<p><a id="resource-group-virtual-network-and-subnets"></a></p>
+<h1 id="azure-networking"><a class="header" href="#azure-networking">Azure networking</a></h1>
 <p><strong>Caution</strong>: many companies  require you create resources with proper tags. For each command here, you can add tags as you wish.</p>
 <p><a id="load-os-variables-everytime-when-you-open-a-new-console"></a></p>
 <h2 id="load-os-variables-every-time-you-open-a-console"><a class="header" href="#load-os-variables-every-time-you-open-a-console">Load OS variables every time you open a console</a></h2>
@@ -193,7 +194,8 @@ printenv | grep -E 'RESOURCE_GROUP|LOCATION|VNET_NAME'
 </code></pre>
 <p>To validate:</p>
 <pre><code class="language-Powershell"># Verify environment variables are set
-Get-ChildItem Env: | Where-Object { $_.Name -match 'RESOURCE_GROUP|LOCATION|VNET_NAME' }
+Get-ChildItem Env: `
+  | Where-Object { $_.Name -match 'RESOURCE_GROUP|LOCATION|VNET_NAME' }
 </code></pre>
 <h3 id="make-sure-you-have-authenticated-with-azure"><a class="header" href="#make-sure-you-have-authenticated-with-azure">Make sure you have authenticated with Azure:</a></h3>
 <p>On Linux/Mac:</p>
