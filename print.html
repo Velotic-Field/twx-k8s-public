@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Thingworx Containerization Guide</title>
+        <title>ThingWorx Containerization Guide</title>
         <meta name="robots" content="noindex">
 
 
@@ -29,6 +29,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/guide-94244bdb.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,12 +37,12 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-3048b734.js";
+            window.path_to_searchindex_js = "searchindex-b8f79aa2.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-53811dd5.js"></script>
+        <script src="toc-e7820400.js"></script>
     </head>
-    <body>
+    <body class="guide">
     <div id="mdbook-help-container">
         <div id="mdbook-help-popup">
             <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
@@ -60,11 +61,13 @@
                 let theme = localStorage.getItem('mdbook-theme');
                 let sidebar = localStorage.getItem('mdbook-sidebar');
 
-                if (theme.startsWith('"') && theme.endsWith('"')) {
-                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
-                }
+                // mdBook uses the menu IDs to validate persisted themes.
+                const saved = theme?.replace(/^"|"$/g, '');
+                const current = saved === 'rust' ? 'light' :
+                    ['ayu', 'coal'].includes(saved) ? 'navy' : saved;
+                if (current && current !== theme) localStorage.setItem('mdbook-theme', current);
 
-                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                if (sidebar?.startsWith('"') && sidebar.endsWith('"')) {
                     localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
                 }
             } catch (e) { }
@@ -86,86 +89,71 @@
 
         <!-- Hide / unhide sidebar before it is displayed -->
         <script>
-            let sidebar = null;
-            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
-            if (document.body.clientWidth >= 1080) {
-                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
-                sidebar = sidebar || 'visible';
-            } else {
-                sidebar = 'hidden';
-                sidebar_toggle.checked = false;
-            }
-            if (sidebar === 'visible') {
-                sidebar_toggle.checked = true;
-            } else {
-                html.classList.remove('sidebar-visible');
-            }
+            const sidebar = matchMedia('(min-width: 901px)').matches ? 'visible' : 'hidden';
+            document.getElementById('mdbook-sidebar-toggle-anchor').checked = sidebar === 'visible';
+            html.classList.toggle('sidebar-visible', sidebar === 'visible');
         </script>
+        <div id="mdbook-menu-bar" class="mast">
+            <div class="tools">
+                <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                    <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                </label>
+                <a class="brand" href="index.html"><i></i>Field Guides</a>
+                <span class="menu-title">ThingWorx Containerization Guide</span>
+                <div class="theme-picker">
+                    <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                    </button>
+                    <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                        <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                        <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                        <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Dark</button></li>
+                    </ul>
+                </div>
+                <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                    <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span> <span>Search</span>
+                </button>
+            </div>
 
-        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="right-buttons">
+                <a href="print.html" title="Print this book" aria-label="Print this book">
+                    <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                </a>
+                <a href="https://github.com/Velotic-Field/twx-k8s-public" title="Git repository" aria-label="Git repository">
+                    <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                </a>
+
+            </div>
+        </div>
+
+        <div id="mdbook-search-wrapper" class="hidden">
+            <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                <div class="search-wrapper">
+                    <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="mdbook-searchresults-header">
+                    <div class="spinner-wrapper">
+                        <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                    </div>
+                </div>
+            </form>
+            <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                <ul id="mdbook-searchresults">
+                </ul>
+            </div>
+        </div>
+
+
+        <div class="layout">
+        <nav id="mdbook-sidebar" class="chapters" aria-label="Table of contents">
             <!-- populated by js -->
-            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <mdbook-sidebar-scrollbox class="guide-list"></mdbook-sidebar-scrollbox>
             <noscript>
-                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+                <iframe title="Chapters" class="sidebar-iframe-outer" src="toc.html"></iframe>
             </noscript>
             <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
                 <div class="sidebar-resize-indicator"></div>
             </div>
         </nav>
-
-        <div id="mdbook-page-wrapper" class="page-wrapper">
-
-            <div class="page">
-                <div id="mdbook-menu-bar-hover-placeholder"></div>
-                <div id="mdbook-menu-bar" class="menu-bar sticky">
-                    <div class="left-buttons">
-                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
-                        </label>
-                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
-                        </button>
-                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
-                        </ul>
-                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
-                        </button>
-                    </div>
-
-                    <h1 class="menu-title">Thingworx Containerization Guide</h1>
-
-                    <div class="right-buttons">
-                        <a href="print.html" title="Print this book" aria-label="Print this book">
-                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
-                        </a>
-                        <a href="https://github.com/Velotic-Field/twx-k8s-public" title="Git repository" aria-label="Git repository">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
-                        </a>
-
-                    </div>
-                </div>
-
-                <div id="mdbook-search-wrapper" class="hidden">
-                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
-                        <div class="search-wrapper">
-                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
-                            <div class="spinner-wrapper">
-                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
-                            </div>
-                        </div>
-                    </form>
-                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
-                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
-                        <ul id="mdbook-searchresults">
-                        </ul>
-                    </div>
-                </div>
 
                 <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
                 <script>
@@ -176,12 +164,16 @@
                     });
                 </script>
 
-                <div id="mdbook-content" class="content">
-                    <main>
-                        <h1 id="introduction"><a class="header" href="#introduction">Introduction</a></h1>
-<h2 id="disclaimer"><a class="header" href="#disclaimer">Disclaimer</a></h2>
-<p>This sample code is not a Velotic product, is not supported by Velotic, and has not been reviewed for security. Velotic will not accept support cases for it and has no obligation to maintain, update or fix it. It was written for specific product versions at a specific point in time and may not work with other versions. You assume all risk of using it, including security risk.</p>
-<p><sub>Author: Desheng Xu. The content of this guide and its repository is published automatically from another source, so a change made there is lost with the next update. To report a problem or suggest a change, please <a href="https://github.com/Velotic-Field/twx-k8s-public/issues">open an issue</a>.</sub></p>
+
+            <div id="mdbook-page-wrapper" class="reading">
+                <div id="mdbook-content">
+                    <main><h1 id="introduction"><a class="header" href="#introduction">Introduction</a></h1>
+<div class="chapter-preface">
+<p>Deploy ThingWorx on Azure Kubernetes Service with Helm, from a standalone instance to a highly available cluster.</p>
+<p>By Desheng Xu · Unofficial guide</p>
+<p>Velotic does not support this sample code. It is not a Velotic product and has not been reviewed for security. See the full disclaimer at the end of this chapter.</p>
+</div>
+
 <h2 id="scope"><a class="header" href="#scope">Scope</a></h2>
 <h3 id="audience"><a class="header" href="#audience">Audience</a></h3>
 <p>This series of articles is tailored for professionals who are already familiar with <strong>Kubernetes</strong> and have experience deploying applications within a Kubernetes environment. If you have successfully utilized Kubernetes to manage and deploy applications and are looking to expand your expertise by integrating the ThingWorx platform, this series is for you.</p>
@@ -208,7 +200,7 @@
 <p>Please note that while these components are essential for deploying ThingWorx, <strong>the series will cover their configuration only to the extent necessary for ThingWorx deployment</strong>. We will not delve deeply into their underlying principles or comprehensive configurations. In a production environment, these components should be configured and managed according to your organization’s specific requirements and security practices. Enterprises may need to adjust configurations such as Azure Cluster settings, PostgreSQL Database parameters, and Storage Account options based on their unique infrastructure and operational needs.</p>
 <h2 id="deployment-diagram"><a class="header" href="#deployment-diagram">Deployment Diagram</a></h2>
 <p>(The number of <strong>pod</strong>  is for illustration only)</p>
-<img src="docs/01-introduction/image-20250224001420194.png" alt="image-20250224001420194" style="zoom:50%;" />
+<img src="docs/01-introduction/image-20250224001420194.png" alt="Azure resources, ingress and services in the ThingWorx deployment" style="zoom:50%;" />
 <p>In the above diagram, the number of pods is for illustration purposes only. Except for the ZooKeeper nodes, which need to be in odd numbers (1, 3, 5, etc.), all other nodes can be one or more. We will discuss this further in a later chapter.</p>
 <p>Assuming you have sufficient permissions within an Azure Subscription, we will guide you step-by-step from creating an Azure resource group. The “MC resource group,” an AKS-managed resource group, will be created automatically when you create an AKS cluster.</p>
 <h2 id="tools-used"><a class="header" href="#tools-used">Tools Used</a></h2>
@@ -395,10 +387,15 @@ STORAGE_CLASS_NAME_SMB="twxfilereposmb"
 <p>For all of other variables, please choose your value at your preference but you have to obey Azure’s rule or limitation.</p>
 <h2 id="summary"><a class="header" href="#summary">Summary</a></h2>
 <p>By the end of this series, you will have a comprehensive understanding of deploying ThingWorx on Kubernetes within Azure, leveraging Helm charts for streamlined management, and configuring the necessary supporting infrastructure to ensure a robust and scalable deployment. This will empower you to effectively integrate ThingWorx into your Kubernetes-managed environments, utilizing Azure’s cloud capabilities to their fullest potential.</p>
+<h2 id="disclaimer"><a class="header" href="#disclaimer">Disclaimer</a></h2>
+<p>This sample code is not a Velotic product, is not supported by Velotic, and has not been reviewed for security. Velotic will not accept support cases for it and has no obligation to maintain, update or fix it. It was written for specific product versions at a specific point in time and may not work with other versions. You assume all risk of using it, including security risk.</p>
+<p><sub>Author: Desheng Xu. The content of this guide and its repository is published automatically from another source, so a change made there is lost with the next update. To report a problem or suggest a change, please <a href="https://github.com/Velotic-Field/twx-k8s-public/issues">open an issue</a>.</sub></p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="preparation"><a class="header" href="#preparation">Preparation</a></h1>
+<p><a id="preparation"></a></p>
+<h1 id="resource-group-virtual-network-and-subnets"><a class="header" href="#resource-group-virtual-network-and-subnets">Resource group, virtual network and subnets</a></h1>
 <p><strong>Caution</strong>: many companies  require you create resources with proper tags. For each command here, you can add tags as you wish.</p>
-<h2 id="load-os-variables-everytime-when-you-open-a-new-console"><a class="header" href="#load-os-variables-everytime-when-you-open-a-new-console">Load OS variables everytime when you open a new console</a></h2>
+<p><a id="load-os-variables-everytime-when-you-open-a-new-console"></a></p>
+<h2 id="load-os-variables-every-time-you-open-a-console"><a class="header" href="#load-os-variables-every-time-you-open-a-console">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes"><a class="header" href="#using-environment-variables-in-kubernetes">Using Environment Variables in Kubernetes</a></h3>
 <p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
 <p>On Linux/Mac:</p>
@@ -525,7 +522,8 @@ az login --tenant $env:TENANT_ID
 <img src="docs/02-resourcegroup_vnet_subnet/image-20250207164725189.png" alt="image-20250207164725189" style="zoom:50%;" />
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="docker-image-and-container-registry"><a class="header" href="#docker-image-and-container-registry">Docker Image and Container Registry</a></h1>
-<h2 id="load-os-variables-every-time-when-you-open-a-new-console"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console">Load OS variables every time when you open a new console</a></h2>
+<p><a id="load-os-variables-every-time-when-you-open-a-new-console"></a></p>
+<h2 id="load-os-variables-every-time-you-open-a-console-1"><a class="header" href="#load-os-variables-every-time-you-open-a-console-1">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes-1"><a class="header" href="#using-environment-variables-in-kubernetes-1">Using Environment Variables in Kubernetes</a></h3>
 <p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
 <p>On Linux/Mac:</p>
@@ -808,7 +806,8 @@ helm search repo thingworx-charts/thingworx-server --versions
 <p>The monitoring stack, cert-manager and the ingress controller are installed once for each cluster. Their chapters show where their charts come from.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="aks-cluster"><a class="header" href="#aks-cluster">AKS Cluster</a></h1>
-<h2 id="load-os-variables-every-time-when-you-open-a-new-console-1"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console-1">Load OS variables every time when you open a new console</a></h2>
+<p><a id="load-os-variables-every-time-when-you-open-a-new-console-1"></a></p>
+<h2 id="load-os-variables-every-time-you-open-a-console-2"><a class="header" href="#load-os-variables-every-time-you-open-a-console-2">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes-2"><a class="header" href="#using-environment-variables-in-kubernetes-2">Using Environment Variables in Kubernetes</a></h3>
 <p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
 <p>On Linux/Mac:</p>
@@ -1078,7 +1077,8 @@ az aks create `
 </ol>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="monitoring-stack"><a class="header" href="#monitoring-stack">Monitoring Stack</a></h1>
-<h2 id="load-os-variables-every-time-when-you-open-a-new-console-2"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console-2">Load OS variables every time when you open a new console</a></h2>
+<p><a id="load-os-variables-every-time-when-you-open-a-new-console-2"></a></p>
+<h2 id="load-os-variables-every-time-you-open-a-console-3"><a class="header" href="#load-os-variables-every-time-you-open-a-console-3">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes-3"><a class="header" href="#using-environment-variables-in-kubernetes-3">Using Environment Variables in Kubernetes</a></h3>
 <p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
 <p>On Linux/Mac:</p>
@@ -1195,7 +1195,8 @@ helm repo update
 <img src="_images/image-20250213012459324.png" alt="image-20250213012459324" style="zoom:50%;" />
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="certificate-manager"><a class="header" href="#certificate-manager">Certificate Manager</a></h1>
-<h2 id="load-os-variables-every-time-when-you-open-a-new-console-3"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console-3">Load OS variables every time when you open a new console</a></h2>
+<p><a id="load-os-variables-every-time-when-you-open-a-new-console-3"></a></p>
+<h2 id="load-os-variables-every-time-you-open-a-console-4"><a class="header" href="#load-os-variables-every-time-you-open-a-console-4">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes-4"><a class="header" href="#using-environment-variables-in-kubernetes-4">Using Environment Variables in Kubernetes</a></h3>
 <p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
 <p>On Linux/Mac:</p>
@@ -1293,8 +1294,10 @@ helm repo update
 </li>
 </ol>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="dns-zone-and-public-ip"><a class="header" href="#dns-zone-and-public-ip">DNS Zone and Public IP</a></h1>
-<h2 id="load-os-variables-every-time-when-you-open-a-new-console-4"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console-4">Load OS variables every time when you open a new console</a></h2>
+<p><a id="dns-zone-and-public-ip"></a></p>
+<h1 id="ingress-dns-and-public-ip"><a class="header" href="#ingress-dns-and-public-ip">Ingress, DNS and public IP</a></h1>
+<p><a id="load-os-variables-every-time-when-you-open-a-new-console-4"></a></p>
+<h2 id="load-os-variables-every-time-you-open-a-console-5"><a class="header" href="#load-os-variables-every-time-you-open-a-console-5">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes-5"><a class="header" href="#using-environment-variables-in-kubernetes-5">Using Environment Variables in Kubernetes</a></h3>
 <p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
 <p>On Linux/Mac:</p>
@@ -1334,14 +1337,17 @@ helm repo update
 </li>
 </ul>
 <p>For the purposes of this guide, we assume that you have access to and can manage the pre-configured DNS Zone <strong>demo.edc.devops.twx.velotic.io</strong>.</p>
-<h2 id="create-public-ip"><a class="header" href="#create-public-ip">Create Public IP</a></h2>
-<h3 id="1-create-a-public-ip"><a class="header" href="#1-create-a-public-ip">1. Create a public IP</a></h3>
+<p><a id="create-public-ip"></a></p>
+<h2 id="public-ip-and-dns-records"><a class="header" href="#public-ip-and-dns-records">Public IP and DNS records</a></h2>
+<p><a id="1-create-a-public-ip"></a></p>
+<h3 id="create-a-public-ip"><a class="header" href="#create-a-public-ip">Create a public IP</a></h3>
 <pre><code class="language-Shell">export MC_RESOURCE_GROUP=$(az aks show -g $RESOURCE_GROUP -n $CLUSTER_NAME --query nodeResourceGroup  -o tsv)
 
 az network public-ip create -g $MC_RESOURCE_GROUP --name $IP_NAME --sku Standard --allocation-method static
 </code></pre>
 <img src="docs/08-dns-zone-public-ip/image-20250208181935129.png" alt="image-20250208181935129" style="zoom:50%;" />
-<h3 id="2-add-dns-record-for-the-public-ip"><a class="header" href="#2-add-dns-record-for-the-public-ip">2 Add DNS record for the public IP</a></h3>
+<p><a id="2-add-dns-record-for-the-public-ip"></a></p>
+<h3 id="add-a-dns-record"><a class="header" href="#add-a-dns-record">Add a DNS record</a></h3>
 <pre><code class="language-Shell">export IP_ADDRESS=$(az network public-ip show -g $MC_RESOURCE_GROUP -n $IP_NAME --query "{address: ipAddress}" -o tsv)
 
 az network dns record-set a add-record --resource-group $DNS_ZONE_RESOURCE_GROUP \
@@ -1351,12 +1357,15 @@ az network dns record-set a add-record --resource-group $DNS_ZONE_RESOURCE_GROUP
 </code></pre>
 <p><strong>Caution</strong>: without the double quotes, you may encounter an error on some shell, for example, <code>zsh</code>. Some shell may try to perform filename globbing on the unquoted * in the command line.</p>
 <img src="docs/08-dns-zone-public-ip/image-20250208182735591.png" alt="image-20250208182735591" style="zoom:50%;" />
-<h3 id="3-validate"><a class="header" href="#3-validate">3. validate</a></h3>
+<p><a id="3-validate"></a></p>
+<h3 id="validate-dns-resolution"><a class="header" href="#validate-dns-resolution">Validate DNS resolution</a></h3>
 <p>The <code>test-app</code> is not a real name yet. But we can use this approach to validate the DNS resolver:</p>
 <pre><code class="language-Shell">host test-app.${CLUSTER_NAME}.${DNS_ZONE_NAME}
 </code></pre>
 <img src="docs/08-dns-zone-public-ip/image-20250208183020871.png" alt="image-20250208183020871" style="zoom:50%;" />
-<h3 id="4-create-rbac-service-principal"><a class="header" href="#4-create-rbac-service-principal">4. Create RBAC service principal</a></h3>
+<h2 id="certificate-issuer-and-credentials"><a class="header" href="#certificate-issuer-and-credentials">Certificate issuer and credentials</a></h2>
+<p><a id="4-create-rbac-service-principal"></a></p>
+<h3 id="create-an-rbac-service-principal"><a class="header" href="#create-an-rbac-service-principal">Create an RBAC service principal</a></h3>
 <pre><code>export ZONE_ID=$(az network dns zone show --name $DNS_ZONE_NAME --resource-group $DNS_ZONE_RESOURCE_GROUP  --query id -o tsv)
 
 export SP_NAME=${CLUSTER_NAME}-cert-manager
@@ -1372,7 +1381,8 @@ az ad sp create-for-rbac --name $SP_NAME \
 <pre><code class="language-shell">az ad sp list --display-name $SP_NAME
 </code></pre>
 <img src="docs/08-dns-zone-public-ip/image-20250208183501589.png" alt="image-20250208183501589" style="zoom:50%;" />
-<h3 id="5-create-client-secret"><a class="header" href="#5-create-client-secret">5. Create Client Secret</a></h3>
+<p><a id="5-create-client-secret"></a></p>
+<h3 id="create-a-client-secret"><a class="header" href="#create-a-client-secret">Create a client secret</a></h3>
 <pre><code class="language-Shell">export SP_ID=$(awk 'NR==1{print $1}' cluster/sp_credentials.txt)
 export SP_PASSWORD=$(awk 'NR==2{print $1}' cluster/sp_credentials.txt)
 
@@ -1384,7 +1394,8 @@ export EMAIL_ID=&lt;your-email&gt;
 
 kubectl create secret generic $SECRET_NAME --namespace cert-manager --from-literal=CLIENT_SECRET=$SP_PASSWORD
 </code></pre>
-<h3 id="6-create-cluster-issuer"><a class="header" href="#6-create-cluster-issuer">6. Create Cluster Issuer</a></h3>
+<p><a id="6-create-cluster-issuer"></a></p>
+<h3 id="create-a-cluster-issuer"><a class="header" href="#create-a-cluster-issuer">Create a cluster issuer</a></h3>
 <pre><code>envsubst &lt; templates/cluster-issuer.tpl.yaml &gt; cluster/cluster-issuer.yaml
 </code></pre>
 <pre><code>kubectl apply -f cluster/cluster-issuer.yaml
@@ -1392,7 +1403,8 @@ kubectl create secret generic $SECRET_NAME --namespace cert-manager --from-liter
 <pre><code>kubectl get clusterissuers
 </code></pre>
 <img src="docs/08-ingress-dns-zone-and-public-ip/image-20250210224629811.png" alt="image-20250210224629811" style="zoom:50%;" />
-<h3 id="7-create-certificate"><a class="header" href="#7-create-certificate">7. Create certificate</a></h3>
+<p><a id="7-create-certificate"></a></p>
+<h3 id="create-a-certificate"><a class="header" href="#create-a-certificate">Create a certificate</a></h3>
 <pre><code class="language-Shell">envsubst &lt; templates/certificate.tpl.yaml &gt; cluster/certificate.yaml
 </code></pre>
 <pre><code>kubectl apply -f cluster/certificate.yaml
@@ -1448,7 +1460,8 @@ kubectl create secret generic $SECRET_NAME --namespace cert-manager --from-liter
 <img src="docs/08-ingress-dns-zone-and-public-ip/image-20250211235751626.png" alt="image-20250211235751626" style="zoom:50%;" />
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="azure-postgresql-flexible-server"><a class="header" href="#azure-postgresql-flexible-server">Azure PostgreSQL Flexible Server</a></h1>
-<h2 id="load-os-variables-every-time-when-you-open-a-new-console-5"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console-5">Load OS variables every time when you open a new console</a></h2>
+<p><a id="load-os-variables-every-time-when-you-open-a-new-console-5"></a></p>
+<h2 id="load-os-variables-every-time-you-open-a-console-6"><a class="header" href="#load-os-variables-every-time-you-open-a-console-6">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes-6"><a class="header" href="#using-environment-variables-in-kubernetes-6">Using Environment Variables in Kubernetes</a></h3>
 <p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
 <p>On Linux/Mac:</p>
@@ -1528,7 +1541,8 @@ kubectl create secret generic $SECRET_NAME --namespace cert-manager --from-liter
 <p>Done!</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="storage-account"><a class="header" href="#storage-account">Storage Account</a></h1>
-<h2 id="load-os-variables-every-time-when-you-open-a-new-console-6"><a class="header" href="#load-os-variables-every-time-when-you-open-a-new-console-6">Load OS variables every time when you open a new console</a></h2>
+<p><a id="load-os-variables-every-time-when-you-open-a-new-console-6"></a></p>
+<h2 id="load-os-variables-every-time-you-open-a-console-7"><a class="header" href="#load-os-variables-every-time-you-open-a-console-7">Load OS variables every time you open a console</a></h2>
 <h3 id="using-environment-variables-in-kubernetes-7"><a class="header" href="#using-environment-variables-in-kubernetes-7">Using Environment Variables in Kubernetes</a></h3>
 <p>During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the <strong>.env</strong> file every time.</p>
 <p>On Linux/Mac:</p>
@@ -1621,7 +1635,8 @@ kubectl apply -f cluster/storage-smb.yaml
 <img src="docs/11-helm-chart-and-twx-deployment/image-20250217181038482.png" alt="image-20250217181038482" style="zoom:50%;" />
 <p>For a Standalone deployment, the architecture would be simpler as it doesn’t require ZooKeeper and Ignite:</p>
 <img src="docs/11-helm-chart-and-twx-deployment/image-20250224001630219.png" alt="image-20250224001630219" style="zoom:50%;" />
-<h3 id="1112-deployment-dependencies-and-relationships"><a class="header" href="#1112-deployment-dependencies-and-relationships">11.1.2 Deployment Dependencies and Relationships</a></h3>
+<p><a id="1112-deployment-dependencies-and-relationships"></a></p>
+<h3 id="deployment-dependencies"><a class="header" href="#deployment-dependencies">Deployment dependencies</a></h3>
 <p>The deployment of Thingworx involves several layers of dependencies:</p>
 <img src="docs/11-helm-chart-and-twx-deployment/image-20250224003212676.png" alt="image-20250224003212676" style="zoom:50%;" />
 <h3 id="key-components-and-their-roles"><a class="header" href="#key-components-and-their-roles">Key Components and Their Roles</a></h3>
@@ -1650,8 +1665,9 @@ kubectl apply -f cluster/storage-smb.yaml
 <li><strong>Monitoring Stack</strong>: Provides monitoring and observability for the deployed applications.</li>
 <li><strong>Public IP</strong>: An Azure resource that provides the entry point for external users and devices to access the Thingworx platform through the Ingress controller.</li>
 </ol>
-<h3 id="helm-chart-in-thingworx-deployment"><a class="header" href="#helm-chart-in-thingworx-deployment">Helm Chart in Thingworx Deployment</a></h3>
-<h4 id="component-deployment-order"><a class="header" href="#component-deployment-order">Component Deployment Order</a></h4>
+<p><a id="helm-chart-in-thingworx-deployment"></a></p>
+<h2 id="helm-charts-and-component-dependencies"><a class="header" href="#helm-charts-and-component-dependencies">Helm charts and component dependencies</a></h2>
+<h3 id="component-deployment-order"><a class="header" href="#component-deployment-order">Component deployment order</a></h3>
 <p>The deployment order is crucial, especially in HA deployments. Here’s a visualization of the deployment sequence:</p>
 <img src="docs/11-helm-chart-and-twx-deployment/image-20250224003512705.png" alt="image-20250224003512705" style="zoom:50%;" />
 <h3 id="managing-component-dependencies"><a class="header" href="#managing-component-dependencies">Managing Component Dependencies</a></h3>
@@ -1663,9 +1679,9 @@ kubectl apply -f cluster/storage-smb.yaml
 <li><strong>Configuration Level</strong>: Through shared variables in common.env and common.yaml</li>
 </ol>
 <img src="docs/11-helm-chart-and-twx-deployment/image-20250224003638850.png" alt="image-20250224003638850" style="zoom:50%;" />
-<h3 id="deployment-files-and-configuration"><a class="header" href="#deployment-files-and-configuration">Deployment Files and Configuration</a></h3>
+<h2 id="deployment-files-and-configuration"><a class="header" href="#deployment-files-and-configuration">Deployment files and configuration</a></h2>
 <p>Each Helm Chart requires one or more deployment files to specify the exact configuration for the component. These files define parameters such as resource limits, environment variables, and service types.</p>
-<h4 id="example-thingworx-foundation-deployment-file"><a class="header" href="#example-thingworx-foundation-deployment-file">Example: Thingworx Foundation Deployment File</a></h4>
+<h3 id="example-thingworx-foundation-deployment-file"><a class="header" href="#example-thingworx-foundation-deployment-file">Example: ThingWorx Foundation deployment file</a></h3>
 <pre><code class="language-yaml"># deployment/thingworx.yaml
 replicaCount: 1
 
@@ -1694,16 +1710,17 @@ serviceMonitor:
   enabled: true
   certificateSecretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ca-certificate
 </code></pre>
-<h3 id="managing-dependencies-with-helmsman"><a class="header" href="#managing-dependencies-with-helmsman">Managing Dependencies with Helmsman</a></h3>
+<p><a id="managing-dependencies-with-helmsman"></a></p>
+<h2 id="helmsman-configuration"><a class="header" href="#helmsman-configuration">Helmsman configuration</a></h2>
 <p>Helmsman is a tool used to manage the deployment of multiple Helm Charts. It uses <code>common.env</code> and <code>common.yaml</code> files to manage shared configuration variables and define the order in which components should be deployed.</p>
-<h4 id="example-commonenv"><a class="header" href="#example-commonenv">Example: common.env</a></h4>
+<h3 id="example-commonenv"><a class="header" href="#example-commonenv">Example: common.env</a></h3>
 <pre><code class="language-env">THINGWORX_CHART: thingworx-charts/thingworx-server
 THINGWORX_CHART_VERSION: 1.0.118
 THINGWORX_IMAGE: thingworx/platform-postgres
 THINGWORX_INIT_IMAGE: thingworx/postgresql-init-twx
 THINGWORX_IMAGE_TAG: java21.0.5-tomcat9.0.95-platform9.7.0-b34
 </code></pre>
-<h4 id="example-commonyaml"><a class="header" href="#example-commonyaml">Example: common.yaml</a></h4>
+<h3 id="example-commonyaml"><a class="header" href="#example-commonyaml">Example: common.yaml</a></h3>
 <pre><code class="language-yaml">apps:
 
   ${DEPLOYMENT_NAME}-twx-database-secrets-provisioning:
@@ -1743,9 +1760,10 @@ THINGWORX_IMAGE_TAG: java21.0.5-tomcat9.0.95-platform9.7.0-b34
     valuesFiles:
       - "deployment/postgres.yaml"
 </code></pre>
-<h3 id="summary-1"><a class="header" href="#summary-1">Summary:</a></h3>
+<h2 id="summary-1"><a class="header" href="#summary-1">Summary</a></h2>
 <p>Deploying Thingworx on AKS involves a combination of Helm Charts, deployment files, and configuration management tools like Helmsman. Understanding the relationships between these components and how they interact is crucial for a successful deployment. Whether you’re deploying a standalone Thingworx instance or a high-availability cluster, Helm Charts provide a consistent and repeatable way to manage the deployment process.</p>
-<h2 id="112-next-steps"><a class="header" href="#112-next-steps">11.2 Next Steps</a></h2>
+<p><a id="112-next-steps"></a></p>
+<h2 id="next-steps"><a class="header" href="#next-steps">Next steps</a></h2>
 <p>In the following chapters, we will explore different deployment configurations in detail:</p>
 <ul>
 <li>Pod-based Database vs Azure PostgreSQL Flexible Server</li>
@@ -1768,8 +1786,13 @@ THINGWORX_IMAGE_TAG: java21.0.5-tomcat9.0.95-platform9.7.0-b34
 </table>
 </div>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="deploying-first-thingworx"><a class="header" href="#deploying-first-thingworx">Deploying First Thingworx</a></h1>
-<p>During this test, it is assumed that you are in the <code>project/9.7/test0</code> folder.</p>
+<p><a id="deploying-first-thingworx"></a></p>
+<h1 id="standalone-deployment"><a class="header" href="#standalone-deployment">Standalone deployment</a></h1>
+<p>Prepare the files for your first ThingWorx instance on AKS. This example uses the 9.7 project layout.</p>
+<blockquote>
+<p><strong>Before you start</strong></p>
+<p>Run the commands from <code>project/9.7/test0</code>. Keep credentials, license files and dry-run output private.</p>
+</blockquote>
 <h2 id="understand-the-folder-structure"><a class="header" href="#understand-the-folder-structure">Understand the folder structure</a></h2>
 <pre><code>test0
 ├── deployment      values files of all components
@@ -1779,15 +1802,18 @@ THINGWORX_IMAGE_TAG: java21.0.5-tomcat9.0.95-platform9.7.0-b34
 └── README.md       settings, commands and the ThingWorx URL
 </code></pre>
 <p>The <code>deployment</code> folder holds the values files of all components:</p>
-<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218234615241.png" alt="image-20250218234615241" style="zoom:50%;" />
-<h3 id="1211-which-components-should-be-involved-in-the-deployment"><a class="header" href="#1211-which-components-should-be-involved-in-the-deployment">12.1.1 Which components should be involved in the deployment.</a></h3>
+<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218234615241.png" alt="Deployment folder with one YAML values file per component" style="zoom:50%;" />
+<p><a id="1211-which-components-should-be-involved-in-the-deployment"></a></p>
+<h3 id="select-components"><a class="header" href="#select-components">Select components</a></h3>
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218235245063.png" alt="image-20250218235245063" style="zoom:50%;" />
 <p>In the <code>common.yaml</code> file, the <code>enabled</code> field defines whether the component will be deployed or not. In the above example, <code>twx</code> and <code>twx-keystore-setup</code> will be deployed, but <code>twx-ingress-tls-secrets-provisioning</code> will be ignored.</p>
 <p>The <code>priority</code> defines the order of execution, the lower the earlier. So, the <code>twx-keystore-setup</code> will be executed before the deployment of <code>twx</code>.</p>
-<h3 id="where-those-varaibles-are-defined"><a class="header" href="#where-those-varaibles-are-defined">Where those varaibles are defined</a></h3>
+<p><a id="where-those-varaibles-are-defined"></a></p>
+<h3 id="define-variables"><a class="header" href="#define-variables">Define variables</a></h3>
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218235639395.png" alt="image-20250218235639395" style="zoom:50%;" />
 <p>The variables used in the <code>common.yaml</code> file are defined in the <code>common.env</code> file.</p>
-<h3 id="where-the-dependency-to-the-infrastructure-are-defined"><a class="header" href="#where-the-dependency-to-the-infrastructure-are-defined">Where the dependency to the infrastructure are defined.</a></h3>
+<p><a id="where-the-dependency-to-the-infrastructure-are-defined"></a></p>
+<h3 id="configure-infrastructure-dependencies"><a class="header" href="#configure-infrastructure-dependencies">Configure infrastructure dependencies</a></h3>
 <p>We know the Thingworx deployment has depedencies, like the storage, ingress and database.</p>
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218235914909.png" alt="image-20250218235914909" style="zoom:50%;" />
 <p>The dependency to the <code>ingress</code> is defined in the <code>thingworx.yaml</code> file under the <code>deployment</code> folder.</p>
@@ -1796,8 +1822,9 @@ THINGWORX_IMAGE_TAG: java21.0.5-tomcat9.0.95-platform9.7.0-b34
 <p>The dependency to the <code>storage</code> is defined in the <code>thingworx-pvc.yaml</code> file and also the <code>common.env</code> file. From this example, you can see that the <code>storageClass</code> can be directly defined in the <code>thingworx-pvc.yaml</code> file, or it can be a variable in the <code>thingworx-pvc.yaml</code> file and with a value in the <code>common.env</code> file.</p>
 <p>You can use either way to handle the variables. If you prefer to using some script language to drive the deployment, puting the value in the <code>common.env</code> may be more convincing.</p>
 <p>The dependency to the database will be discussed later.</p>
-<h3 id="how-the-charts-are-located"><a class="header" href="#how-the-charts-are-located">How the charts are located</a></h3>
-<p>All charts come from the repository in the <a href="#helm-chart-repository">Helm-Chart Repository</a> chapter. The <code>common.yaml</code> file names it in the <code>helmRepos</code> section:</p>
+<p><a id="how-the-charts-are-located"></a></p>
+<h3 id="locate-the-charts"><a class="header" href="#locate-the-charts">Locate the charts</a></h3>
+<p>All charts come from the repository in the <a href="#helm-chart-repository">Helm repository</a> chapter. The <code>common.yaml</code> file names it in the <code>helmRepos</code> section:</p>
 <pre><code class="language-yaml">helmRepos:
   thingworx-charts: "${THINGWORX_CHART_REPOSITORY}"
 </code></pre>
@@ -1829,7 +1856,7 @@ PROVISION_CHART_VERSION: 1.0.11
 <pre><code class="language-shell">../../../tools/check-env.sh .
 </code></pre>
 <p>The script names every value that is empty or still an example. Helmsman only stops when a key is missing. Do this in each test folder that you use.</p>
-<h2 id="dry-run-deploy-and-destroy"><a class="header" href="#dry-run-deploy-and-destroy">Dry-run, Deploy and Destroy</a></h2>
+<h2 id="dry-run-deploy-and-destroy"><a class="header" href="#dry-run-deploy-and-destroy">Dry-run, deploy and destroy</a></h2>
 <h3 id="select-the-cluster"><a class="header" href="#select-the-cluster">Select the cluster</a></h3>
 <p>Helmsman, <code>helm</code> and <code>kubectl</code> all work on the cluster that is selected in your kubeconfig. The <code>DEPLOYMENT_CONTEXT</code> key does <strong>not</strong> select it. It is only a name that Helmsman stores with the releases to know which deployment they belong to. Do not change it after the first deployment.</p>
 <p>Select the cluster and check it, from the <code>test0</code> folder, in Bash (on Windows use Git Bash or WSL):</p>
@@ -1840,10 +1867,10 @@ PROVISION_CHART_VERSION: 1.0.11
 <h3 id="dry-run"><a class="header" href="#dry-run">Dry-run</a></h3>
 <pre><code>helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --dry-run
 </code></pre>
-<p>The <code>helmsman</code> command receives both yaml files (<code>-f</code>) and enviromen files (-e) as the input. You can provide multiple files:</p>
+<p>The <code>helmsman</code> command receives both YAML files (<code>-f</code>) and environment files (<code>-e</code>) as the input. You can provide multiple files:</p>
 <pre><code>helmsman -subst-env-values -f yaml1.yaml -f yaml2.yaml -e env1.env -e env2.env -e env3.env --dry-run
 </code></pre>
-<p>When multiple files are provided, the later one will overwrite the ealier one for the same key.</p>
+<p>When multiple files are provided, the later one will overwrite the earlier one for the same key.</p>
 <p>At the end, the output looks like:</p>
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219005214040.png" alt="image-20250219005214040" style="zoom:50%;" />
 <h3 id="deploy"><a class="header" href="#deploy">Deploy</a></h3>
@@ -1855,7 +1882,8 @@ PROVISION_CHART_VERSION: 1.0.11
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219011446070.png" alt="image-20250219011446070" style="zoom:50%;" />
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219011535164.png" alt="image-20250219011535164" style="zoom:50%;" />
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219011629564.png" alt="image-20250219011629564" style="zoom:50%;" />
-<h3 id="detroy-a-deployment"><a class="header" href="#detroy-a-deployment">Detroy a deployment</a></h3>
+<p><a id="detroy-a-deployment"></a></p>
+<h3 id="destroy-a-deployment"><a class="header" href="#destroy-a-deployment">Destroy a deployment</a></h3>
 <pre><code>helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --destroy
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
@@ -2016,7 +2044,8 @@ primary:
 <p>Under the <code>deployment/alwayson</code> folder, you can find many configuration options.</p>
 </li>
 </ol>
-<h2 id="add-ememssage-connector-emc"><a class="header" href="#add-ememssage-connector-emc">Add eMemssage Connector (eMC)</a></h2>
+<p><a id="add-ememssage-connector-emc"></a></p>
+<h2 id="add-emessage-connector-emc"><a class="header" href="#add-emessage-connector-emc">Add eMessage Connector (eMC)</a></h2>
 <p>Let’s go to the folder <code>project/9.7/test2</code></p>
 <p>Adding eMC will be similar to adding the Connection Server. However, eMC needs 3 extra extensions to be loaded on the Thingworx side to work correctly. In the meantime, eMC customers normally will use the <code>Software Content Management</code>, or SCM functionality. The <code>SCM</code> is an extension and it requires the <code>Thingworx Utility Core</code> to be installed first.</p>
 <p>So, besides the steps to add eMC, we will also talk about how to add extensions to the deployment and how to control the order when loading the extensions.</p>
@@ -2157,7 +2186,8 @@ ${DEPLOYMENT_NAME}-emsg
 </code></pre>
 <h2 id="enable-cluster-mode-in-thingworx"><a class="header" href="#enable-cluster-mode-in-thingworx">Enable cluster mode in Thingworx</a></h2>
 <img src="docs/14-from-standalone-to-ha/image-20250220020049416.png" alt="image-20250220020049416" style="zoom:50%;" />
-<h2 id="144-enable-cluster-mode-in-emc-and-connection-server"><a class="header" href="#144-enable-cluster-mode-in-emc-and-connection-server">14.4 Enable cluster mode in eMC and Connection Server</a></h2>
+<p><a id="144-enable-cluster-mode-in-emc-and-connection-server"></a></p>
+<h2 id="enable-cluster-mode-in-emc-and-connection-server"><a class="header" href="#enable-cluster-mode-in-emc-and-connection-server">Enable cluster mode in eMC and Connection Server</a></h2>
 <img src="docs/14-from-standalone-to-ha/image-20250220020401003.png" alt="image-20250220020401003" style="zoom:50%;" />
 <img src="docs/14-from-standalone-to-ha/image-20250220020448533.png" alt="image-20250220020448533" style="zoom:50%;" />
 <h2 id="now-you-can-start-to-deploy"><a class="header" href="#now-you-can-start-to-deploy">Now you can start to deploy</a></h2>
@@ -2524,23 +2554,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</p>
-
-                    </main>
-
-                    <nav class="nav-wrapper" aria-label="Page navigation">
-                        <!-- Mobile navigation buttons -->
-
-
-                        <div style="clear: both"></div>
+</main>
+                    <nav class="turn" aria-label="Page navigation">
                     </nav>
                 </div>
             </div>
-
-            <nav class="nav-wide-wrapper" aria-label="Page navigation">
-
-            </nav>
-
+            <nav class="local" aria-label="On this page"></nav>
         </div>
+    </div>
 
         <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
         <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
@@ -2561,9 +2582,17 @@ SOFTWARE.</p>
 
         <script src="clipboard-1626706a.min.js"></script>
         <script src="highlight-abc7f01d.js"></script>
+        <!-- Unsupported fence languages retain their labels and plain text. -->
+        <script>
+            for (const code of document.querySelectorAll('pre code[class*="language-"]')) {
+                const language = [...code.classList].find(c => c.startsWith('language-'))?.slice(9);
+                if (language && !hljs.getLanguage(language)) code.classList.add('nohighlight');
+            }
+        </script>
         <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
+        <script src="theme/guide-691e06ae.js"></script>
 
         <script>
         window.addEventListener('load', function() {

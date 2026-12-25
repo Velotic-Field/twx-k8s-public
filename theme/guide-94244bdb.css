@@ -1,0 +1,200 @@
+body.guide {
+  --ink:#173932; --muted:#506760; --line:#d5e1da; --pine:#193e36;
+  --action:#106654; --paper:#fbfcf8; --wash:#e5f1eb; --blue:#215f87;
+  --signature:#ff4d00; --serif:Georgia,"Songti SC",serif;
+  background:var(--paper); color:var(--ink); margin:0;
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;
+}
+.guide *, .guide *::before {box-sizing:border-box}
+.guide a {color:var(--action); text-underline-offset:4px}
+.guide a:hover {text-decoration:underline}
+.guide :focus-visible {outline:3px solid #388ab5;outline-offset:3px}
+.mast .brand {font:bold 23px var(--serif);gap:12px;letter-spacing:-.6px}
+.brand i {width:7px;height:21px;transform:skew(-17deg);background:var(--signature)}
+.guide main {max-width:none;padding:0;margin:0}
+.guide h1,.guide h2 {font:normal 44px/1.12 var(--serif);letter-spacing:-.035em;color:var(--ink);margin:20px 0;scroll-margin:98px}
+.guide h2 {font-size:30px;margin:38px 0 16px}
+.guide .header {color:inherit;text-decoration:none}
+.guide p {margin:14px 0}
+.guide .kicker,.layout nav b,.routes small {display:block;color:var(--action);font:650 12px/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.cover {display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:4%;padding:58px 0 54px}
+.guide .cover h1 {font-size:clamp(52px,5.5vw,82px);line-height:1.01;letter-spacing:-.05em}
+.cover p {color:var(--muted);font-size:19px;line-height:1.55;max-width:50ch}
+.actions {margin-top:29px;font-size:15px;font-weight:600}
+.actions a,.routes a,.layout nav a {text-decoration:none}
+.guide .primary {padding:11px 19px;background:var(--action);color:white;border-radius:6px}
+.paths {border-block:1px solid var(--line);padding:32px 0 38px}
+.guide .paths h2 {margin:8px 0 22px;font-size:34px}
+.routes {display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
+.guide .routes > * {color:var(--muted);padding-right:7%}
+.routes > * + * {border-left:1px solid var(--line);padding-left:11%}
+.routes strong {display:block;color:var(--ink);font-size:19px;margin:5px 0}
+.routes small {color:var(--blue)}
+
+/* Palette for current and previously saved mdBook themes. */
+:is(.navy,.coal,.ayu) body.guide {
+  --ink:#e5f3ec; --muted:#b0c7be; --line:#36564e; --action:#84e2c9;
+  --paper:#102521; --wash:#1c3c35; --blue:#a6d4f1; color-scheme:dark;
+}
+.guide {--fg:var(--ink);--bg:var(--paper);--links:var(--action);--sidebar-fg:var(--ink)}
+.guide #mdbook-menu-bar {
+  position:sticky;top:0!important;z-index:120;margin:0;height:68px;align-items:center;
+  flex-wrap:nowrap;background:var(--pine);border:0;color:white;padding:0 max(3%,(100% - 1280px)/2);
+}
+#mdbook-sidebar-resize-handle {display:none}
+.mast .tools,.mast .brand,.mast .right-buttons,.actions {display:flex;align-items:center;gap:16px}
+.mast .tools {flex:1;min-width:0}
+.mast .brand,.mast .right-buttons a,.guide #mdbook-menu-bar .icon-button {color:white;text-decoration:none}
+.mast .brand {white-space:nowrap;gap:12px}
+.mast .menu-title {margin:0;padding-left:22px;border-left:1px solid #638078;font:14px/1.5 system-ui;color:#deece7}
+.mast .theme-picker {position:relative;margin-left:auto}
+.mast #mdbook-theme-list {top:100%;right:0;left:auto;z-index:12}
+.guide #mdbook-menu-bar #mdbook-search-toggle {border:1px solid #78938b;border-radius:6px;background:#284c43;font:14px/34px system-ui}
+.guide #mdbook-menu-bar .fa-svg {line-height:1;padding:0 3px}
+.mast .right-buttons {margin:0 0 0 20px}
+.guide #mdbook-search-wrapper {position:fixed;z-index:115;top:68px;left:50%;transform:translateX(-50%);width:min(850px,100%);max-height:70vh;overflow:auto;padding:18px;background:var(--paper);box-shadow:0 12px 28px #001a1630}
+.guide #mdbook-searchbar {color:var(--ink);background:var(--wash);border-color:var(--line);font-size:16px}
+.guide #mdbook-searchresults a {color:var(--action)}
+.guide #mdbook-searchresults .teaser {color:var(--muted)}
+html:not(.js) .mast button {display:none}
+
+/* The cover precedes the complete first chapter. */
+.landing {width:90%;max-width:1160px;margin:auto}
+.cover svg {width:100%;background:#fbfcf8;border-radius:8px}
+.guide .cover .credit {font-size:14px;margin:16px 0 0}
+.guide .primary {color:var(--paper)}
+.guide .routes a.sample {text-decoration:underline}
+.guide .routes > *:hover {text-decoration:none}
+.routes a:hover strong {text-decoration:underline}
+.guide .routes > * {min-width:0}
+.guide .landing .kicker {color:var(--action)}
+/* Avoid repeating the byline below the HTML cover. The text stays in print and PDF. */
+@media screen {
+  /* Keep the Introduction fragment addressable without a second spoken H1. */
+  .landing + .layout #introduction {visibility:hidden;height:0;margin:0;overflow:hidden}
+  .landing + .layout .chapter-preface {display:none}
+  /* Prevent the upstream auto-centering TOC from scrolling past the cover. */
+  .js .landing + .layout .guide-list:not(.ready) {display:none}
+}
+.layout {display:grid;grid-template-columns:236px minmax(0,1fr) 228px;gap:4%;max-width:1440px;margin:auto;padding:0 3%}
+.reading {min-width:0;margin:0 auto;width:100%;max-width:760px;padding:46px 0 80px}
+.reading .kicker {overflow-wrap:anywhere}
+.guide main {overflow:visible;overflow-wrap:anywhere}
+.guide main a:not(.header) {text-decoration:underline}
+.guide main :is(h1,h2,h3,h4,h5,h6,a[id]) {scroll-margin-top:98px}
+.guide main h3 {font:650 20px/1.35 system-ui,sans-serif;margin:30px 0 12px}
+.guide main :is(h1,h2,h3,h4):target::before {content:none}
+.guide main :is(h1,h2,h3,h4):target {box-shadow:-4px 0 var(--action);padding-left:12px}
+.guide main p:has(> a[id]:only-child:empty) {height:0;margin:0;line-height:0}
+.guide main a[id]:empty {display:block}
+.guide main blockquote {margin:22px 0;border-left:3px solid var(--blue);padding:4px 20px;background:var(--wash);color:var(--ink)}
+.guide sub {font-size:14px;vertical-align:baseline;color:var(--muted)}
+.turn {display:flex;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);padding-top:20px;margin-top:42px}
+.guide .turn a.nav-chapters {all:unset;cursor:pointer;color:var(--action);font-weight:600}
+.guide .turn a:hover,.guide .turn a:focus-visible {text-decoration:underline}
+.turn .next {margin-left:auto!important;text-align:right!important}
+
+/* Native book navigation plus an independent, scrollable outline. */
+.chapters,.local {position:sticky;top:68px;align-self:start;max-height:calc(100vh - 68px);overflow:auto;padding:18px 0 30px}
+.guide-list {display:block}
+.guide .chapter {margin:0;padding:0;line-height:1.5}
+.guide .chapter li {margin:0;padding:0}
+.guide .chapter li:empty {display:none}
+.guide .chapter .part-title,.layout .local b {display:block;margin:18px 0 7px;font:650 12px/1.5 ui-monospace,monospace;color:var(--action);text-transform:uppercase;letter-spacing:.08em}
+.guide .chapter li a,.local a,.compact a {display:block;width:100%;padding:6px 8px;font:14px/1.45 system-ui;color:var(--muted);text-decoration:none}
+.guide .chapter li a {display:flex;align-items:baseline;border-radius:4px}
+.guide .chapter strong {font:12px monospace;min-width:28px}
+.guide .chapter li a.active,.guide .chapter li a:hover {background:var(--wash);color:var(--action);font-weight:600}
+.local a {border-left:2px solid var(--line)}
+.local a[aria-current] {color:var(--action);border-color:var(--action);font-weight:600}
+.guide .level-H3 {padding-left:22px;font-size:13px}
+.compact {display:none}
+.guide .sidebar-iframe-outer {display:block;position:static;width:100%;height:calc(100vh - 120px);border:0}
+
+/* Leave the complete line available to the command, even while it scrolls. */
+.guide main :not(pre) > code {font-size:14px;background:var(--wash);color:var(--ink)}
+.guide main pre {position:relative;background:#153832;color:#f2f8f6;overflow:visible;border-radius:7px}
+.guide main pre code {display:block;padding:16px;white-space:pre;overflow:auto;background:transparent;color:inherit;font:14px/1.7 monospace}
+.guide main pre::before {content:attr(data-language);display:block;min-height:40px;font:600 13px/40px monospace;color:#c4e3d9;padding-left:16px;border-bottom:1px solid #46655f}
+.guide main pre.overflowing::before {content:attr(data-language) "  ·  Scroll ↔"}
+.guide pre > .buttons {visibility:visible;opacity:1;z-index:1;top:3px;right:7px}
+.guide pre .buttons button {min-height:30px;min-width:34px;background:#153832;color:white}
+.guide pre .buttons .clip-button::before {filter:brightness(0) invert(1)}
+.guide pre code [class*="hljs-"] {background:none;color:#a5e8dd}
+.guide pre code :is(.hljs-comment,.hljs-quote) {color:#bed1c8}
+.guide pre code :is(.hljs-string,.hljs-number) {color:#f9d597}
+.guide table {display:block;overflow:auto;max-width:100%;font-size:15px}
+.guide table :is(td,th) {border:0;border-bottom:1px solid var(--line);padding:11px;text-align:left}
+.guide table tr:nth-child(n) {color:var(--ink);background:var(--paper)}
+.guide table th {background:var(--wash)}
+.guide main img {display:block;margin:20px auto;max-width:100%;height:auto;border:2px solid var(--line);border-radius:6px}
+.guide .illustration {display:block;margin:24px 0;border:1px solid var(--line);border-radius:8px;background:var(--wash);padding:12px;text-align:center}
+.guide .illustration img {margin:0 auto;cursor:zoom-in}
+.guide .caption {display:block;font-size:14px;color:var(--muted);margin-top:12px}
+
+@media(min-width:901px) {
+  .guide #mdbook-sidebar-toggle {display:none}
+  .guide #mdbook-sidebar {display:block}
+}
+@media(max-width:1150px) {
+  .layout {grid-template-columns:226px minmax(0,1fr)}
+  .local {display:none}
+  .compact {display:block;margin:22px 0;padding:10px 0;border-block:1px solid var(--line)}
+  .compact summary {cursor:pointer;font-weight:600;color:var(--action)}
+  .compact a {padding-block:11px;font-size:15px}
+}
+@media(max-width:900px) {
+  .mast .menu-title {display:none}
+  .layout {display:block;padding-inline:6%}
+  .chapters {display:none;position:fixed;left:0;width:min(320px,95%);background:var(--paper);z-index:105;padding:10px 22px 40px;box-shadow:4px 8px 24px #17393222}
+  #mdbook-sidebar-toggle-anchor:checked ~ .layout .chapters {display:block}
+  .guide .chapter li a {min-height:44px;padding-block:10px}
+  .landing {display:flex;flex-direction:column}
+  .cover {display:contents}
+  .cover > div {padding:32px 0}
+  .cover svg {order:2;max-width:440px;margin:24px auto 0}
+  .paths {order:1;padding:22px 0}
+  .guide .paths h2 {font-size:27px}
+  .guide .actions {margin-top:20px}
+  .routes {grid-template-columns:1fr;gap:18px}
+  .routes > * + * {border-left:0;padding-left:0}
+}
+@media(max-width:620px) {
+  .mast .tools,.mast .right-buttons {gap:6px}
+  .mast .right-buttons {margin-left:4px}
+  .mast .brand {font-size:18px;gap:7px}
+  .mast #mdbook-search-toggle span:not(.fa-svg) {display:none}
+  .guide #mdbook-menu-bar .icon-button {padding-inline:4px}
+  .actions {font-size:13px;flex-wrap:wrap;gap:12px}
+  .guide .primary {padding:10px}
+  .cover p {font-size:17px}
+  .guide h1 {font-size:36px}
+  .guide .cover h1 {font-size:12vw}
+  .reading {padding-top:28px}
+}
+@media print {
+  .guide #mdbook-menu-bar,.chapters,.local,.turn,.compact,.landing,.kicker,.guide pre::before,.guide pre .buttons,.guide .caption a {display:none!important}
+  .guide .layout,.guide .reading {display:block;max-width:none;padding:0}
+  body.guide,.guide main pre,.guide main pre code,.guide pre code span {background:white!important;color:black!important}
+  .guide main pre code {white-space:pre-wrap;overflow-wrap:anywhere}
+}
+
+html:not(.js) .guide main pre::before {display:none}
+.guide main .illustration img {background:white}
+.guide .chapter-preface {color:var(--muted)}
+.guide .mast .menu-title {flex:0 1 auto}
+.guide main .checkbox-label img {margin:0}
+@media(max-width:370px) {
+  .mast .brand {font-size:16px}
+  .mast .right-buttons {gap:2px}
+}
+
+.guide .reading main h1 + p,.guide .reading main h1 + details + p {font-size:18px;color:var(--muted)}
+.guide .reading main h1 + p:has(a[id]:empty) {font-size:inherit}
+.guide .reading main .header:hover {text-decoration:underline}
+.guide .landing svg {display:block}
+.guide .turn a:focus-visible {outline:3px solid var(--blue)}
+.guide :is(.kicker,.part-title,.local b,.routes small,h1,h2):lang(zh) {text-transform:none;letter-spacing:normal}
+
+.guide .caption .full-link::before {content:" · ";display:inline-block;white-space:pre;color:var(--muted)}
+html:not(.js) .theme-picker {display:none}
