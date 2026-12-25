@@ -99,7 +99,9 @@ We need to enable all related components in the `common.yaml` file:
 
 <img src="docs/14-from-standalone-to-ha/image-20250220020049416.png" alt="image-20250220020049416" style="zoom:50%;" />
 
-## 14.4 Enable cluster mode in eMC and Connection Server
+<a id="144-enable-cluster-mode-in-emc-and-connection-server"></a>
+
+## Enable cluster mode in eMC and Connection Server
 
 <img src="docs/14-from-standalone-to-ha/image-20250220020401003.png" alt="image-20250220020401003" style="zoom:50%;" />
 

@@ -2,7 +2,9 @@
 
 
 
-## Load OS variables every time when you open a new console
+<a id="load-os-variables-every-time-when-you-open-a-new-console"></a>
+
+## Load OS variables every time you open a console
 
 ### Using Environment Variables in Kubernetes
 
@@ -191,7 +193,6 @@ For those who prefer using the command line, the Azure CLI provides a powerful w
      --name ${CLUSTER_NAME} \
      --location ${LOCATION} \
      --vnet-subnet-id $SUBNET_ID \
-     #--docker-bridge-address 172.17.0.1/16 \
      --service-cidr 192.168.0.0/16 \
      --dns-service-ip 192.168.0.10 \
      --nodepool-name default \

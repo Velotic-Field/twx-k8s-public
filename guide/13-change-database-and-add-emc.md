@@ -188,7 +188,9 @@ In the `test1` case, the `InfluxDB` has been added for demo purposes. The `influ
 
 
 
-## Add eMemssage Connector (eMC)
+<a id="add-ememssage-connector-emc"></a>
+
+## Add eMessage Connector (eMC)
 
 Let's go to the folder `project/9.7/test2`
 

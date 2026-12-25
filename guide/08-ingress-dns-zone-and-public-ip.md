@@ -1,8 +1,12 @@
-# DNS Zone and Public IP
+<a id="dns-zone-and-public-ip"></a>
+
+# Ingress, DNS and public IP
 
 
 
-## Load OS variables every time when you open a new console
+<a id="load-os-variables-every-time-when-you-open-a-new-console"></a>
+
+## Load OS variables every time you open a console
 
 ### Using Environment Variables in Kubernetes
 
@@ -73,9 +77,13 @@ For the purposes of this guide, we assume that you have access to and can manage
 
 
 
-## Create Public IP
+<a id="create-public-ip"></a>
 
-### 1. Create a public IP
+## Public IP and DNS records
+
+<a id="1-create-a-public-ip"></a>
+
+### Create a public IP
 
 ```Shell
 export MC_RESOURCE_GROUP=$(az aks show -g $RESOURCE_GROUP -n $CLUSTER_NAME --query nodeResourceGroup  -o tsv)
@@ -87,7 +95,9 @@ az network public-ip create -g $MC_RESOURCE_GROUP --name $IP_NAME --sku Standard
 
 
 
-### 2 Add DNS record for the public IP
+<a id="2-add-dns-record-for-the-public-ip"></a>
+
+### Add a DNS record
 
 ```Shell
 export IP_ADDRESS=$(az network public-ip show -g $MC_RESOURCE_GROUP -n $IP_NAME --query "{address: ipAddress}" -o tsv)
@@ -102,7 +112,9 @@ az network dns record-set a add-record --resource-group $DNS_ZONE_RESOURCE_GROUP
 
 <img src="docs/08-dns-zone-public-ip/image-20250208182735591.png" alt="image-20250208182735591" style="zoom:50%;" />
 
-### 3. validate
+<a id="3-validate"></a>
+
+### Validate DNS resolution
 
 The `test-app` is not a real name yet. But we can use this approach to validate the DNS resolver: 
 
@@ -114,7 +126,11 @@ host test-app.${CLUSTER_NAME}.${DNS_ZONE_NAME}
 
 
 
-### 4. Create RBAC service principal
+## Certificate issuer and credentials
+
+<a id="4-create-rbac-service-principal"></a>
+
+### Create an RBAC service principal
 
 ```
 export ZONE_ID=$(az network dns zone show --name $DNS_ZONE_NAME --resource-group $DNS_ZONE_RESOURCE_GROUP  --query id -o tsv)
@@ -139,7 +155,9 @@ az ad sp list --display-name $SP_NAME
 
 <img src="docs/08-dns-zone-public-ip/image-20250208183501589.png" alt="image-20250208183501589" style="zoom:50%;" />
 
-### 5. Create Client Secret
+<a id="5-create-client-secret"></a>
+
+### Create a client secret
 
 ```Shell
 export SP_ID=$(awk 'NR==1{print $1}' cluster/sp_credentials.txt)
@@ -156,7 +174,9 @@ kubectl create secret generic $SECRET_NAME --namespace cert-manager --from-liter
 
 
 
-### 6. Create Cluster Issuer
+<a id="6-create-cluster-issuer"></a>
+
+### Create a cluster issuer
 
 ```
 envsubst < templates/cluster-issuer.tpl.yaml > cluster/cluster-issuer.yaml
@@ -176,7 +196,9 @@ kubectl get clusterissuers
 
 <img src="docs/08-ingress-dns-zone-and-public-ip/image-20250210224629811.png" alt="image-20250210224629811" style="zoom:50%;" />
 
-### 7. Create certificate
+<a id="7-create-certificate"></a>
+
+### Create a certificate
 
 ```Shell
 envsubst < templates/certificate.tpl.yaml > cluster/certificate.yaml

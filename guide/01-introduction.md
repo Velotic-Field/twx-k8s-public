@@ -1,9 +1,14 @@
 # Introduction
 
-## Disclaimer
-This sample code is not a Velotic product, is not supported by Velotic, and has not been reviewed for security. Velotic will not accept support cases for it and has no obligation to maintain, update or fix it. It was written for specific product versions at a specific point in time and may not work with other versions. You assume all risk of using it, including security risk.
+<div class="chapter-preface">
 
-<sub>Author: Desheng Xu. The content of this guide and its repository is published automatically from another source, so a change made there is lost with the next update. To report a problem or suggest a change, please [open an issue](https://github.com/Velotic-Field/twx-k8s-public/issues).</sub>
+Deploy ThingWorx on Azure Kubernetes Service with Helm, from a standalone instance to a highly available cluster.
+
+By Desheng Xu · Unofficial guide
+
+Velotic does not support this sample code. It is not a Velotic product and has not been reviewed for security. See the full disclaimer at the end of this chapter.
+
+</div>
 
 ## Scope
 
@@ -39,7 +44,7 @@ Please note that while these components are essential for deploying ThingWorx, *
 
 (The number of **pod**  is for illustration only)
 
-<img src="docs/01-introduction/image-20250224001420194.png" alt="image-20250224001420194" style="zoom:50%;" />
+<img src="docs/01-introduction/image-20250224001420194.png" alt="Azure resources, ingress and services in the ThingWorx deployment" style="zoom:50%;" />
 
 
 
@@ -237,3 +242,8 @@ For all of other variables, please choose your value at your preference but you 
 ## Summary
 
 By the end of this series, you will have a comprehensive understanding of deploying ThingWorx on Kubernetes within Azure, leveraging Helm charts for streamlined management, and configuring the necessary supporting infrastructure to ensure a robust and scalable deployment. This will empower you to effectively integrate ThingWorx into your Kubernetes-managed environments, utilizing Azure's cloud capabilities to their fullest potential.
+
+## Disclaimer
+This sample code is not a Velotic product, is not supported by Velotic, and has not been reviewed for security. Velotic will not accept support cases for it and has no obligation to maintain, update or fix it. It was written for specific product versions at a specific point in time and may not work with other versions. You assume all risk of using it, including security risk.
+
+<sub>Author: Desheng Xu. The content of this guide and its repository is published automatically from another source, so a change made there is lost with the next update. To report a problem or suggest a change, please [open an issue](https://github.com/Velotic-Field/twx-k8s-public/issues).</sub>

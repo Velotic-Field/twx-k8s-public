@@ -2,7 +2,9 @@
 
 
 
-## Load OS variables every time when you open a new console
+<a id="load-os-variables-every-time-when-you-open-a-new-console"></a>
+
+## Load OS variables every time you open a console
 
 ### Using Environment Variables in Kubernetes
 During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the **.env** file every time.

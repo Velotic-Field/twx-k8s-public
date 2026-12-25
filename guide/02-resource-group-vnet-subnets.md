@@ -1,10 +1,14 @@
-# Preparation
+<a id="preparation"></a>
+
+# Resource group, virtual network and subnets
 
 **Caution**: many companies  require you create resources with proper tags. For each command here, you can add tags as you wish.
 
 
 
-## Load OS variables everytime when you open a new console
+<a id="load-os-variables-everytime-when-you-open-a-new-console"></a>
+
+## Load OS variables every time you open a console
 
 ### Using Environment Variables in Kubernetes
 During the entire serials, it is assumed that you are under the working directory in the console. Please ensure to load the OS variables from the **.env** file every time.

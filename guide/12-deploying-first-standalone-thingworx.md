@@ -1,6 +1,12 @@
-# Deploying First Thingworx
+<a id="deploying-first-thingworx"></a>
 
-During this test, it is assumed that you are in the `project/9.7/test0` folder.
+# Standalone deployment
+
+Prepare the files for your first ThingWorx instance on AKS. This example uses the 9.7 project layout.
+
+> **Before you start**
+>
+> Run the commands from `project/9.7/test0`. Keep credentials, license files and dry-run output private.
 
 ## Understand the folder structure
 
@@ -15,9 +21,11 @@ test0
 
 The `deployment` folder holds the values files of all components:
 
-<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218234615241.png" alt="image-20250218234615241" style="zoom:50%;" />
+<img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218234615241.png" alt="Deployment folder with one YAML values file per component" style="zoom:50%;" />
 
-### 12.1.1 Which components should be involved in the deployment.
+<a id="1211-which-components-should-be-involved-in-the-deployment"></a>
+
+### Select components
 
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218235245063.png" alt="image-20250218235245063" style="zoom:50%;" />
 
@@ -25,7 +33,9 @@ In the `common.yaml` file, the `enabled` field defines whether the component wil
 
 The `priority` defines the order of execution, the lower the earlier. So, the `twx-keystore-setup` will be executed before the deployment of `twx`.
 
-### Where those varaibles are defined
+<a id="where-those-varaibles-are-defined"></a>
+
+### Define variables
 
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250218235639395.png" alt="image-20250218235639395" style="zoom:50%;" />
 
@@ -33,7 +43,9 @@ The variables used in the `common.yaml` file are defined in the `common.env` fil
 
 
 
-### Where the dependency to the infrastructure are defined.
+<a id="where-the-dependency-to-the-infrastructure-are-defined"></a>
+
+### Configure infrastructure dependencies
 
 We know the Thingworx deployment has depedencies, like the storage, ingress and database. 
 
@@ -51,9 +63,11 @@ You can use either way to handle the variables. If you prefer to using some scri
 
 The dependency to the database will be discussed later.
 
-### How the charts are located
+<a id="how-the-charts-are-located"></a>
 
-All charts come from the repository in the [Helm-Chart Repository](04-helm-chart-repository.md) chapter. The `common.yaml` file names it in the `helmRepos` section:
+### Locate the charts
+
+All charts come from the repository in the [Helm repository](04-helm-chart-repository.md) chapter. The `common.yaml` file names it in the `helmRepos` section:
 
 ```yaml
 helmRepos:
@@ -115,7 +129,7 @@ The script names every value that is empty or still an example. Helmsman only st
 
 
 
-## Dry-run, Deploy and Destroy
+## Dry-run, deploy and destroy
 
 ### Select the cluster
 
@@ -136,13 +150,13 @@ The script shows the API server and what is already in the namespace. It fails w
 helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --dry-run
 ```
 
-The `helmsman` command receives both yaml files (`-f`) and enviromen files (-e) as the input. You can provide multiple files:
+The `helmsman` command receives both YAML files (`-f`) and environment files (`-e`) as the input. You can provide multiple files:
 
 ```
 helmsman -subst-env-values -f yaml1.yaml -f yaml2.yaml -e env1.env -e env2.env -e env3.env --dry-run
 ```
 
-When multiple files are provided, the later one will overwrite the ealier one for the same key.
+When multiple files are provided, the later one will overwrite the earlier one for the same key.
 
 At the end, the output looks like:
 
@@ -167,7 +181,9 @@ The above command will start to deploy a Thingworx instance. The server name gen
 
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219011629564.png" alt="image-20250219011629564" style="zoom:50%;" />
 
-### Detroy a deployment
+<a id="detroy-a-deployment"></a>
+
+### Destroy a deployment
 
 ```
 helmsman -subst-env-values -f common.yaml -e common.env -e customer.env --destroy

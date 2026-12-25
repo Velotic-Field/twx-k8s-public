@@ -17,7 +17,9 @@ For a Standalone deployment, the architecture would be simpler as it doesn't req
 <img src="docs/11-helm-chart-and-twx-deployment/image-20250224001630219.png" alt="image-20250224001630219" style="zoom:50%;" />
 
 
-### 11.1.2 Deployment Dependencies and Relationships
+<a id="1112-deployment-dependencies-and-relationships"></a>
+
+### Deployment dependencies
 
 The deployment of Thingworx involves several layers of dependencies:
 
@@ -48,9 +50,11 @@ The deployment of Thingworx involves several layers of dependencies:
 12. **Monitoring Stack**: Provides monitoring and observability for the deployed applications.
 13. **Public IP**: An Azure resource that provides the entry point for external users and devices to access the Thingworx platform through the Ingress controller.
 
-### Helm Chart in Thingworx Deployment
+<a id="helm-chart-in-thingworx-deployment"></a>
 
-#### Component Deployment Order
+## Helm charts and component dependencies
+
+### Component deployment order
 
 The deployment order is crucial, especially in HA deployments. Here's a visualization of the deployment sequence:
 
@@ -71,11 +75,11 @@ The relationships between components are managed at multiple levels:
 
 
 
-### Deployment Files and Configuration
+## Deployment files and configuration
 
 Each Helm Chart requires one or more deployment files to specify the exact configuration for the component. These files define parameters such as resource limits, environment variables, and service types.
 
-#### Example: Thingworx Foundation Deployment File
+### Example: ThingWorx Foundation deployment file
 
 ```yaml
 # deployment/thingworx.yaml
@@ -107,11 +111,13 @@ serviceMonitor:
   certificateSecretRef: ${DEPLOYMENT_NAME}-twx-tls-cm-ca-certificate
 ```
 
-### Managing Dependencies with Helmsman
+<a id="managing-dependencies-with-helmsman"></a>
+
+## Helmsman configuration
 
 Helmsman is a tool used to manage the deployment of multiple Helm Charts. It uses `common.env` and `common.yaml` files to manage shared configuration variables and define the order in which components should be deployed.
 
-#### Example: common.env
+### Example: common.env
 
 ```env
 THINGWORX_CHART: thingworx-charts/thingworx-server
@@ -121,7 +127,7 @@ THINGWORX_INIT_IMAGE: thingworx/postgresql-init-twx
 THINGWORX_IMAGE_TAG: java21.0.5-tomcat9.0.95-platform9.7.0-b34
 ```
 
-#### Example: common.yaml
+### Example: common.yaml
 
 ```yaml
 apps:
@@ -164,11 +170,13 @@ apps:
       - "deployment/postgres.yaml"
 ```
 
-### Summary:
+## Summary
 
 Deploying Thingworx on AKS involves a combination of Helm Charts, deployment files, and configuration management tools like Helmsman. Understanding the relationships between these components and how they interact is crucial for a successful deployment. Whether you're deploying a standalone Thingworx instance or a high-availability cluster, Helm Charts provide a consistent and repeatable way to manage the deployment process.
 
-## 11.2 Next Steps
+<a id="112-next-steps"></a>
+
+## Next steps
 
 In the following chapters, we will explore different deployment configurations in detail:
 - Pod-based Database vs Azure PostgreSQL Flexible Server
