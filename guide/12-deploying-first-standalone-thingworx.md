@@ -146,14 +146,14 @@ The script shows the API server and what is already in the namespace. It fails w
 
 ### Dry-run
 
-```
+```shell
 helmsman -subst-env-values -f common.yaml -e common.env \
     -e customer.env --dry-run
 ```
 
 The `helmsman` command receives both YAML files (`-f`) and environment files (`-e`) as the input. You can provide multiple files:
 
-```
+```shell
 helmsman -subst-env-values -f yaml1.yaml -f yaml2.yaml -e env1.env \
   -e env2.env -e env3.env --dry-run
 ```
@@ -189,7 +189,7 @@ The above command will start to deploy a ThingWorx instance. The server name gen
 
 ### Destroy a deployment
 
-```
+```shell
 helmsman -subst-env-values -f common.yaml -e common.env \
     -e customer.env --destroy
 ```
