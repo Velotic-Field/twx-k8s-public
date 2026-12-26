@@ -29,7 +29,7 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/guide-37edf74a.css">
+        <link rel="stylesheet" href="theme/guide-1058991c.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -1965,11 +1965,11 @@ PROVISION_CHART_VERSION: 1.0.11
 </code></pre>
 <p>The script shows the API server and what is already in the namespace. It fails when another cluster is selected. Run it again in every new console.</p>
 <h3 id="dry-run"><a class="header" href="#dry-run">Dry-run</a></h3>
-<pre><code>helmsman -subst-env-values -f common.yaml -e common.env \
+<pre><code class="language-shell">helmsman -subst-env-values -f common.yaml -e common.env \
     -e customer.env --dry-run
 </code></pre>
 <p>The <code>helmsman</code> command receives both YAML files (<code>-f</code>) and environment files (<code>-e</code>) as the input. You can provide multiple files:</p>
-<pre><code>helmsman -subst-env-values -f yaml1.yaml -f yaml2.yaml -e env1.env \
+<pre><code class="language-shell">helmsman -subst-env-values -f yaml1.yaml -f yaml2.yaml -e env1.env \
   -e env2.env -e env3.env --dry-run
 </code></pre>
 <p>When multiple files are provided, the later one will overwrite the earlier one for the same key.</p>
@@ -1988,7 +1988,7 @@ PROVISION_CHART_VERSION: 1.0.11
 <img src="docs/12-test0-deploying-first-standalone-thingworx/image-20250219011629564.png" alt="image-20250219011629564" style="zoom:50%;" />
 <p><a id="detroy-a-deployment"></a></p>
 <h3 id="destroy-a-deployment"><a class="header" href="#destroy-a-deployment">Destroy a deployment</a></h3>
-<pre><code>helmsman -subst-env-values -f common.yaml -e common.env \
+<pre><code class="language-shell">helmsman -subst-env-values -f common.yaml -e common.env \
     -e customer.env --destroy
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
@@ -2758,7 +2758,7 @@ SOFTWARE.</p>
         <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
-        <script src="theme/guide-691e06ae.js"></script>
+        <script src="theme/guide-9e9b1160.js"></script>
 
         <script>
         window.addEventListener('load', function() {

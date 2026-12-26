@@ -58,7 +58,7 @@
   for (const code of main.querySelectorAll('pre > code')) {
     const lang = [...code.classList].find(c => c.startsWith('language-'))?.slice(9).toLowerCase();
     const labels = {shell:'Shell', sh:'Shell', bash:'Bash', powershell:'PowerShell', yaml:'YAML', json:'JSON'};
-    code.parentElement.dataset.language = labels[lang] || lang || (/^helmsman /m.test(code.textContent) ? 'Shell' : 'Text');
+    code.parentElement.dataset.language = labels[lang] || lang || 'Text';
     resize.observe(code);
   }
 

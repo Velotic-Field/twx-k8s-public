@@ -71,7 +71,7 @@ html:not(.js) .mast button {display:none}
 /* Avoid repeating the byline below the HTML cover. The text stays in print and PDF. */
 @media screen {
   /* Keep the overview fragment addressable without a second spoken H1. */
-  .landing + .layout #overview {visibility:hidden;height:0;margin:0;overflow:hidden}
+  .landing + .layout main h1 {visibility:hidden;height:0;margin:0;overflow:hidden}
   .landing + .layout .chapter-preface {display:none}
   /* Prevent the upstream auto-centering TOC from scrolling past the cover. */
   .js .landing + .layout .guide-list:not(.ready) {display:none}
